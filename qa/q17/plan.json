@@ -1,0 +1,114 @@
+{
+  "schema": "q17-fixed-pairs/1",
+  "baseSpec": {
+    "mode": "race",
+    "track": "loopB",
+    "laps": 12,
+    "parts": {
+      "tyre": "T0"
+    },
+    "incidents": "off",
+    "strategy": "manual",
+    "pilot": "driver",
+    "rules_style": "energy",
+    "battle": true,
+    "lines": true,
+    "duel": true,
+    "tyre13": true,
+    "pit_mand": true,
+    "strat13": true,
+    "punch13": true,
+    "fb13": false,
+    "fair_rng": true,
+    "mgr_advice": true,
+    "pit_style": true,
+    "pit_boxes": true,
+    "assist": {
+      "side": true
+    },
+    "ai_level": 1,
+    "ai_ids": [
+      "AI-1",
+      "AI-2",
+      "AI-3",
+      "AI-4",
+      "AI-5"
+    ],
+    "tyre_age14": true,
+    "axle_u7": true,
+    "pit_guard15": true,
+    "axle_cycle15": true,
+    "axle_care15": true,
+    "wind_physics": true,
+    "q11_duel": true,
+    "soft5_q10": true,
+    "q13": true,
+    "q14": true,
+    "q15": true,
+    "q16": true,
+    "q17": true
+  },
+  "cases": [
+    {
+      "id": "q17_D2_s8_SH_active",
+      "driver": "D2",
+      "seed": 8,
+      "route": "SH",
+      "arm": "active"
+    },
+    {
+      "id": "q17_D2_s8_SH_idle",
+      "driver": "D2",
+      "seed": 8,
+      "route": "SH",
+      "arm": "idle"
+    },
+    {
+      "id": "q17_D3_s29_HS_active",
+      "driver": "D3",
+      "seed": 29,
+      "route": "HS",
+      "arm": "active"
+    },
+    {
+      "id": "q17_D3_s29_HS_idle",
+      "driver": "D3",
+      "seed": 29,
+      "route": "HS",
+      "arm": "idle"
+    },
+    {
+      "id": "q17_D4_s37_MM_active",
+      "driver": "D4",
+      "seed": 37,
+      "route": "MM",
+      "arm": "active"
+    },
+    {
+      "id": "q17_D4_s37_MM_idle",
+      "driver": "D4",
+      "seed": 37,
+      "route": "MM",
+      "arm": "idle"
+    }
+  ],
+  "policy": {
+    "name": "q16-local-human-keys-v1",
+    "renderHz": 60,
+    "observationIntervalMs": 100,
+    "readyReactionMs": 200,
+    "selectionReactionMs": 180,
+    "minimumPaceHoldS": 12,
+    "hotC": 103,
+    "coolC": 97,
+    "wearSaveFrom": 0.7,
+    "wearResumeBelow": 0.65,
+    "sprintReactionMs": 300,
+    "sprintMinimumIntervalS": 10,
+    "pacePushHoldS": 4,
+    "pacePushMinimumIntervalS": 25,
+    "note": "Single universal key policy, no seed/driver branching, no global geometry, no perfect clock oracle, no attempt count cap.",
+    "barObservationIntervalMs": 80,
+    "selectionRule": "Observe current visible gold band at 80ms assumed display cadence, then 180ms assumed human reaction, converted by native specified scale; no exact midpoint or future result. May fail naturally."
+  }
+}
