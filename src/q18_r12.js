@@ -30,8 +30,14 @@
    *    W held: amber at <= riskT1 s, orange at <= riskT2 s, red once past it. Never brakes; off on straights / once slow enough / on exit.
    *  - overload ol (0..1): follows clamp((over - olK0) / olSpan) with tauUp / tauDn (no instant recovery); scales the front steer
    *    response (understeer, runs wide), cuts front grip a little and adds tyre scrub drag (speed bleeds off). No forced brake, no timer. */
-  const L12 = Object.freeze({ olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, gripLock: 0.30, scrubMax: 20.0, scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 });
+  // R13: the L12 numbers now live in config.js (M2.Q18L12.old === the 5dc5 values bit for bit; .soft = R13 default) so they enter rules_ext / rules_hash13.
   const NEW12 = r => r.spec.q18_lock12 !== 'old';
+  /* R13 switches: a key missing from the spec = the 5dc5 behaviour (old logs replay unchanged); app.js writes the new defaults explicitly. */
+  const LEG = () => M2.Q18R13.legacy;
+  const effOf = (sp, k) => { const v = sp && sp['q18_' + k], vals = M2.Q18R13.values[k]; return vals.indexOf(v) >= 0 ? v : LEG()[k]; };
+  const PED13 = r => effOf(r.spec, 'ped13'), RES13 = r => effOf(r.spec, 'rescue13'), OL13 = r => effOf(r.spec, 'ol13');
+  const L12of = r => M2.Q18L12[OL13(r)];
+  function eff(r) { const sp = r.spec || {}; return { q18_lock12: sp.q18_lock12 === 'old' ? 'old' : 'new', q18_e12: sp.q18_e12 === 'cancel' ? 'cancel' : 'ignore', q18_ped13: PED13(r), q18_rescue13: RES13(r), q18_ol13: OL13(r), q18_cmp13: effOf(sp, 'cmp13') }; }
 
   function init(r, S) {
     const D = B(), P = r.player();
@@ -104,8 +110,8 @@
     const mu = c.mu > 0 ? c.mu : P.grip, lim = v > 1 ? Math.min(dmax, Math.atan(P.wheelbase * 0.98 * mu / (v * v))) : dmax;
     wantD = clamp(wantD, -lim, lim);
     if (c.beta) wantD = clamp(wantD - M2.SLIDE.steer_couple * c.beta, -dmax, dmax);
-    const N12 = NEW12(r);
-    if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol; }   // EXP-07A: progressive understeer (previous tick's overload)
+    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; self-mode / finished -> legacy autopilot pedals
+    if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol * (L12.steerRampS > 0 ? clamp((S.olT || 0) / L12.steerRampS, 0, 1) : 1); }   // EXP-07A understeer; R13 soft: the cut ramps in over steerRampS after onset
     else if (S.lock > 0) wantD *= 0.35;
     const rate = dmax / P.t_build_s * (Sk ? D.steerS : 1);
     // ---- live envelope
@@ -120,8 +126,33 @@
     const K = cornerAhead(T, c.s, 160), fl = D.fast[T.id], guard = !!(K && (fl ? fl.indexOf(K.p.id) >= 0 : K.p.R >= D.fastR)); S.guard = guard;
     // ---- pedals
     let pedal = 'throttle', bv, tv; S.late = false; S.follow = false;
+    const R13 = M2.Q18R13;
+    // ---- R13 rescue (ped13=coast + rescue13=on only): brake, never steer, only when the car is predicted to leave the road / hit the
+    // soft wall within rescueS AND is already outside its own lateral target (a normal lane change towards the edge never fires it).
+    let rescue = false;
+    if (coast && RES13(r) === 'on' && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
+      const pm = T.poseAt(c.s), latV = v * Math.sin(wrapPi(c.th - pm.th)), sgn = latV > 0 ? 1 : latV < 0 ? -1 : 0, edge = T.HW - half, tgt = S.u * uE;
+      let tte = Infinity; if (sgn) { const room = edge - sgn * c.lat; tte = room > 0 ? room / Math.abs(latV) : 0; }
+      // "running wide": in a corner = moving towards the OUTSIDE (sign of the curvature, not of the lagging target line) while already beyond
+      // the target on that side; on a straight = moving away from the target line. A sweep towards the inside of the corner never fires it.
+      const insK = ins || (K ? Math.sign(K.p.sg || 0) : 0);   // inside of the corner we are in / approaching (p.sg = inside sign, as used by the AI line code; K = cornerAhead within 160 m); 0 = no corner near
+      const away = sgn !== 0 && sgn * (c.lat - tgt) > R13.rescueOverM && (insK ? sgn === -insK : true);
+      const unsafe = (S.ol || 0) > R13.rescueOlMin || over > R13.rescueOverK;   // and actually beyond its grip / speed envelope
+      const want = away && unsafe && tte <= R13.rescueS;
+      if (want) { if (!S.rescueK) r._ev('q18r13_rescue', { on: true, tte: +tte.toFixed(2), v: +v.toFixed(2), lat: +c.lat.toFixed(2), s: +c.s.toFixed(1), physicalOnly: true }); S.rescueK = r.k; S.rescueN = (S.rescueN || 0) + (S.rescueOn ? 0 : 1); }
+      rescue = want || (S.rescueK != null && (r.k - S.rescueK) * h < R13.rescueHoldS);
+      if (!rescue && S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
+    } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
+    S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     if (S.lock > 0) { pedal = 'brake'; bv = 1; }
+    else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
+    else if (coast) {
+      // R13 coast: W = full power (no guard brake / coast in fast corners); released = tv ramps linearly from the value at release to 0 over coastS, then 0 throttle / 0 brake
+      if (W) { tv = 1; S.tvRel = null; if (scan(1.0)) S.late = true; }
+      else { if (S.tvRel == null) { S.tvRel = { k: r.k, tv0: S.tvLast || 0 }; } const u = clamp((r.k - S.tvRel.k) * h / R13.coastS, 0, 1), tvR = S.tvRel.tv0 * (1 - u);
+        if (tvR > 1e-3) tv = tvR; else { pedal = 'coast'; tv = undefined; } }
+    }
     else if (W) {
       tv = 1;
       if (guard) { if (scan(D.guardK)) { pedal = 'brake'; bv = 0.8; tv = undefined; } else if (over > D.guardBrakeK) { pedal = 'brake'; bv = clamp((over - D.guardBrakeK) * 5 + 0.3, 0.3, 1); tv = undefined; } else if (over > D.guardK) { pedal = 'coast'; tv = undefined; } }   // fast corner: the car looks after itself
@@ -137,12 +168,14 @@
           const lead = Math.max(0, -(ah.o.aLon || 0)), dec = need + (gB < want ? lead : 0);   // the car ahead braking hard into a corner: brake at least as hard as it does
           if (dec > 0.12 * ab || gB < 0.55 * want) { pedal = 'brake'; bv = Math.max(bv || 0, clamp(dec / ab + (gB < 0.55 * want ? 0.25 : 0), 0.3, 1)); tv = undefined; } else if (pedal === 'throttle') { pedal = 'coast'; tv = undefined; } } }
     }
+    S.tvLast = pedal === 'throttle' ? (tv == null ? 1 : tv) : 0;   // R13: throttle actually requested this tick (start value of the coast ramp)
     // ---- lock-up: W held past lockK * v_safe_live into a heavy corner
     const nearArc = kap || kapAt(E, c.s + 8);
     if (N12) {
       // EXP-07A overload: continuous, smoothed; no forced brake, no lock timer
       const olT = W && !Sk && !guard && nearArc && v > 8 ? clamp((over - L12.olK0) / L12.olSpan, 0, 1) : 0, ol0 = S.ol || 0;
       S.ol = ol0 + (olT - ol0) * (1 - Math.exp(-h / (olT > ol0 ? L12.tauUp : L12.tauDn))); if (S.ol < 1e-4) S.ol = 0;
+      S.olT = S.ol > 0 ? (S.olT || 0) + h : 0;   // R13: time since the overload started (steer-cut ramp)
       if (S.ol >= 0.5 && ol0 < 0.5) { S.olN = (S.olN || 0) + 1; r._ev('q18r12_understeer', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), over: +over.toFixed(3), physicalOnly: true }); }
       c.r11Lock = S.ol > 0 ? L12.gripLock * S.ol : 0;
       c.r12Scrub = S.ol > 0 ? L12.scrubMax * S.ol * clamp((v - L12.scrubVLo) / 6, 0, 1) : 0;
@@ -184,7 +217,7 @@
     if (r.phase === 'RUNNING') { I().scenes(r, c, S); prox(r, c, S); }
     return { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
   }
-  function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
+  function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; if (S.olT) S.olT = 0; if (S.rescueOn) S.rescueOn = false; S.rescueK = null; S.tvRel = null; S.tvLast = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
 
   /* ---------- soft wall (called from the step after the car moved, before the surface test) ---------- */
   function wall(r, c) {
@@ -338,7 +371,8 @@
     const c = r.player(), en = c.en, D = B(), marks = []; for (const id of Object.keys(S.marks)) if (S.marks[id] > r.t) marks.push(id);
     return { r12: true, aero: +S.aero.toFixed(2), pulse: en && r.t < S.pulseUntil ? +(S.pulseUntil - r.t).toFixed(2) : 0, pulseOT: !!S.pulseOT, pulseN: S.pulseN, denyN: S.denyN, holdN: S.holdTapN || 0, naN: S.naN || 0, cancelN: S.cancelN || 0, lastE: S.lastE ? { k: S.lastE.k, kind: S.lastE.kind } : null, eCancel: r.spec.q18_e12 === 'cancel', eMin: D.eMinFrac, ot: !!S.ot, eOk: !!(en && en.E >= D.eMinFrac * en.cap),
       va: +(S.vAhead || 0).toFixed(1), sk: !!(S.held & 2), eLow: !!(en && en.E < 0.25 * en.cap), hook: S.hook, arcs: S.arcs, lockN: S.lockN, clearN: S.clearN, peekN: S.peekN, peekPan: S.peekPan, tow: +S.tow.toFixed(2), guard: !!S.guard, follow: !!S.follow, gk: +S.gk.toFixed(3), wall: r.t - S.wallT < 0.25, wallN: S.wallN, beside: !!S.beside, marks, aiLock: r.cars.filter(o => !o.isPlayer && o.r11Lock && !o.pit).map(o => o.id), aiAero: B().aiX ? Object.fromEntries(r.cars.filter(o => !o.isPlayer).map(o => [o.id, +(o.r12Aero || 0).toFixed(2)])) : null,
-      lock12: NEW12(r) ? 'new' : 'old', ol: +(S.ol || 0).toFixed(3), olN: S.olN || 0, risk: S.risk || 0, riskTB: S.riskTB == null ? null : S.riskTB, riskN: S.riskN || 0 };
+      lock12: NEW12(r) ? 'new' : 'old', ol: +(S.ol || 0).toFixed(3), olN: S.olN || 0, risk: S.risk || 0, riskTB: S.riskTB == null ? null : S.riskTB, riskN: S.riskN || 0,
+      ped13: PED13(r), rescue13: RES13(r), ol13: OL13(r), rescue: !!S.rescueOn, rescueN: S.rescueN || 0, coasting: PED13(r) === 'coast' && S.mode === 'drive' && !(S.held & 1) && !(S.held & 2) && !c.finished };
   }
-  M2.q18R12 = Object.freeze({ init, eTap, playerCtl, idle, wall, aiTactics, aiAero, view, gripK });
+  M2.q18R12 = Object.freeze({ init, eTap, playerCtl, idle, wall, aiTactics, aiAero, view, gripK, eff });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

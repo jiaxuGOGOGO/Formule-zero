@@ -592,11 +592,12 @@
     if (drive11) {   // Q18 R11 drive mode: capsules = pedals / lane / ERS, no key glyphs
       const P = snap.cars.find(x => x.isPlayer), h = r11.held || 0, W = h & 1, Sk = h & 2, Ak = h & 4, Dk = h & 8, Ek = h & 16;
       const v12 = r11.r12 ? r11 : null;
-      set(H, 'c8p', H.cap8[0], 'text', (Sk ? (v12 ? '■ S 重刹回电' : '■ S 重刹') : W ? (v12 && v12.aero > 0.5 ? '▲ W 平翼' : v12 && v12.guard ? '▲ W 护航' : '▲ W 全油') : '· 跟航') + (r11.vs != null && P ? '  ' + (v12 && M2.Q18R12 ? Math.round(P.v * M2.Q18R12.kmhK) + ((v12.va || r11.vs) < 30 ? '/' + Math.round((v12.va || r11.vs) * M2.Q18R12.kmhK) : '') + ' km/h' : P.v.toFixed(0) + '/' + r11.vs.toFixed(0)) : ''));
+      const coast13 = !!(v12 && v12.ped13 === 'coast');   // R13: releasing W = coast (no autopilot); the guard brake no longer exists -> never show 护航
+      set(H, 'c8p', H.cap8[0], 'text', (Sk ? (v12 ? '■ S 重刹回电' : '■ S 重刹') : W ? (v12 && v12.aero > 0.5 ? '▲ W 平翼' : v12 && v12.guard && !coast13 ? '▲ W 护航' : '▲ W 全油') : coast13 ? '· 滑行（0 油 0 刹）' : '· 跟航') + (r11.vs != null && P ? '  ' + (v12 && M2.Q18R12 ? Math.round(P.v * M2.Q18R12.kmhK) + ((v12.va || r11.vs) < 30 ? '/' + Math.round((v12.va || r11.vs) * M2.Q18R12.kmhK) : '') + ' km/h' : P.v.toFixed(0) + '/' + r11.vs.toFixed(0)) : ''));
       if (v12 && v12.lock12 === 'new') {   // EXP-07A: early risk cue (amber -> orange -> red) and the overload; off on straights / once slow enough / on exit
-        const rk = v12.risk || 0, ol = v12.ol || 0, tag = ol > 0.3 ? '⚠ 推头 · 松W' : rk >= 3 ? '⚠ 过刹车点' : rk === 2 ? '⚠ 该收油/刹车' : rk === 1 ? '▲ 前方减速弯' : '';
+        const rk = v12.risk || 0, ol = v12.ol || 0, tag = v12.rescue ? '⚠ 辅助介入 · 自动刹车' : ol > 0.3 ? '⚠ 推头 · 松W' : rk >= 3 ? '⚠ 过刹车点' : rk === 2 ? '⚠ 该收油/刹车' : rk === 1 ? '▲ 前方减速弯' : '';
         if (tag) set(H, 'c8p', H.cap8[0], 'text', tag + (P ? '  ' + Math.round(P.v * M2.Q18R12.kmhK) + '/' + Math.round((v12.va || r11.vs || 0) * M2.Q18R12.kmhK) + ' km/h' : ''));
-        set(H, 'c8k0', H.cap8[0], 'cls', ol > 0.3 || rk >= 3 ? 'warn' : rk === 2 || ol > 0.08 ? 'push' : rk === 1 ? 'rk12' : '');
+        set(H, 'c8k0', H.cap8[0], 'cls', v12.rescue || ol > 0.3 || rk >= 3 ? 'warn' : rk === 2 || ol > 0.08 ? 'push' : rk === 1 ? 'rk12' : '');
       } else
       set(H, 'c8k0', H.cap8[0], 'cls', (r11.lock > 0 ? 'warn' : r11.screech > 0 ? 'push' : '') );
       set(H, 'c8s1', H.cap8[1], 'text', (Ak ? '◀A ' : 'A ') + (r11.u <= -0.3 ? '▌' : r11.u >= 0.3 ? '  ▐' : ' ▏ ') + (Dk ? ' D▶' : ' D'));

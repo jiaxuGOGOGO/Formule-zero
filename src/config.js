@@ -9,7 +9,7 @@
   const M2 = root.M2 = root.M2 || {};
   M2.VERSION = 'Q17 · 弯道与攻防 / M2 Race Lab';
   M2.VERSION_ID = 'M2-Q17';
-  M2.LOG_FORMAT = 'm2-session/13';   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
+  M2.LOG_FORMAT = 'm2-session/14';   // R13：+ rules_hash13（摘要+扩展表哈希）、env13（录制环境）、每场 spec_eff13（生效的完整 spec）；字段名不复用。旧 /13 日志照常回放，只在 format 上判为版本不同   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
   // impl-7：spec 可带 seed / incidents / strategy / assist；轨迹每车 18 列（+ 事故阶段、损伤）；新增 crash / sc_* / cushion / assist_side / engineer / driver_error 事件
   // impl-8：spec 可带 pilot（'self' 自己开 / 'driver' 车手开）与 driver（车手 id）；新控制键 KeyC（接管 / 交给车手）、ArrowUp/ArrowDown（车手节奏）、Digit1/2/3/0（直接选进站配方 / 取消）；
   //         新增 pilot / pace / yield 事件
@@ -827,6 +827,26 @@ M2.Q18R12 = deepFreeze({
   earlyBlockM: 65, earlyInU: 0.45, dummyGapM: 16, dummyOutU: 0.7, dummyInU: 0.6, dummyCutFrac: 0.5, dummyExitM: 25,
   pressM: 15, pressBaseS: 5, pressErrS: 6, pressCoolS: 4, crackAtM: 40, crackS: 1.6, crackLateS: 0.7, crackPassS: 5, wideM: 1.3,
   nemLaps: 1.5,
+});
+/* Q18 L12（EXP-07A 推头 / 入弯预警参数）。原来是 q18_r12.js 里的局部常量，不进任何指纹；R13 起搬到这里 → 自动进 rules_ext 与 rules_hash13。数值与 5dc5 完全相同。
+ *  old = 5dc5 的数值（spec.q18_ol13 === 'old'）；soft = R13 默认：刮擦上限 20 → 7 u/s²（不超过玩家自己满刹 7.0），转向削减建立后 0.15 s 线性到满额（上限 0.55 不变）。
+ *  建立条件（按 W、超安全车速 1.05、慢弯、v > 8）与 tauUp / tauDn / gripLock 两档相同。 */
+M2.Q18L12 = deepFreeze({
+  old:  { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0,    gripLock: 0.30, scrubMax: 20.0, scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+  soft: { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0.15, gripLock: 0.30, scrubMax: 7.0,  scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+});
+/* Q18 R13 开关与参数（全部写进日志 spec / spec_eff13；缺省键 = 旧行为，老日志回放不变；游戏页显式写入新值）。
+ *  q18_ped13: 'auto'（5dc5：松 W = 0.86 巡航 / 自动刹车 / 跟车防追尾 / 快弯护航） | 'coast'（R13 默认：松 W 后 coastS 内油门线性收到 0，之后 0 油 0 刹，刹车只由 S 提供）
+ *  q18_rescue13: 'off' | 'on'（R13 默认；只在 ped13=coast 下有意义）：预计 rescueS 内出界 / 撞墙，且车已越过自己的目标线仍在外移 → 满刹（不转向），HUD 显示“辅助介入”，写事件 q18r13_rescue
+ *  q18_ol13: 'old' | 'soft'（R13 默认）→ M2.Q18L12[...]
+ *  q18_cmp13: 'off' | 'on'（R13 默认；纯表现层：小段计时 / 最好圈 / 实时 delta / 幽灵车，不进仿真） */
+M2.Q18R13 = deepFreeze({
+  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）
+  rescueS: 0.50, rescueHoldS: 0.15, rescueVMin: 6.0, rescueOverM: 0.10, rescueBv: 1.0,   // 救急：预计 rescueS 内出界/撞墙；越过目标线 rescueOverM 以上；最短保持 rescueHoldS；刹车量 rescueBv
+  rescueOlMin: 0.05, rescueOverK: 1.10,   // 且车确实超出抓地/车速包络（推头量 > rescueOlMin 或 车速 > rescueOverK × 实时安全车速）；安全车速下的主动 A/D 变线永远不触发
+  defaults: { ped13: 'coast', rescue13: 'on', ol13: 'soft', cmp13: 'on' },   // 游戏页默认（app.js 显式写入 spec）
+  legacy:   { ped13: 'auto',  rescue13: 'off', ol13: 'old',  cmp13: 'off' },  // spec 缺键时引擎取的值（= 5dc5 行为）
+  values:   { ped13: ['auto', 'coast'], rescue13: ['off', 'on'], ol13: ['old', 'soft'], cmp13: ['off', 'on'] },
 });
 
   M2.LINES12 = deepFreeze({ w0: 0.75, spd0: 74, w_per: 0.25 / 22, w_min: 0.6, w_max: 1.0, q: 0.025, ds: 1.0, k_min: 1 / 200,   // 探针 B：速度 74 比 96 每圈慢 0.96 s

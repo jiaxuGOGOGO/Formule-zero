@@ -375,7 +375,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const M2 = root.M2 = root.M2 || {};
   M2.VERSION = 'Q17 · 弯道与攻防 / M2 Race Lab';
   M2.VERSION_ID = 'M2-Q17';
-  M2.LOG_FORMAT = 'm2-session/13';   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
+  M2.LOG_FORMAT = 'm2-session/14';   // R13：+ rules_hash13（摘要+扩展表哈希）、env13（录制环境）、每场 spec_eff13（生效的完整 spec）；字段名不复用。旧 /13 日志照常回放，只在 format 上判为版本不同   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
   // impl-7：spec 可带 seed / incidents / strategy / assist；轨迹每车 18 列（+ 事故阶段、损伤）；新增 crash / sc_* / cushion / assist_side / engineer / driver_error 事件
   // impl-8：spec 可带 pilot（'self' 自己开 / 'driver' 车手开）与 driver（车手 id）；新控制键 KeyC（接管 / 交给车手）、ArrowUp/ArrowDown（车手节奏）、Digit1/2/3/0（直接选进站配方 / 取消）；
   //         新增 pilot / pace / yield 事件
@@ -1193,6 +1193,26 @@ M2.Q18R12 = deepFreeze({
   earlyBlockM: 65, earlyInU: 0.45, dummyGapM: 16, dummyOutU: 0.7, dummyInU: 0.6, dummyCutFrac: 0.5, dummyExitM: 25,
   pressM: 15, pressBaseS: 5, pressErrS: 6, pressCoolS: 4, crackAtM: 40, crackS: 1.6, crackLateS: 0.7, crackPassS: 5, wideM: 1.3,
   nemLaps: 1.5,
+});
+/* Q18 L12（EXP-07A 推头 / 入弯预警参数）。原来是 q18_r12.js 里的局部常量，不进任何指纹；R13 起搬到这里 → 自动进 rules_ext 与 rules_hash13。数值与 5dc5 完全相同。
+ *  old = 5dc5 的数值（spec.q18_ol13 === 'old'）；soft = R13 默认：刮擦上限 20 → 7 u/s²（不超过玩家自己满刹 7.0），转向削减建立后 0.15 s 线性到满额（上限 0.55 不变）。
+ *  建立条件（按 W、超安全车速 1.05、慢弯、v > 8）与 tauUp / tauDn / gripLock 两档相同。 */
+M2.Q18L12 = deepFreeze({
+  old:  { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0,    gripLock: 0.30, scrubMax: 20.0, scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+  soft: { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0.15, gripLock: 0.30, scrubMax: 7.0,  scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+});
+/* Q18 R13 开关与参数（全部写进日志 spec / spec_eff13；缺省键 = 旧行为，老日志回放不变；游戏页显式写入新值）。
+ *  q18_ped13: 'auto'（5dc5：松 W = 0.86 巡航 / 自动刹车 / 跟车防追尾 / 快弯护航） | 'coast'（R13 默认：松 W 后 coastS 内油门线性收到 0，之后 0 油 0 刹，刹车只由 S 提供）
+ *  q18_rescue13: 'off' | 'on'（R13 默认；只在 ped13=coast 下有意义）：预计 rescueS 内出界 / 撞墙，且车已越过自己的目标线仍在外移 → 满刹（不转向），HUD 显示“辅助介入”，写事件 q18r13_rescue
+ *  q18_ol13: 'old' | 'soft'（R13 默认）→ M2.Q18L12[...]
+ *  q18_cmp13: 'off' | 'on'（R13 默认；纯表现层：小段计时 / 最好圈 / 实时 delta / 幽灵车，不进仿真） */
+M2.Q18R13 = deepFreeze({
+  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）
+  rescueS: 0.50, rescueHoldS: 0.15, rescueVMin: 6.0, rescueOverM: 0.10, rescueBv: 1.0,   // 救急：预计 rescueS 内出界/撞墙；越过目标线 rescueOverM 以上；最短保持 rescueHoldS；刹车量 rescueBv
+  rescueOlMin: 0.05, rescueOverK: 1.10,   // 且车确实超出抓地/车速包络（推头量 > rescueOlMin 或 车速 > rescueOverK × 实时安全车速）；安全车速下的主动 A/D 变线永远不触发
+  defaults: { ped13: 'coast', rescue13: 'on', ol13: 'soft', cmp13: 'on' },   // 游戏页默认（app.js 显式写入 spec）
+  legacy:   { ped13: 'auto',  rescue13: 'off', ol13: 'old',  cmp13: 'off' },  // spec 缺键时引擎取的值（= 5dc5 行为）
+  values:   { ped13: ['auto', 'coast'], rescue13: ['off', 'on'], ol13: ['old', 'soft'], cmp13: ['off', 'on'] },
 });
 
   M2.LINES12 = deepFreeze({ w0: 0.75, spd0: 74, w_per: 0.25 / 22, w_min: 0.6, w_max: 1.0, q: 0.025, ds: 1.0, k_min: 1 / 200,   // 探针 B：速度 74 比 96 每圈慢 0.96 s
@@ -8045,10 +8065,45 @@ M2.useTyre13(this.tyre13, this.punch13);
     return o;
   }
   const IDENT = ['format', 'version', 'build.id'];   // 只说明“哪个版本录的”，不影响模拟
+  /* R13 测量层（m2-session/14）：
+   *  - rules_hash13 = hash(规则摘要 + 扩展规则表)。旧 rules_hash 原样保留（历史日志仍可比）；扩展表以前只逐表核对、不进任何哈希，
+   *    所以 Q18R12 / Q18L12 / Q18R13 这类调参表改了也不会改变任何指纹，这里补上。ENV_SKIP13 去掉只在游戏页才有的显示表（CAMERA12 / PROX12），
+   *    让游戏页与 Node 算出同一个值。
+   *  - spec_eff13 = 生效的完整 spec：显式写的 + 引擎实际取的默认值（种子 / 圈数 / AI 等级 / 辅助 / R12–R13 开关）。
+   *  - compat：规则或参数有改动、逐帧回放仍一致 → 不再算“通过”，标 rules_changed_not_covered（改动路径没被这份日志覆盖到）；
+   *    日志缺当前构建的规则表（或没有 rules_hash13）→ rules_unverified，同样不算通过。 */
+  const ENV_SKIP13 = ['CAMERA12', 'PROX12'];
+  function extFor(runs) {   // 写进会话日志的扩展规则表（按 spec 裁掉不适用的表）；verify 用同一函数核对
+    const ext = rulesExt(), anyOn = keys => runs.some(rr => rr.spec && keys.some(k => rr.spec[k] === true));
+    if (!anyOn(['q17'])) delete ext.Q17_TUNING;
+    if (!anyOn(['tyre_age14'])) delete ext.AGE14;
+    if (!anyOn(['pit_guard15', 'axle_cycle15', 'axle_care15'])) delete ext.RULES15;
+    const careApplies = rr => { const sp = rr.spec || {}, mode = M2.MODES[sp.mode], T = M2.tracks[sp.track];
+      return sp.axle_care15 === true && sp.axle_u7 === true && mode && mode.model === 'G1' && sp.mode === 'race' && T && T.closed && !sp.event && !sp.challenge; };
+    if (!runs.some(careApplies)) delete ext.AXLE_CARE15;
+    if (!runs.some(rr => M2.windPhysics.eligible(rr.spec || {}))) delete ext.WIND_L3;
+    return ext;
+  }
+  function rulesHash13(ext) {
+    const src = ext || rulesExt(), e = {}; for (const k of Object.keys(src).sort()) if (!ENV_SKIP13.includes(k) && k !== 'TYRE_CUR' && k !== 'Q17_TUNING') e[k] = src[k];   // Q17_TUNING 是运行期状态，另有逐表核对
+    return M2.hash32(JSON.stringify({ rules: rulesSnapshot(), ext: e }));
+  }
+  function specEff(run) {   // 生效的完整 spec（引擎实际取值；缺省项补上）
+    const sp = run.spec || {}, o = Object.assign({}, sp);
+    o.seed = run.seed; o.laps = run.laps; o.mode = sp.mode; o.track = run.T ? run.T.id : sp.track; o.ai_level = run.aiLevel ? run.aiLevel.id : null;
+    o.pilot = run.pilot || null; o.assist = Object.assign({}, run.assist || {}); o.weather = sp.weather != null ? sp.weather : 'dry';
+    if (M2.q18R12 && M2.q18R12.eff) Object.assign(o, M2.q18R12.eff(run));   // q18_lock12 / q18_e12 / q18_ped13 / q18_rescue13 / q18_ol13 / q18_cmp13 的生效值
+    return o;
+  }
+  function envRecord() {
+    if (typeof navigator !== 'undefined' && navigator.userAgent) return { kind: 'browser', userAgent: navigator.userAgent, platform: navigator.platform || null };
+    if (typeof process !== 'undefined' && process.version) return { kind: 'node', node: process.version, platform: process.platform + ' ' + (process.arch || '') };
+    return { kind: 'unknown' };
+  }
 
   function runRecord(run, extra) {
     return Object.assign({
-      spec: run.spec, config: { model: run.cfg.model, config_id: run.cfg.config_id, parts: run.cfg.parts, params: run.cfg.params, params_hash: run.cfg.params_hash },
+      spec: run.spec, spec_eff13: specEff(run), config: { model: run.cfg.model, config_id: run.cfg.config_id, parts: run.cfg.parts, params: run.cfg.params, params_hash: run.cfg.params_hash },
       ai_level: run.aiLevel || null,
       ai: run.cars.filter(c => c.ai).map(c => ({ id: c.id, config_id: c.cfg.config_id, parts: c.cfg.parts, params: c.cfg.params, ctl: c.ai.def.ctl, color: c.ai.def.color })),
       track: { id: run.T.id, hash: run.T.hash, descriptor: run.T.descriptor },
@@ -8061,15 +8116,8 @@ M2.useTyre13(this.tyre13, this.punch13);
   }
 
   function sessionLog(runs, extra) {
-    const ext = rulesExt(), anyOn = keys => runs.some(rr => rr.spec && keys.some(k => rr.spec[k] === true));
-    if (!anyOn(['q17'])) delete ext.Q17_TUNING;
-    if (!anyOn(['tyre_age14'])) delete ext.AGE14;
-    if (!anyOn(['pit_guard15', 'axle_cycle15', 'axle_care15'])) delete ext.RULES15;
-    const careApplies = rr => { const sp = rr.spec || {}, mode = M2.MODES[sp.mode], T = M2.tracks[sp.track];
-      return sp.axle_care15 === true && sp.axle_u7 === true && mode && mode.model === 'G1' && sp.mode === 'race' && T && T.closed && !sp.event && !sp.challenge; };
-    if (!runs.some(careApplies)) delete ext.AXLE_CARE15;
-    if (!runs.some(rr => M2.windPhysics.eligible(rr.spec || {}))) delete ext.WIND_L3;
-    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules: rulesSnapshot(), rules_ext: ext,
+    const ext = extFor(runs);
+    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
       note: '会话日志：模拟实际执行了什么；不记录玩家当时看到或理解了什么。镜头/窗口/声音只记录，不影响模拟。', runs }, extra || {});
   }
 
@@ -8146,12 +8194,17 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (!log.build || log.build.id !== bid) mis.push({ path: 'build.id', log: log.build ? log.build.id : '（缺失）', current: bid });
     diff(log.rules, rulesSnapshot(), 'rules', mis);
     // impl-12 扩展规则表：日志里有就逐表核对（表在日志里有、当前没有 → 不一致；当前有、日志里没有 → 只写说明）；日志里没有这一项 → 只写说明
-    const notes = [], curExt = rulesExt(), cur0 = M2.TYRE_CUR;   // impl-13 补丁 44：下面逐场临时切轮胎曲线，核对完恢复
+    const notes = [], curExt = rulesExt(), cur0 = M2.TYRE_CUR, extCur = extFor(log.runs || []), h13cur = rulesHash13(extCur);   // impl-13 补丁 44：下面逐场临时切轮胎曲线，核对完恢复；extCur / h13cur 与写日志时同口径（按 spec 裁掉不适用的表）
+    let missingExt13 = null;
     // 补丁 44：TYRE_CUR = 导出那一刻正在用的轮胎曲线（状态，不是规则），由 TYRE / TYRE13 / TYRE13P + spec 决定，这三张表另有核对，所以这里不比 TYRE_CUR
     if (log.rules_ext && typeof log.rules_ext === 'object') {
       for (const k of Object.keys(log.rules_ext).filter(x => !EXT_SKIP.includes(x) && x !== 'TYRE_CUR').sort()) { if (!(k in curExt)) mis.push({ path: 'rules_ext.' + k, log: '（有这张表）', current: '当前构建没有这张规则表' }); else diff(log.rules_ext[k], curExt[k], 'rules_ext.' + k, mis); }
-      const newer = Object.keys(curExt).filter(k => !(k in log.rules_ext)); if (newer.length) notes.push('日志里没有这些较新的规则表（录日志时还没有）：' + newer.join(' / '));
+      const newer = Object.keys(extCur).filter(k => !(k in log.rules_ext) && !ENV_SKIP13.includes(k)); if (newer.length) notes.push('日志里没有这些较新的规则表（录日志时还没有）：' + newer.join(' / '));   // R13：对照裁剪后的当前表（与写日志同口径），不把按 spec 本来就不写的表算作缺失
+      missingExt13 = newer;   // R13：缺表 = 这些参数无法核对（见 verify 的 compat 分级）
     } else notes.push('这份日志没有记录扩展规则表（impl-11 及更早的日志）：' + Object.keys(curExt).join(' / ') + ' 这些参数没法逐项核对；第 2 步逐帧回放仍然会检查结果。');
+    // R13：rules_hash13（摘要 + 扩展表）有就核对；没有 → 规则未核实
+    const hasH13 = log.rules_hash13 != null;
+    if (hasH13 && log.rules_hash13 !== h13cur) mis.push({ path: 'rules_hash13', log: log.rules_hash13, current: h13cur });
     (log.runs || []).forEach((rr, i) => {
       const p = 'runs[' + i + ']';
       let cfg = null;
@@ -8201,7 +8254,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     M2.TYRE_CUR = cur0;
     const tables = Array.from(new Set(mis.filter(m => /^rules(_ext)?\./.test(m.path)).map(m => m.path.split('.')[1])));
     return { consistent: mis.length === 0, mismatches: mis, label: mis.length ? '元数据不一致（' + mis.length + ' 处）' : '元数据一致',
-             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes };
+             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes,
+             rules_unverified13: !hasH13 || !!(missingExt13 && missingExt13.length) || !(log.rules_ext && typeof log.rules_ext === 'object'), missing_ext13: missingExt13 };
   }
 
   function verify(log) {
@@ -8217,10 +8271,13 @@ M2.useTyre13(this.tyre13, this.punch13);
     const H = M2.TIME.h_s, sec = k => (k * H).toFixed(1) + ' 秒';
     for (const r of runs) if (!r.pass && r.cmp) { const k1 = r.cmp.trace.first_mismatch && r.cmp.trace.first_mismatch.k, e1 = r.cmp.events.first;
       r.diverge = { k: k1 != null ? k1 : (e1 ? e1.k : null), event: e1 || null, label: (k1 != null ? '从第 ' + sec(k1) + ' 起轨迹超出容差' : '轨迹在容差内') + (e1 ? '；第一处不同的事件：日志 ' + e1.log + '，回放 ' + e1.replay : '；事件序列相同') }; }
-    const compat = overall === 'consistent' ? 'consistent' : !replayOk ? overall : meta.identity_only ? 'other_build_same_rules' : 'rules_changed_replay_ok';
+    // R13 分级：规则或参数有改动而逐帧仍一致 = 改动路径没被这份日志覆盖到，不算通过；日志缺当前构建的规则表 / 没有 rules_hash13 = 规则未核实，也不算通过
+    const compat = overall === 'consistent' ? (meta.rules_unverified13 ? 'rules_unverified' : 'consistent') : !replayOk ? overall
+      : meta.identity_only ? (meta.rules_unverified13 ? 'rules_unverified' : 'other_build_same_rules') : 'rules_changed_not_covered';
     const bad = runs.filter(r => !r.pass).map(r => '第 ' + r.i + ' 场' + (r.error ? '回放出错' : r.diverge ? r.diverge.label : '')).join('；');
     const CL = { consistent: '一致', other_build_same_rules: '其他版本录的日志：规则与参数相同，逐帧回放一致',
-      rules_changed_replay_ok: '规则或参数有改动（' + (meta.changed_tables.join(' / ') || '见下表') + '），但逐帧回放仍一致' };
+      rules_changed_not_covered: '规则或参数有改动（' + (meta.changed_tables.join(' / ') || '见下表') + '）；逐帧回放一致只说明这份日志没有走到改动的路径，不算通过',
+      rules_unverified: '逐帧回放一致，但规则未核实：' + (meta.missing_ext13 && meta.missing_ext13.length ? '日志缺当前构建的规则表 ' + meta.missing_ext13.join(' / ') : '日志没有 rules_hash13 / 扩展规则表') + '，这些参数是否相同无法确认，不算通过' };
     const compat_label = CL[compat] || (L[overall] + (bad ? '：' + bad : '') + (meta.identity_only ? '（规则与参数相同；如果日志是浏览器录的、回放在别的环境里做，末位误差可能被放大，请在同一种浏览器里回放）' : ''));
     return { meta, runs, replay_pass: replayOk, overall, overall_label: L[overall], pass: overall === 'consistent', compat, compat_label, pass_compat: compat === 'consistent' || compat === 'other_build_same_rules' };
   }
@@ -8320,7 +8377,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     return out;
   }
 
-  M2.replay = { INPUT_FIELDS, rulesSnapshot, rulesHash, rulesExt, runRecord, sessionLog, replayRun, compareRun, checkConfig, verify, defenseWindows, defenseBranches };
+  const rulesHash13For = run => rulesHash13(extFor([{ spec: run.spec }]));   // the same value the session log of this run will carry
+  M2.replay = { INPUT_FIELDS, rulesSnapshot, rulesHash, rulesExt, rulesHash13, rulesHash13For, extFor, specEff, envRecord, runRecord, sessionLog, replayRun, compareRun, checkConfig, verify, defenseWindows, defenseBranches };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -10993,11 +11051,12 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (drive11) {   // Q18 R11 drive mode: capsules = pedals / lane / ERS, no key glyphs
       const P = snap.cars.find(x => x.isPlayer), h = r11.held || 0, W = h & 1, Sk = h & 2, Ak = h & 4, Dk = h & 8, Ek = h & 16;
       const v12 = r11.r12 ? r11 : null;
-      set(H, 'c8p', H.cap8[0], 'text', (Sk ? (v12 ? '■ S 重刹回电' : '■ S 重刹') : W ? (v12 && v12.aero > 0.5 ? '▲ W 平翼' : v12 && v12.guard ? '▲ W 护航' : '▲ W 全油') : '· 跟航') + (r11.vs != null && P ? '  ' + (v12 && M2.Q18R12 ? Math.round(P.v * M2.Q18R12.kmhK) + ((v12.va || r11.vs) < 30 ? '/' + Math.round((v12.va || r11.vs) * M2.Q18R12.kmhK) : '') + ' km/h' : P.v.toFixed(0) + '/' + r11.vs.toFixed(0)) : ''));
+      const coast13 = !!(v12 && v12.ped13 === 'coast');   // R13: releasing W = coast (no autopilot); the guard brake no longer exists -> never show 护航
+      set(H, 'c8p', H.cap8[0], 'text', (Sk ? (v12 ? '■ S 重刹回电' : '■ S 重刹') : W ? (v12 && v12.aero > 0.5 ? '▲ W 平翼' : v12 && v12.guard && !coast13 ? '▲ W 护航' : '▲ W 全油') : coast13 ? '· 滑行（0 油 0 刹）' : '· 跟航') + (r11.vs != null && P ? '  ' + (v12 && M2.Q18R12 ? Math.round(P.v * M2.Q18R12.kmhK) + ((v12.va || r11.vs) < 30 ? '/' + Math.round((v12.va || r11.vs) * M2.Q18R12.kmhK) : '') + ' km/h' : P.v.toFixed(0) + '/' + r11.vs.toFixed(0)) : ''));
       if (v12 && v12.lock12 === 'new') {   // EXP-07A: early risk cue (amber -> orange -> red) and the overload; off on straights / once slow enough / on exit
-        const rk = v12.risk || 0, ol = v12.ol || 0, tag = ol > 0.3 ? '⚠ 推头 · 松W' : rk >= 3 ? '⚠ 过刹车点' : rk === 2 ? '⚠ 该收油/刹车' : rk === 1 ? '▲ 前方减速弯' : '';
+        const rk = v12.risk || 0, ol = v12.ol || 0, tag = v12.rescue ? '⚠ 辅助介入 · 自动刹车' : ol > 0.3 ? '⚠ 推头 · 松W' : rk >= 3 ? '⚠ 过刹车点' : rk === 2 ? '⚠ 该收油/刹车' : rk === 1 ? '▲ 前方减速弯' : '';
         if (tag) set(H, 'c8p', H.cap8[0], 'text', tag + (P ? '  ' + Math.round(P.v * M2.Q18R12.kmhK) + '/' + Math.round((v12.va || r11.vs || 0) * M2.Q18R12.kmhK) + ' km/h' : ''));
-        set(H, 'c8k0', H.cap8[0], 'cls', ol > 0.3 || rk >= 3 ? 'warn' : rk === 2 || ol > 0.08 ? 'push' : rk === 1 ? 'rk12' : '');
+        set(H, 'c8k0', H.cap8[0], 'cls', v12.rescue || ol > 0.3 || rk >= 3 ? 'warn' : rk === 2 || ol > 0.08 ? 'push' : rk === 1 ? 'rk12' : '');
       } else
       set(H, 'c8k0', H.cap8[0], 'cls', (r11.lock > 0 ? 'warn' : r11.screech > 0 ? 'push' : '') );
       set(H, 'c8s1', H.cap8[1], 'text', (Ak ? '◀A ' : 'A ') + (r11.u <= -0.3 ? '▌' : r11.u >= 0.3 ? '  ▐' : ' ▏ ') + (Dk ? ' D▶' : ' D'));
@@ -13164,7 +13223,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"5dc569709ec6","built_at_utc":"2026-12-07T15:15:40Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"0886f899fa65","built_at_utc":"2026-12-08T15:58:22Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -17860,8 +17919,14 @@ M2.useTyre13(this.tyre13, this.punch13);
    *    W held: amber at <= riskT1 s, orange at <= riskT2 s, red once past it. Never brakes; off on straights / once slow enough / on exit.
    *  - overload ol (0..1): follows clamp((over - olK0) / olSpan) with tauUp / tauDn (no instant recovery); scales the front steer
    *    response (understeer, runs wide), cuts front grip a little and adds tyre scrub drag (speed bleeds off). No forced brake, no timer. */
-  const L12 = Object.freeze({ olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, gripLock: 0.30, scrubMax: 20.0, scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 });
+  // R13: the L12 numbers now live in config.js (M2.Q18L12.old === the 5dc5 values bit for bit; .soft = R13 default) so they enter rules_ext / rules_hash13.
   const NEW12 = r => r.spec.q18_lock12 !== 'old';
+  /* R13 switches: a key missing from the spec = the 5dc5 behaviour (old logs replay unchanged); app.js writes the new defaults explicitly. */
+  const LEG = () => M2.Q18R13.legacy;
+  const effOf = (sp, k) => { const v = sp && sp['q18_' + k], vals = M2.Q18R13.values[k]; return vals.indexOf(v) >= 0 ? v : LEG()[k]; };
+  const PED13 = r => effOf(r.spec, 'ped13'), RES13 = r => effOf(r.spec, 'rescue13'), OL13 = r => effOf(r.spec, 'ol13');
+  const L12of = r => M2.Q18L12[OL13(r)];
+  function eff(r) { const sp = r.spec || {}; return { q18_lock12: sp.q18_lock12 === 'old' ? 'old' : 'new', q18_e12: sp.q18_e12 === 'cancel' ? 'cancel' : 'ignore', q18_ped13: PED13(r), q18_rescue13: RES13(r), q18_ol13: OL13(r), q18_cmp13: effOf(sp, 'cmp13') }; }
 
   function init(r, S) {
     const D = B(), P = r.player();
@@ -17934,8 +17999,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     const mu = c.mu > 0 ? c.mu : P.grip, lim = v > 1 ? Math.min(dmax, Math.atan(P.wheelbase * 0.98 * mu / (v * v))) : dmax;
     wantD = clamp(wantD, -lim, lim);
     if (c.beta) wantD = clamp(wantD - M2.SLIDE.steer_couple * c.beta, -dmax, dmax);
-    const N12 = NEW12(r);
-    if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol; }   // EXP-07A: progressive understeer (previous tick's overload)
+    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; self-mode / finished -> legacy autopilot pedals
+    if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol * (L12.steerRampS > 0 ? clamp((S.olT || 0) / L12.steerRampS, 0, 1) : 1); }   // EXP-07A understeer; R13 soft: the cut ramps in over steerRampS after onset
     else if (S.lock > 0) wantD *= 0.35;
     const rate = dmax / P.t_build_s * (Sk ? D.steerS : 1);
     // ---- live envelope
@@ -17950,8 +18015,33 @@ M2.useTyre13(this.tyre13, this.punch13);
     const K = cornerAhead(T, c.s, 160), fl = D.fast[T.id], guard = !!(K && (fl ? fl.indexOf(K.p.id) >= 0 : K.p.R >= D.fastR)); S.guard = guard;
     // ---- pedals
     let pedal = 'throttle', bv, tv; S.late = false; S.follow = false;
+    const R13 = M2.Q18R13;
+    // ---- R13 rescue (ped13=coast + rescue13=on only): brake, never steer, only when the car is predicted to leave the road / hit the
+    // soft wall within rescueS AND is already outside its own lateral target (a normal lane change towards the edge never fires it).
+    let rescue = false;
+    if (coast && RES13(r) === 'on' && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
+      const pm = T.poseAt(c.s), latV = v * Math.sin(wrapPi(c.th - pm.th)), sgn = latV > 0 ? 1 : latV < 0 ? -1 : 0, edge = T.HW - half, tgt = S.u * uE;
+      let tte = Infinity; if (sgn) { const room = edge - sgn * c.lat; tte = room > 0 ? room / Math.abs(latV) : 0; }
+      // "running wide": in a corner = moving towards the OUTSIDE (sign of the curvature, not of the lagging target line) while already beyond
+      // the target on that side; on a straight = moving away from the target line. A sweep towards the inside of the corner never fires it.
+      const insK = ins || (K ? Math.sign(K.p.sg || 0) : 0);   // inside of the corner we are in / approaching (p.sg = inside sign, as used by the AI line code; K = cornerAhead within 160 m); 0 = no corner near
+      const away = sgn !== 0 && sgn * (c.lat - tgt) > R13.rescueOverM && (insK ? sgn === -insK : true);
+      const unsafe = (S.ol || 0) > R13.rescueOlMin || over > R13.rescueOverK;   // and actually beyond its grip / speed envelope
+      const want = away && unsafe && tte <= R13.rescueS;
+      if (want) { if (!S.rescueK) r._ev('q18r13_rescue', { on: true, tte: +tte.toFixed(2), v: +v.toFixed(2), lat: +c.lat.toFixed(2), s: +c.s.toFixed(1), physicalOnly: true }); S.rescueK = r.k; S.rescueN = (S.rescueN || 0) + (S.rescueOn ? 0 : 1); }
+      rescue = want || (S.rescueK != null && (r.k - S.rescueK) * h < R13.rescueHoldS);
+      if (!rescue && S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
+    } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
+    S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     if (S.lock > 0) { pedal = 'brake'; bv = 1; }
+    else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
+    else if (coast) {
+      // R13 coast: W = full power (no guard brake / coast in fast corners); released = tv ramps linearly from the value at release to 0 over coastS, then 0 throttle / 0 brake
+      if (W) { tv = 1; S.tvRel = null; if (scan(1.0)) S.late = true; }
+      else { if (S.tvRel == null) { S.tvRel = { k: r.k, tv0: S.tvLast || 0 }; } const u = clamp((r.k - S.tvRel.k) * h / R13.coastS, 0, 1), tvR = S.tvRel.tv0 * (1 - u);
+        if (tvR > 1e-3) tv = tvR; else { pedal = 'coast'; tv = undefined; } }
+    }
     else if (W) {
       tv = 1;
       if (guard) { if (scan(D.guardK)) { pedal = 'brake'; bv = 0.8; tv = undefined; } else if (over > D.guardBrakeK) { pedal = 'brake'; bv = clamp((over - D.guardBrakeK) * 5 + 0.3, 0.3, 1); tv = undefined; } else if (over > D.guardK) { pedal = 'coast'; tv = undefined; } }   // fast corner: the car looks after itself
@@ -17967,12 +18057,14 @@ M2.useTyre13(this.tyre13, this.punch13);
           const lead = Math.max(0, -(ah.o.aLon || 0)), dec = need + (gB < want ? lead : 0);   // the car ahead braking hard into a corner: brake at least as hard as it does
           if (dec > 0.12 * ab || gB < 0.55 * want) { pedal = 'brake'; bv = Math.max(bv || 0, clamp(dec / ab + (gB < 0.55 * want ? 0.25 : 0), 0.3, 1)); tv = undefined; } else if (pedal === 'throttle') { pedal = 'coast'; tv = undefined; } } }
     }
+    S.tvLast = pedal === 'throttle' ? (tv == null ? 1 : tv) : 0;   // R13: throttle actually requested this tick (start value of the coast ramp)
     // ---- lock-up: W held past lockK * v_safe_live into a heavy corner
     const nearArc = kap || kapAt(E, c.s + 8);
     if (N12) {
       // EXP-07A overload: continuous, smoothed; no forced brake, no lock timer
       const olT = W && !Sk && !guard && nearArc && v > 8 ? clamp((over - L12.olK0) / L12.olSpan, 0, 1) : 0, ol0 = S.ol || 0;
       S.ol = ol0 + (olT - ol0) * (1 - Math.exp(-h / (olT > ol0 ? L12.tauUp : L12.tauDn))); if (S.ol < 1e-4) S.ol = 0;
+      S.olT = S.ol > 0 ? (S.olT || 0) + h : 0;   // R13: time since the overload started (steer-cut ramp)
       if (S.ol >= 0.5 && ol0 < 0.5) { S.olN = (S.olN || 0) + 1; r._ev('q18r12_understeer', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), over: +over.toFixed(3), physicalOnly: true }); }
       c.r11Lock = S.ol > 0 ? L12.gripLock * S.ol : 0;
       c.r12Scrub = S.ol > 0 ? L12.scrubMax * S.ol * clamp((v - L12.scrubVLo) / 6, 0, 1) : 0;
@@ -18014,7 +18106,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (r.phase === 'RUNNING') { I().scenes(r, c, S); prox(r, c, S); }
     return { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
   }
-  function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
+  function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; if (S.olT) S.olT = 0; if (S.rescueOn) S.rescueOn = false; S.rescueK = null; S.tvRel = null; S.tvLast = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
 
   /* ---------- soft wall (called from the step after the car moved, before the surface test) ---------- */
   function wall(r, c) {
@@ -18168,9 +18260,180 @@ M2.useTyre13(this.tyre13, this.punch13);
     const c = r.player(), en = c.en, D = B(), marks = []; for (const id of Object.keys(S.marks)) if (S.marks[id] > r.t) marks.push(id);
     return { r12: true, aero: +S.aero.toFixed(2), pulse: en && r.t < S.pulseUntil ? +(S.pulseUntil - r.t).toFixed(2) : 0, pulseOT: !!S.pulseOT, pulseN: S.pulseN, denyN: S.denyN, holdN: S.holdTapN || 0, naN: S.naN || 0, cancelN: S.cancelN || 0, lastE: S.lastE ? { k: S.lastE.k, kind: S.lastE.kind } : null, eCancel: r.spec.q18_e12 === 'cancel', eMin: D.eMinFrac, ot: !!S.ot, eOk: !!(en && en.E >= D.eMinFrac * en.cap),
       va: +(S.vAhead || 0).toFixed(1), sk: !!(S.held & 2), eLow: !!(en && en.E < 0.25 * en.cap), hook: S.hook, arcs: S.arcs, lockN: S.lockN, clearN: S.clearN, peekN: S.peekN, peekPan: S.peekPan, tow: +S.tow.toFixed(2), guard: !!S.guard, follow: !!S.follow, gk: +S.gk.toFixed(3), wall: r.t - S.wallT < 0.25, wallN: S.wallN, beside: !!S.beside, marks, aiLock: r.cars.filter(o => !o.isPlayer && o.r11Lock && !o.pit).map(o => o.id), aiAero: B().aiX ? Object.fromEntries(r.cars.filter(o => !o.isPlayer).map(o => [o.id, +(o.r12Aero || 0).toFixed(2)])) : null,
-      lock12: NEW12(r) ? 'new' : 'old', ol: +(S.ol || 0).toFixed(3), olN: S.olN || 0, risk: S.risk || 0, riskTB: S.riskTB == null ? null : S.riskTB, riskN: S.riskN || 0 };
+      lock12: NEW12(r) ? 'new' : 'old', ol: +(S.ol || 0).toFixed(3), olN: S.olN || 0, risk: S.risk || 0, riskTB: S.riskTB == null ? null : S.riskTB, riskN: S.riskN || 0,
+      ped13: PED13(r), rescue13: RES13(r), ol13: OL13(r), rescue: !!S.rescueOn, rescueN: S.rescueN || 0, coasting: PED13(r) === 'coast' && S.mode === 'drive' && !(S.held & 1) && !(S.held & 2) && !c.finished };
   }
-  M2.q18R12 = Object.freeze({ init, eTap, playerCtl, idle, wall, aiTactics, aiAero, view, gripK });
+  M2.q18R12 = Object.freeze({ init, eTap, playerCtl, idle, wall, aiTactics, aiAero, view, gripK, eff });
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+/* Q18 R13 — comparability layer (presentation only; spec.q18_cmp13 === 'on'). Reads the live snapshot / run log, never writes
+ * the simulation. Not loaded by the tunnel worker, not in the rules tables (CMP13 is in EXT_SKIP-equivalent: lower-case object).
+ *
+ *  - segments: the track's existing pieces (S0 / T1 / X12 / T2 / ...) cut into <= 50 m sub-segments, ordered from the start/finish gate.
+ *  - lap timing: from the player's s and sim time t (not wall time), crossing times interpolated between frames; a lap is only
+ *    valid if it started at the SF gate while RUNNING and had no recovery / pit / crash. Lap 1 (standing start) is timed from the
+ *    first SF crossing, so the first timed lap is the first flying lap.
+ *  - personal bests: per segment and whole lap, stored under key = track + build + rules_hash13 + car config + physics switches.
+ *    A different build / rules / config = a different key: old bests are kept but never compared or shown as "best".
+ *  - live delta: cumulative time vs the best lap at each segment boundary (s, 2 decimals).
+ *  - ghost: the best lap is stored as { spec, build, rules_hash13, inputs up to lap end, lap start/end tick }. A second Run is
+ *    rebuilt from those inputs with the normal replay path (M2.Run + handle(replay)), advanced in small time slices per frame so the
+ *    live frame never stalls; its player pose in [kStart, kEnd] is the ghost (reference only; it is not a car in the live run).
+ *    Before the ghost is shown, the rebuilt pose at kEnd must match the stored one (replay check); otherwise no ghost. */
+(function (root) {
+  'use strict';
+  const M2 = root.M2 || (root.M2 = {});
+  const SEG_M = 50, LS_KEY = 'q18_r13_best_v1', GHOST_MS = 4, TRACE_EVERY = 2;
+  const f2 = x => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(2);
+  const fmt = t => t == null ? '—' : (Math.floor(t / 60) ? Math.floor(t / 60) + ':' : '') + (t % 60).toFixed(2).padStart(Math.floor(t / 60) ? 5 : 1, '0');
+
+  /* ---------- segments ---------- */
+  function segments(T) {
+    const sf = (T.gates || []).find(g => g.id === 'SF'), s0 = sf ? sf.s : 0, L = T.TOTAL, rel = s => ((s - s0) % L + L) % L;
+    const cuts = new Set([0]);
+    for (const p of T.prims) { cuts.add(rel(p.s0)); const n = Math.max(1, Math.round(p.length / SEG_M)); for (let i = 1; i < n; i++) cuts.add(rel(p.s0 + p.length * i / n)); }
+    const xs = Array.from(cuts).map(x => +x.toFixed(3)).sort((a, b) => a - b).filter((x, i, a) => i === 0 || x - a[i - 1] > 1.0);
+    const segs = xs.map((x, i) => { const x1 = i + 1 < xs.length ? xs[i + 1] : L, mid = (x + x1) / 2, sm = (s0 + mid) % L, p = T.primAt(T.norm(sm));
+      return { i, d0: x, d1: x1, len: x1 - x, prim: p ? p.id : '?', name: p ? p.id + (p.length > SEG_M * 1.5 ? '·' + (Math.floor(((sm - p.s0 + L) % L) / p.length * Math.max(1, Math.round(p.length / SEG_M))) + 1) : '') : '?' }; });
+    return { s0, L, rel, segs };
+  }
+
+  /* ---------- lap timer (pure; fed with (t, s, flags) samples) ---------- */
+  function newTimer(SG) { return { SG, lap: null, laps: [], prev: null, lapN: 0 }; }
+  function feed(TM, t, s, fl) {   // fl: { running, pit, crash, recoveries }
+    const SG = TM.SG, d = SG.rel(s), p = TM.prev; TM.prev = { t, d, rec: fl.recoveries };
+    if (!fl.running) { if (TM.lap) TM.lap.invalid = TM.lap.invalid || 'not_running'; return null; }
+    if (!p) return null;
+    const dd = d - p.d, wrapped = dd < -SG.L / 2, jump = Math.abs(dd) > 30 && !wrapped;
+    if (jump) { if (TM.lap) TM.lap.invalid = 'teleport'; return null; }
+    if (fl.recoveries !== p.rec || fl.pit || fl.crash) { if (TM.lap) TM.lap.invalid = TM.lap.invalid || (fl.pit ? 'pit' : fl.crash ? 'crash' : 'recovery'); }
+    let done = null;
+    if (wrapped) {   // SF crossing: interpolate t0
+      const u = (SG.L - p.d) / ((SG.L - p.d) + d), tc = p.t + u * (t - p.t);
+      if (TM.lap) { closeSeg(TM, SG.segs.length - 1, tc); TM.lap.t1 = tc; TM.lap.time = +(tc - TM.lap.t0).toFixed(4); done = TM.lap; TM.laps.push(done); }
+      TM.lapN += 1; TM.lap = { n: TM.lapN, t0: tc, cum: new Array(SG.segs.length).fill(null), seg: new Array(SG.segs.length).fill(null), next: 1, invalid: null, kStart: null, kEnd: null };
+    } else if (TM.lap) {   // segment boundaries crossed between p.d and d
+      while (TM.lap.next < SG.segs.length && d >= SG.segs[TM.lap.next].d0) { const b = SG.segs[TM.lap.next].d0, u = (b - p.d) / Math.max(1e-6, d - p.d), tc = p.t + u * (t - p.t); closeSeg(TM, TM.lap.next - 1, tc); TM.lap.next += 1; }
+    }
+    return done;
+  }
+  function closeSeg(TM, i, tc) { const L = TM.lap, c = +(tc - L.t0).toFixed(4); L.cum[i] = c; L.seg[i] = +(c - (i > 0 ? (L.cum[i - 1] || 0) : 0)).toFixed(4); }
+
+  /* ---------- bests (storage keyed by build + rules + config + switches) ---------- */
+  const mem = {};
+  function store() { try { return root.localStorage ? JSON.parse(root.localStorage.getItem(LS_KEY) || '{}') : mem; } catch (e) { return mem; } }
+  function save(all) { try { if (root.localStorage) root.localStorage.setItem(LS_KEY, JSON.stringify(all)); else Object.assign(mem, all); } catch (e) { /* quota: keep in memory */ Object.assign(mem, all); } }
+  function keyOf(r) {
+    const sp = r.spec, e = M2.q18R12 && M2.q18R12.eff ? M2.q18R12.eff(r) : {}, phys = [e.q18_lock12, e.q18_e12, e.q18_ped13, e.q18_rescue13, e.q18_ol13].join(',');
+    const parts = { track: r.T.id, build: M2.BUILD ? M2.BUILD.id : '?', rules13: M2.replay.rulesHash13For(r), cfg: r.cfg.config_id + '|' + r.cfg.params_hash, mode: sp.mode, ai: r.aiLevel ? r.aiLevel.id : null, phys };
+    return { key: Object.values(parts).join('#'), parts };
+  }
+
+  /* ---------- per-run state ---------- */
+  const ST = { runId: null, TM: null, SG: null, key: null, best: null, segBest: null, otherKeys: 0, ghost: null, hud: null, lastDelta: null, deltaAt: -1, flash: null, lapsDone: 0, pbSeg: null, lastLap: null };
+  function ensure(r) {
+    if (ST.runId === r.spec.run_id && ST.TM) return;
+    const SG = segments(r.T), K = keyOf(r), all = store(), rec = all[K.key] || null;
+    Object.assign(ST, { runId: r.spec.run_id, TM: newTimer(SG), SG, key: K, best: rec && rec.best ? rec.best : null, segBest: rec && rec.segBest ? rec.segBest : new Array(SG.segs.length).fill(null),
+      otherKeys: Object.keys(all).filter(k => k !== K.key && all[k].parts && all[k].parts.track === r.T.id).length, ghost: null, lastDelta: null, deltaAt: -1, flash: null, lapsDone: 0, pbSeg: null, lastLap: null });
+    if (rec && rec.ghost) ghostStart(r, rec.ghost);
+  }
+  function onLap(r, lap) {
+    ST.lapsDone += 1; ST.lastLap = lap;
+    if (lap.invalid) return;
+    const all = store(), rec = all[ST.key.key] || { parts: ST.key.parts, best: null, segBest: new Array(ST.SG.segs.length).fill(null), laps: 0 };
+    rec.laps = (rec.laps || 0) + 1; let pb = false, pbSegs = [];
+    for (let i = 0; i < lap.seg.length; i++) if (lap.seg[i] != null && (rec.segBest[i] == null || lap.seg[i] < rec.segBest[i])) { rec.segBest[i] = lap.seg[i]; pbSegs.push(i); }
+    if (!rec.best || lap.time < rec.best.time) { pb = true; rec.best = { time: lap.time, cum: lap.cum.slice(), seg: lap.seg.slice(), lap: lap.n, at: Date.now() };
+      // ghost record: everything the replay path needs (spec + all inputs up to lap end + build + rules); pose at kEnd for the replay check
+      const P = r.player(), inputs = r.log.inputs.filter(x => x.t_eff == null || x.t_eff <= lap.kEnd * M2.TIME.h_s + 1e-9).map(x => Object.assign({}, x));
+      rec.ghost = { spec: JSON.parse(JSON.stringify(r.spec)), build: M2.BUILD ? M2.BUILD.id : null, rules_hash13: M2.replay.rulesHash13For(r), kStart: lap.kStart, kEnd: lap.kEnd, t0: lap.t0, time: lap.time, inputs, endPose: [P.x, P.y, P.th] };
+      ghostStart(r, rec.ghost); }
+    all[ST.key.key] = rec; save(all); ST.best = rec.best; ST.segBest = rec.segBest.slice(); ST.pbSeg = pbSegs; ST.flash = { t: r.t, pb, n: lap.n, time: lap.time };
+  }
+
+  /* ---------- ghost: rebuild the best lap's run from its inputs (sliced), then read the player pose per tick ---------- */
+  function ghostStart(r, g) {
+    if (!g || g.build !== (M2.BUILD ? M2.BUILD.id : null) || g.rules_hash13 !== M2.replay.rulesHash13For(r)) { ST.ghost = { state: 'skipped', why: 'build/rules differ' }; return; }
+    try { const cur0 = M2.TYRE_CUR, run = new M2.Run(g.spec); M2.TYRE_CUR = cur0; ST.ghost = { state: 'building', run, g, i: 0, poses: null }; }
+    catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; }
+  }
+  function ghostStep(deadlineMs) {   // advance the ghost run a little per frame (time-sliced); inputs are fed at their logged t_eff
+    const G = ST.ghost; if (!G || G.state !== 'building') return;
+    const run = G.run, ins = G.g.inputs, H = M2.TIME.h_s, t1 = typeof performance !== 'undefined' ? performance.now() + deadlineMs : null, cur0 = M2.TYRE_CUR;   // M2.TYRE_CUR is process-global: restore after stepping the ghost
+    try { while (run.k < G.g.kEnd && !run.end) {
+      while (G.i < ins.length && ins[G.i].t_eff != null && ins[G.i].t_eff <= run.t + 1e-9) { const rec = ins[G.i++], o = {}; for (const f of M2.replay.INPUT_FIELDS) if (rec[f] !== undefined) o[f] = rec[f]; run.handle(Object.assign(o, { t_eff_logged: rec.t_eff }), { replay: true }); }
+      const nextT = G.i < ins.length && ins[G.i].t_eff != null ? ins[G.i].t_eff : Infinity, kTo = Math.min(G.g.kEnd, run.k + 60, Math.max(run.k + 1, Math.floor(nextT / H + 1e-9)));
+      run.advanceToTick(kTo);
+      if (t1 != null && performance.now() > t1) return;
+    } } finally { M2.TYRE_CUR = cur0; }
+    // done: collect player poses for ticks in [kStart, kEnd] from the trace (every TRACE_EVERY ticks) and check the end pose
+    const tr = run.log.trace, P = run.player(), pose = [P.x, P.y, P.th], ok = pose.every((v, i) => Math.abs(v - G.g.endPose[i]) < 1e-6);
+    if (!ok) { ST.ghost = { state: 'mismatch', why: 'replayed pose at kEnd differs from the stored one' }; return; }
+    const poses = []; for (const row of tr) { if (row[0] < G.g.kStart) continue; if (row[0] > G.g.kEnd) break; poses.push([row[0], row[1], row[2], row[3]]); }
+    ST.ghost = { state: 'ready', poses, kStart: G.g.kStart, kEnd: G.g.kEnd, t0: G.g.t0, time: G.g.time, verified: true };
+  }
+  function ghostPose(r, snap) {
+    const G = ST.ghost; if (!G || G.state !== 'ready' || !ST.TM || !ST.TM.lap || snap.phase !== 'RUNNING') return null;
+    const tl = snap.t - ST.TM.lap.t0; if (tl < 0 || tl > G.time + 0.5) return null;
+    const k = G.kStart + tl / M2.TIME.h_s, P = G.poses; if (!P.length) return null;
+    let lo = 0, hi = P.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (P[m][0] < k) lo = m + 1; else hi = m; }
+    const b = P[lo], a = P[Math.max(0, lo - 1)], u = b[0] === a[0] ? 0 : (k - a[0]) / (b[0] - a[0]), dth = Math.atan2(Math.sin(b[3] - a[3]), Math.cos(b[3] - a[3]));
+    return { x: a[1] + (b[1] - a[1]) * u, y: a[2] + (b[2] - a[2]) * u, th: a[3] + dth * u };
+  }
+
+  /* ---------- frame ---------- */
+  function frame(r, snap, ctx) {
+    if (!r || !snap || !snap.r11) return;
+    ensure(r);
+    const P = snap.cars.find(c => c.isPlayer); if (!P) return;
+    const TM = ST.TM, lapBefore = TM.lap;
+    const done = feed(TM, snap.t, P.s, { running: snap.phase === 'RUNNING' && snap.r11.mode === 'drive', pit: !!P.pit, crash: !!P.crash, recoveries: P.recoveries || 0 });
+    if (TM.lap && TM.lap.kStart == null) TM.lap.kStart = snap.k;
+    if (done) { done.kEnd = snap.k; onLap(r, done); }
+    // live delta at each completed boundary
+    if (TM.lap && ST.best) { const i = TM.lap.next - 2; if (i >= 0 && i !== ST.deltaAt && TM.lap.cum[i] != null && ST.best.cum[i] != null) { ST.lastDelta = +(TM.lap.cum[i] - ST.best.cum[i]).toFixed(2); ST.deltaAt = i; } }
+    if (!TM.lap || TM.lap.next <= 1) { if (lapBefore !== TM.lap) { ST.lastDelta = null; ST.deltaAt = -1; } }
+    if (ctx && ctx.live) ghostStep(GHOST_MS);
+    if (root.document) hud(snap, P);
+  }
+
+  /* ---------- HUD ---------- */
+  const CSS = '#r13Cmp{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:41;pointer-events:none;font-family:system-ui,"Microsoft YaHei",sans-serif;color:#fff;text-align:center}' +
+    '#r13Cmp .d{font-size:34px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.8);min-height:40px}#r13Cmp .d.g{color:#5df28a}#r13Cmp .d.r{color:#ff6b57}#r13Cmp .d.n{color:#cfd6df;font-size:18px;font-weight:600}' +
+    '#r13Cmp .l{font-size:13px;color:#dfe6ee;text-shadow:0 1px 3px rgba(0,0,0,.8)}#r13Cmp .l b{color:#fff}#r13Cmp .segs{display:flex;gap:2px;justify-content:center;margin-top:4px}#r13Cmp .segs i{display:block;width:9px;height:6px;background:rgba(255,255,255,.18);border-radius:1px}' +
+    '#r13Cmp .segs i.pb{background:#c77dff}#r13Cmp .segs i.g{background:#5df28a}#r13Cmp .segs i.r{background:#ff6b57}#r13Cmp .segs i.cur{outline:1px solid #fff}#r13Cmp .flash{font-size:16px;font-weight:800;color:#ffe14d;text-shadow:0 2px 6px rgba(0,0,0,.8)}' +
+    '#r13Resc{position:fixed;left:50%;top:26%;transform:translateX(-50%);z-index:42;pointer-events:none;padding:8px 18px;border:2px solid #ff9a3c;border-radius:8px;background:rgba(60,20,0,.78);color:#ffd08a;font:800 22px/1.2 system-ui,"Microsoft YaHei",sans-serif;letter-spacing:2px;display:none}';
+  function hud(snap, P) {
+    let H = ST.hud;
+    if (!H) { const st = root.document.createElement('style'); st.textContent = CSS; root.document.head.appendChild(st);
+      const box = root.document.createElement('div'); box.id = 'r13Cmp'; box.innerHTML = '<div class="d n"></div><div class="l"></div><div class="segs"></div><div class="flash"></div>'; root.document.body.appendChild(box);
+      const rs = root.document.createElement('div'); rs.id = 'r13Resc'; rs.textContent = '⚠ 辅助介入 · 自动刹车'; root.document.body.appendChild(rs);
+      H = ST.hud = { box, d: box.children[0], l: box.children[1], segs: box.children[2], flash: box.children[3], rs, last: {} }; }
+    const set = (k, el, prop, v) => { if (H.last[k] === v) return; H.last[k] = v; if (prop === 'text') el.textContent = v; else if (prop === 'cls') el.className = v; else if (prop === 'html') el.innerHTML = v; else el.style[prop] = v; };
+    const r11 = snap.r11, show = r11 && r11.mode === 'drive' && snap.phase !== 'ENDED';
+    set('bd', H.box, 'display', show ? 'block' : 'none'); set('rs', H.rs, 'display', r11 && r11.rescue ? 'block' : 'none');
+    if (!show) return;
+    const TM = ST.TM, lap = TM.lap, cur = lap && snap.phase === 'RUNNING' ? snap.t - lap.t0 : null;
+    if (ST.best && ST.lastDelta != null) { set('dt', H.d, 'text', f2(ST.lastDelta) + ' s'); set('dc', H.d, 'cls', 'd ' + (ST.lastDelta < -0.005 ? 'g' : ST.lastDelta > 0.005 ? 'r' : 'n')); }
+    else if (ST.best) { set('dt', H.d, 'text', lap ? '对比最好圈 ' + fmt(ST.best.time) : ''); set('dc', H.d, 'cls', 'd n'); }
+    else { set('dt', H.d, 'text', lap ? (ST.otherKeys ? '本构建还没有最好圈（其他构建/规则的记录不参与比较）' : '第一个有效圈建立最好圈') : ''); set('dc', H.d, 'cls', 'd n'); }
+    const theo = ST.segBest && ST.segBest.every(x => x != null) ? ST.segBest.reduce((a, b) => a + b, 0) : null;
+    set('lt', H.l, 'html', '圈 <b>' + (lap ? fmt(cur) : '—') + '</b> · 上圈 <b>' + fmt(ST.lastLap ? ST.lastLap.time : null) + (ST.lastLap && ST.lastLap.invalid ? '（无效）' : '') + '</b> · 最好 <b>' + fmt(ST.best ? ST.best.time : null) + '</b> · 理论 <b>' + fmt(theo) + '</b>' +
+      (ST.ghost && ST.ghost.state === 'ready' ? ' · 幽灵' : ST.ghost && ST.ghost.state === 'building' ? ' · 幽灵生成中' : ''));
+    const n = ST.SG.segs.length; let html = '';
+    for (let i = 0; i < n; i++) { let c = ''; if (lap && lap.seg[i] != null) { const b = ST.segBest[i]; c = ST.pbSeg && lap.n === ST.lapsDone + 1 ? '' : ''; c = b != null && lap.seg[i] <= b + 1e-6 ? 'pb' : ST.best && ST.best.seg[i] != null ? (lap.seg[i] < ST.best.seg[i] ? 'g' : 'r') : ''; }
+      if (lap && i === lap.next - 1) c += ' cur'; html += '<i class="' + c.trim() + '"></i>'; }
+    set('sg', H.segs, 'html', html);
+    const fl = ST.flash && snap.t - ST.flash.t < 3.5 ? (ST.flash.pb ? '新最好圈 ' + fmt(ST.flash.time) : '圈 ' + ST.flash.n + '：' + fmt(ST.flash.time) + (ST.best ? '（' + f2(ST.flash.time - ST.best.time) + '）' : '')) : '';
+    set('fl', H.flash, 'text', fl);
+  }
+
+  function summary() { return ST.TM ? { key: ST.key ? ST.key.parts : null, laps: ST.TM.laps.map(l => ({ n: l.n, time: l.time, invalid: l.invalid, seg: l.seg })), best: ST.best, segBest: ST.segBest, otherKeys: ST.otherKeys, ghost: ST.ghost ? { state: ST.ghost.state, why: ST.ghost.why || null, verified: !!ST.ghost.verified } : null, segments: ST.SG.segs.map(s => ({ name: s.name, d0: +s.d0.toFixed(1), len: +s.len.toFixed(1) })) } : null; }
+  function state() { return ST; }
+  M2.r13Cmp = { segments, newTimer, feed, keyOf, frame, ghostPose, summary, state, LS_KEY };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -19007,7 +19270,15 @@ M2.useTyre13(this.tyre13, this.punch13);
   const R11_ON = R10_ON && (qs.get('r11') || '').toLowerCase() !== 'off';   // Q18 R11: ?r11=off -> R10 (loopB)
   const R12_ON = R11_ON && (qs.get('r12') || '').toLowerCase() !== 'off';   // Q18 R12: ?r12=off -> R11
   const E12_CANCEL = R12_ON && (qs.get('e12') || '').toLowerCase() === 'cancel';   // Q18 R12.2: ?e12=cancel -> R12.1 E (second tap ends the pulse); default: a tap during the pulse is ignored
-  const LOCK12_OLD = R12_ON && (qs.get('lock12') || '').toLowerCase() === 'old';   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
+  const LOCK12_OLD = R12_ON && (qs.get('lock12') || '').toLowerCase() === 'old';
+  // R13 named switches (defaults = new behaviour; the old value of each is one URL param away; all four are written into spec -> log):
+  //   ?ped13=auto   -> 5dc5 pedals (release W = 0.86 cruise / auto brake / follow / fast-corner guard)   default coast
+  //   ?rescue13=off -> no rescue brake                                                                     default on (only with ped13=coast)
+  //   ?ol13=old     -> 5dc5 understeer numbers (scrub 20, instant steer cut)                              default soft (scrub 7, 0.15 s ramp)
+  //   ?cmp13=off    -> no micro-sector timing / best lap / delta / ghost (presentation only)              default on
+  const R13Q = k => (qs.get(k) || '').toLowerCase();
+  const PED13 = R12_ON ? (R13Q('ped13') === 'auto' ? 'auto' : 'coast') : null, RESCUE13 = R12_ON ? (R13Q('rescue13') === 'off' ? 'off' : 'on') : null,
+    OL13 = R12_ON ? (R13Q('ol13') === 'old' ? 'old' : 'soft') : null, CMP13 = R12_ON ? (R13Q('cmp13') === 'off' ? 'off' : 'on') : null;   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
   M2.PROX12 = R12_ON && (qs.get('prox12') || '').toLowerCase() !== 'off';   // EXP-09: rear-end cue (presentation only, never in the spec / log; page-level flag, kept across restarts); ?prox12=off -> off
   M2.CAR3D_ON = R12_ON;   // Q18 R12: F1 2026 car model (presentation only; ?r12=off / ?r11=off / ?r7=off keep the original box car)
   // Q18 R11 track: default loopGP under R11; ?track=loopB|loopGP explicit; ?r7=off / ?r11=off always loopB
@@ -19257,7 +19528,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (sp.radio_profile_q8 === true) o.radio_profile_q8 = true;
     if (sp.q11_duel === true) o.q11_duel = true;
     for (const k of ['q12_route', 'soft5_q10','q13','q13_field','q14','q15','q16','q17']) if (sp[k] != null) o[k] = sp[k];
-    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
+    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
     if (sp.assist) o.assist = Object.assign({}, sp.assist); if (sp.setup) o.setup = Object.assign({}, sp.setup); if (sp.seed != null) o.seed = newSeed(); return o; };
   // impl-7 比赛设置
   const INC_NAME = { off: '关', normal: '偶尔', more: '较多' }, STRAT_NAME = { auto: '工程师安排', advise: '工程师提示', manual: '完全手动' };
@@ -19748,7 +20019,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (R8_ON) spec.q18_r8 = true;
     if (R9_ON) spec.q18_r9 = true;
     if (R10_ON) spec.q18_r10 = true;
-    if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old'; }
+    if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old';
+      if (R12_ON) { spec.q18_ped13 = PED13; spec.q18_rescue13 = RESCUE13; spec.q18_ol13 = OL13; spec.q18_cmp13 = CMP13; } }   // R13: always explicit in the spec (a missing key = 5dc5 behaviour, for old logs)
     // 控制变量（P3）：?ai_level=0|1|2 固定对手强度；车手用已有的 ?driver=D1..D6，种子用已有的 ?seed=。全部写进日志。
     const lvQ = qs.get('ai_level'); if (lvQ != null && /^[012]$/.test(lvQ)) spec.ai_level = +lvQ;
     const sp11 = M2.q11Duel.applyField(M2.q12Strategy.apply(spec, q13Field==='counter'?'SH':null));
@@ -19756,9 +20028,9 @@ M2.useTyre13(this.tyre13, this.punch13);
     startRun(sp11); document.body.focus();
   }
   /* Q18 R12: 2026 real-time tactical driving guide (title screen) */
-  const guide12 = () => '<div class="q12-guide"><div class="q12-eyebrow">2026 F1 · 实时战术驾驶</div><h2>松手也能安全跑完，按键才是你的进攻</h2>' +
-    '<table class="keys"><tr><td><b>W</b></td><td>全油门；直道自动平翼减阻（X-MODE），进高速弯自动立翼</td></tr>' +
-    '<tr><td><b>S</b></td><td>重刹 + 强回电；对手冲深时一刀切内</td></tr>' +
+  const guide12 = () => '<div class="q12-guide"><div class="q12-eyebrow">2026 F1 · 实时战术驾驶</div><h2>' + (PED13 === 'coast' ? '油门和刹车都在你手上：松 W 只是滑行，刹车只有 S' : '松手也能安全跑完，按键才是你的进攻') + '</h2>' +
+    '<table class="keys"><tr><td><b>W</b></td><td>全油门；直道自动平翼减阻（X-MODE），进高速弯自动立翼' + (PED13 === 'coast' ? '。松开 = 0.2 秒内收油到 0，之后只滑行，不会替你刹车' : '') + '</td></tr>' +
+    '<tr><td><b>S</b></td><td>重刹 + 强回电；对手冲深时一刀切内' + (PED13 === 'coast' && RESCUE13 === 'on' ? '。只有快要出界或撞墙（0.5 秒内）时才会有一次自动刹车，屏幕会显示「辅助介入」' : '') + '</td></tr>' +
     '<tr><td><b>A / D</b></td><td>换线；弯里按内侧键勾住路肩更快，松手自动回到走线</td></tr>' +
     '<tr><td><b>E</b></td><td>点一下 = 2.5 秒电推；离前车 1 秒内是 OVERTAKE 加强版。电要靠重刹和尾流挣回来，乱用会缺电（车尾灯红闪）</td></tr>' +
     '<tr><td><b>P</b></td><td>进站，自动选胎（剩 4 圈内换软胎）</td></tr>' +
@@ -20033,6 +20305,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       env: { userAgent: navigator.userAgent, dpr: window.devicePixelRatio, inner: [window.innerWidth, window.innerHeight], screen: [screen.width, screen.height], url: location.href.split('?')[0] },
       layout: layoutInfo, frames: Object.assign({}, frameStats), session_events: S.sessionEvents, results: S.results.map(r => Object.assign({}, r, { prev: undefined, prevSame: undefined })), events: S.evRes,
       view: Object.assign({ renderer: RENDERER, fallback_reason: use3d ? null : R3.reason, info: use3d ? R3.info() : null }, view), camera: cam.describe(), camera_constants: C3,
+      page13: { prox12: M2.PROX12 !== false, cam12: cam.cam12 || null, ped13: PED13, rescue13: RESCUE13, ol13: OL13, cmp13: CMP13 }, cmp13: M2.r13Cmp ? M2.r13Cmp.summary() : null,   // R13：页面级开关 + 可比层记录
     });
   }
   function exportLog() {
@@ -21935,7 +22208,9 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      const ghost = (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0 });   // R13 可比层（只读快照；纯表现）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      const ghost = ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）

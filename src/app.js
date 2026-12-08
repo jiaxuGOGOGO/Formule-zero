@@ -42,7 +42,15 @@
   const R11_ON = R10_ON && (qs.get('r11') || '').toLowerCase() !== 'off';   // Q18 R11: ?r11=off -> R10 (loopB)
   const R12_ON = R11_ON && (qs.get('r12') || '').toLowerCase() !== 'off';   // Q18 R12: ?r12=off -> R11
   const E12_CANCEL = R12_ON && (qs.get('e12') || '').toLowerCase() === 'cancel';   // Q18 R12.2: ?e12=cancel -> R12.1 E (second tap ends the pulse); default: a tap during the pulse is ignored
-  const LOCK12_OLD = R12_ON && (qs.get('lock12') || '').toLowerCase() === 'old';   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
+  const LOCK12_OLD = R12_ON && (qs.get('lock12') || '').toLowerCase() === 'old';
+  // R13 named switches (defaults = new behaviour; the old value of each is one URL param away; all four are written into spec -> log):
+  //   ?ped13=auto   -> 5dc5 pedals (release W = 0.86 cruise / auto brake / follow / fast-corner guard)   default coast
+  //   ?rescue13=off -> no rescue brake                                                                     default on (only with ped13=coast)
+  //   ?ol13=old     -> 5dc5 understeer numbers (scrub 20, instant steer cut)                              default soft (scrub 7, 0.15 s ramp)
+  //   ?cmp13=off    -> no micro-sector timing / best lap / delta / ghost (presentation only)              default on
+  const R13Q = k => (qs.get(k) || '').toLowerCase();
+  const PED13 = R12_ON ? (R13Q('ped13') === 'auto' ? 'auto' : 'coast') : null, RESCUE13 = R12_ON ? (R13Q('rescue13') === 'off' ? 'off' : 'on') : null,
+    OL13 = R12_ON ? (R13Q('ol13') === 'old' ? 'old' : 'soft') : null, CMP13 = R12_ON ? (R13Q('cmp13') === 'off' ? 'off' : 'on') : null;   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
   M2.PROX12 = R12_ON && (qs.get('prox12') || '').toLowerCase() !== 'off';   // EXP-09: rear-end cue (presentation only, never in the spec / log; page-level flag, kept across restarts); ?prox12=off -> off
   M2.CAR3D_ON = R12_ON;   // Q18 R12: F1 2026 car model (presentation only; ?r12=off / ?r11=off / ?r7=off keep the original box car)
   // Q18 R11 track: default loopGP under R11; ?track=loopB|loopGP explicit; ?r7=off / ?r11=off always loopB
@@ -292,7 +300,7 @@
     if (sp.radio_profile_q8 === true) o.radio_profile_q8 = true;
     if (sp.q11_duel === true) o.q11_duel = true;
     for (const k of ['q12_route', 'soft5_q10','q13','q13_field','q14','q15','q16','q17']) if (sp[k] != null) o[k] = sp[k];
-    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
+    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
     if (sp.assist) o.assist = Object.assign({}, sp.assist); if (sp.setup) o.setup = Object.assign({}, sp.setup); if (sp.seed != null) o.seed = newSeed(); return o; };
   // impl-7 比赛设置
   const INC_NAME = { off: '关', normal: '偶尔', more: '较多' }, STRAT_NAME = { auto: '工程师安排', advise: '工程师提示', manual: '完全手动' };
@@ -783,7 +791,8 @@
     if (R8_ON) spec.q18_r8 = true;
     if (R9_ON) spec.q18_r9 = true;
     if (R10_ON) spec.q18_r10 = true;
-    if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old'; }
+    if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old';
+      if (R12_ON) { spec.q18_ped13 = PED13; spec.q18_rescue13 = RESCUE13; spec.q18_ol13 = OL13; spec.q18_cmp13 = CMP13; } }   // R13: always explicit in the spec (a missing key = 5dc5 behaviour, for old logs)
     // 控制变量（P3）：?ai_level=0|1|2 固定对手强度；车手用已有的 ?driver=D1..D6，种子用已有的 ?seed=。全部写进日志。
     const lvQ = qs.get('ai_level'); if (lvQ != null && /^[012]$/.test(lvQ)) spec.ai_level = +lvQ;
     const sp11 = M2.q11Duel.applyField(M2.q12Strategy.apply(spec, q13Field==='counter'?'SH':null));
@@ -791,9 +800,9 @@
     startRun(sp11); document.body.focus();
   }
   /* Q18 R12: 2026 real-time tactical driving guide (title screen) */
-  const guide12 = () => '<div class="q12-guide"><div class="q12-eyebrow">2026 F1 · 实时战术驾驶</div><h2>松手也能安全跑完，按键才是你的进攻</h2>' +
-    '<table class="keys"><tr><td><b>W</b></td><td>全油门；直道自动平翼减阻（X-MODE），进高速弯自动立翼</td></tr>' +
-    '<tr><td><b>S</b></td><td>重刹 + 强回电；对手冲深时一刀切内</td></tr>' +
+  const guide12 = () => '<div class="q12-guide"><div class="q12-eyebrow">2026 F1 · 实时战术驾驶</div><h2>' + (PED13 === 'coast' ? '油门和刹车都在你手上：松 W 只是滑行，刹车只有 S' : '松手也能安全跑完，按键才是你的进攻') + '</h2>' +
+    '<table class="keys"><tr><td><b>W</b></td><td>全油门；直道自动平翼减阻（X-MODE），进高速弯自动立翼' + (PED13 === 'coast' ? '。松开 = 0.2 秒内收油到 0，之后只滑行，不会替你刹车' : '') + '</td></tr>' +
+    '<tr><td><b>S</b></td><td>重刹 + 强回电；对手冲深时一刀切内' + (PED13 === 'coast' && RESCUE13 === 'on' ? '。只有快要出界或撞墙（0.5 秒内）时才会有一次自动刹车，屏幕会显示「辅助介入」' : '') + '</td></tr>' +
     '<tr><td><b>A / D</b></td><td>换线；弯里按内侧键勾住路肩更快，松手自动回到走线</td></tr>' +
     '<tr><td><b>E</b></td><td>点一下 = 2.5 秒电推；离前车 1 秒内是 OVERTAKE 加强版。电要靠重刹和尾流挣回来，乱用会缺电（车尾灯红闪）</td></tr>' +
     '<tr><td><b>P</b></td><td>进站，自动选胎（剩 4 圈内换软胎）</td></tr>' +
@@ -1068,6 +1077,7 @@
       env: { userAgent: navigator.userAgent, dpr: window.devicePixelRatio, inner: [window.innerWidth, window.innerHeight], screen: [screen.width, screen.height], url: location.href.split('?')[0] },
       layout: layoutInfo, frames: Object.assign({}, frameStats), session_events: S.sessionEvents, results: S.results.map(r => Object.assign({}, r, { prev: undefined, prevSame: undefined })), events: S.evRes,
       view: Object.assign({ renderer: RENDERER, fallback_reason: use3d ? null : R3.reason, info: use3d ? R3.info() : null }, view), camera: cam.describe(), camera_constants: C3,
+      page13: { prox12: M2.PROX12 !== false, cam12: cam.cam12 || null, ped13: PED13, rescue13: RESCUE13, ol13: OL13, cmp13: CMP13 }, cmp13: M2.r13Cmp ? M2.r13Cmp.summary() : null,   // R13：页面级开关 + 可比层记录
     });
   }
   function exportLog() {
@@ -2970,7 +2980,9 @@
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      const ghost = (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0 });   // R13 可比层（只读快照；纯表现）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      const ghost = ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）

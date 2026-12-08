@@ -40,7 +40,7 @@
   const M2 = root.M2 = root.M2 || {};
   M2.VERSION = 'Q17 · 弯道与攻防 / M2 Race Lab';
   M2.VERSION_ID = 'M2-Q17';
-  M2.LOG_FORMAT = 'm2-session/13';   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
+  M2.LOG_FORMAT = 'm2-session/14';   // R13：+ rules_hash13（摘要+扩展表哈希）、env13（录制环境）、每场 spec_eff13（生效的完整 spec）；字段名不复用。旧 /13 日志照常回放，只在 format 上判为版本不同   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
   // impl-7：spec 可带 seed / incidents / strategy / assist；轨迹每车 18 列（+ 事故阶段、损伤）；新增 crash / sc_* / cushion / assist_side / engineer / driver_error 事件
   // impl-8：spec 可带 pilot（'self' 自己开 / 'driver' 车手开）与 driver（车手 id）；新控制键 KeyC（接管 / 交给车手）、ArrowUp/ArrowDown（车手节奏）、Digit1/2/3/0（直接选进站配方 / 取消）；
   //         新增 pilot / pace / yield 事件
@@ -858,6 +858,26 @@ M2.Q18R12 = deepFreeze({
   earlyBlockM: 65, earlyInU: 0.45, dummyGapM: 16, dummyOutU: 0.7, dummyInU: 0.6, dummyCutFrac: 0.5, dummyExitM: 25,
   pressM: 15, pressBaseS: 5, pressErrS: 6, pressCoolS: 4, crackAtM: 40, crackS: 1.6, crackLateS: 0.7, crackPassS: 5, wideM: 1.3,
   nemLaps: 1.5,
+});
+/* Q18 L12（EXP-07A 推头 / 入弯预警参数）。原来是 q18_r12.js 里的局部常量，不进任何指纹；R13 起搬到这里 → 自动进 rules_ext 与 rules_hash13。数值与 5dc5 完全相同。
+ *  old = 5dc5 的数值（spec.q18_ol13 === 'old'）；soft = R13 默认：刮擦上限 20 → 7 u/s²（不超过玩家自己满刹 7.0），转向削减建立后 0.15 s 线性到满额（上限 0.55 不变）。
+ *  建立条件（按 W、超安全车速 1.05、慢弯、v > 8）与 tauUp / tauDn / gripLock 两档相同。 */
+M2.Q18L12 = deepFreeze({
+  old:  { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0,    gripLock: 0.30, scrubMax: 20.0, scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+  soft: { olK0: 1.05, olSpan: 0.20, tauUp: 0.15, tauDn: 0.90, steerCut: 0.55, steerRampS: 0.15, gripLock: 0.30, scrubMax: 7.0,  scrubVLo: 6, riskT1: 1.2, riskT2: 0.5 },
+});
+/* Q18 R13 开关与参数（全部写进日志 spec / spec_eff13；缺省键 = 旧行为，老日志回放不变；游戏页显式写入新值）。
+ *  q18_ped13: 'auto'（5dc5：松 W = 0.86 巡航 / 自动刹车 / 跟车防追尾 / 快弯护航） | 'coast'（R13 默认：松 W 后 coastS 内油门线性收到 0，之后 0 油 0 刹，刹车只由 S 提供）
+ *  q18_rescue13: 'off' | 'on'（R13 默认；只在 ped13=coast 下有意义）：预计 rescueS 内出界 / 撞墙，且车已越过自己的目标线仍在外移 → 满刹（不转向），HUD 显示“辅助介入”，写事件 q18r13_rescue
+ *  q18_ol13: 'old' | 'soft'（R13 默认）→ M2.Q18L12[...]
+ *  q18_cmp13: 'off' | 'on'（R13 默认；纯表现层：小段计时 / 最好圈 / 实时 delta / 幽灵车，不进仿真） */
+M2.Q18R13 = deepFreeze({
+  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）
+  rescueS: 0.50, rescueHoldS: 0.15, rescueVMin: 6.0, rescueOverM: 0.10, rescueBv: 1.0,   // 救急：预计 rescueS 内出界/撞墙；越过目标线 rescueOverM 以上；最短保持 rescueHoldS；刹车量 rescueBv
+  rescueOlMin: 0.05, rescueOverK: 1.10,   // 且车确实超出抓地/车速包络（推头量 > rescueOlMin 或 车速 > rescueOverK × 实时安全车速）；安全车速下的主动 A/D 变线永远不触发
+  defaults: { ped13: 'coast', rescue13: 'on', ol13: 'soft', cmp13: 'on' },   // 游戏页默认（app.js 显式写入 spec）
+  legacy:   { ped13: 'auto',  rescue13: 'off', ol13: 'old',  cmp13: 'off' },  // spec 缺键时引擎取的值（= 5dc5 行为）
+  values:   { ped13: ['auto', 'coast'], rescue13: ['off', 'on'], ol13: ['old', 'soft'], cmp13: ['off', 'on'] },
 });
 
   M2.LINES12 = deepFreeze({ w0: 0.75, spd0: 74, w_per: 0.25 / 22, w_min: 0.6, w_max: 1.0, q: 0.025, ds: 1.0, k_min: 1 / 200,   // 探针 B：速度 74 比 96 每圈慢 0.96 s
@@ -12075,10 +12095,45 @@ M2.useTyre13(this.tyre13, this.punch13);
     return o;
   }
   const IDENT = ['format', 'version', 'build.id'];   // 只说明“哪个版本录的”，不影响模拟
+  /* R13 测量层（m2-session/14）：
+   *  - rules_hash13 = hash(规则摘要 + 扩展规则表)。旧 rules_hash 原样保留（历史日志仍可比）；扩展表以前只逐表核对、不进任何哈希，
+   *    所以 Q18R12 / Q18L12 / Q18R13 这类调参表改了也不会改变任何指纹，这里补上。ENV_SKIP13 去掉只在游戏页才有的显示表（CAMERA12 / PROX12），
+   *    让游戏页与 Node 算出同一个值。
+   *  - spec_eff13 = 生效的完整 spec：显式写的 + 引擎实际取的默认值（种子 / 圈数 / AI 等级 / 辅助 / R12–R13 开关）。
+   *  - compat：规则或参数有改动、逐帧回放仍一致 → 不再算“通过”，标 rules_changed_not_covered（改动路径没被这份日志覆盖到）；
+   *    日志缺当前构建的规则表（或没有 rules_hash13）→ rules_unverified，同样不算通过。 */
+  const ENV_SKIP13 = ['CAMERA12', 'PROX12'];
+  function extFor(runs) {   // 写进会话日志的扩展规则表（按 spec 裁掉不适用的表）；verify 用同一函数核对
+    const ext = rulesExt(), anyOn = keys => runs.some(rr => rr.spec && keys.some(k => rr.spec[k] === true));
+    if (!anyOn(['q17'])) delete ext.Q17_TUNING;
+    if (!anyOn(['tyre_age14'])) delete ext.AGE14;
+    if (!anyOn(['pit_guard15', 'axle_cycle15', 'axle_care15'])) delete ext.RULES15;
+    const careApplies = rr => { const sp = rr.spec || {}, mode = M2.MODES[sp.mode], T = M2.tracks[sp.track];
+      return sp.axle_care15 === true && sp.axle_u7 === true && mode && mode.model === 'G1' && sp.mode === 'race' && T && T.closed && !sp.event && !sp.challenge; };
+    if (!runs.some(careApplies)) delete ext.AXLE_CARE15;
+    if (!runs.some(rr => M2.windPhysics.eligible(rr.spec || {}))) delete ext.WIND_L3;
+    return ext;
+  }
+  function rulesHash13(ext) {
+    const src = ext || rulesExt(), e = {}; for (const k of Object.keys(src).sort()) if (!ENV_SKIP13.includes(k) && k !== 'TYRE_CUR' && k !== 'Q17_TUNING') e[k] = src[k];   // Q17_TUNING 是运行期状态，另有逐表核对
+    return M2.hash32(JSON.stringify({ rules: rulesSnapshot(), ext: e }));
+  }
+  function specEff(run) {   // 生效的完整 spec（引擎实际取值；缺省项补上）
+    const sp = run.spec || {}, o = Object.assign({}, sp);
+    o.seed = run.seed; o.laps = run.laps; o.mode = sp.mode; o.track = run.T ? run.T.id : sp.track; o.ai_level = run.aiLevel ? run.aiLevel.id : null;
+    o.pilot = run.pilot || null; o.assist = Object.assign({}, run.assist || {}); o.weather = sp.weather != null ? sp.weather : 'dry';
+    if (M2.q18R12 && M2.q18R12.eff) Object.assign(o, M2.q18R12.eff(run));   // q18_lock12 / q18_e12 / q18_ped13 / q18_rescue13 / q18_ol13 / q18_cmp13 的生效值
+    return o;
+  }
+  function envRecord() {
+    if (typeof navigator !== 'undefined' && navigator.userAgent) return { kind: 'browser', userAgent: navigator.userAgent, platform: navigator.platform || null };
+    if (typeof process !== 'undefined' && process.version) return { kind: 'node', node: process.version, platform: process.platform + ' ' + (process.arch || '') };
+    return { kind: 'unknown' };
+  }
 
   function runRecord(run, extra) {
     return Object.assign({
-      spec: run.spec, config: { model: run.cfg.model, config_id: run.cfg.config_id, parts: run.cfg.parts, params: run.cfg.params, params_hash: run.cfg.params_hash },
+      spec: run.spec, spec_eff13: specEff(run), config: { model: run.cfg.model, config_id: run.cfg.config_id, parts: run.cfg.parts, params: run.cfg.params, params_hash: run.cfg.params_hash },
       ai_level: run.aiLevel || null,
       ai: run.cars.filter(c => c.ai).map(c => ({ id: c.id, config_id: c.cfg.config_id, parts: c.cfg.parts, params: c.cfg.params, ctl: c.ai.def.ctl, color: c.ai.def.color })),
       track: { id: run.T.id, hash: run.T.hash, descriptor: run.T.descriptor },
@@ -12091,15 +12146,8 @@ M2.useTyre13(this.tyre13, this.punch13);
   }
 
   function sessionLog(runs, extra) {
-    const ext = rulesExt(), anyOn = keys => runs.some(rr => rr.spec && keys.some(k => rr.spec[k] === true));
-    if (!anyOn(['q17'])) delete ext.Q17_TUNING;
-    if (!anyOn(['tyre_age14'])) delete ext.AGE14;
-    if (!anyOn(['pit_guard15', 'axle_cycle15', 'axle_care15'])) delete ext.RULES15;
-    const careApplies = rr => { const sp = rr.spec || {}, mode = M2.MODES[sp.mode], T = M2.tracks[sp.track];
-      return sp.axle_care15 === true && sp.axle_u7 === true && mode && mode.model === 'G1' && sp.mode === 'race' && T && T.closed && !sp.event && !sp.challenge; };
-    if (!runs.some(careApplies)) delete ext.AXLE_CARE15;
-    if (!runs.some(rr => M2.windPhysics.eligible(rr.spec || {}))) delete ext.WIND_L3;
-    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules: rulesSnapshot(), rules_ext: ext,
+    const ext = extFor(runs);
+    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
       note: '会话日志：模拟实际执行了什么；不记录玩家当时看到或理解了什么。镜头/窗口/声音只记录，不影响模拟。', runs }, extra || {});
   }
 
@@ -12176,12 +12224,17 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (!log.build || log.build.id !== bid) mis.push({ path: 'build.id', log: log.build ? log.build.id : '（缺失）', current: bid });
     diff(log.rules, rulesSnapshot(), 'rules', mis);
     // impl-12 扩展规则表：日志里有就逐表核对（表在日志里有、当前没有 → 不一致；当前有、日志里没有 → 只写说明）；日志里没有这一项 → 只写说明
-    const notes = [], curExt = rulesExt(), cur0 = M2.TYRE_CUR;   // impl-13 补丁 44：下面逐场临时切轮胎曲线，核对完恢复
+    const notes = [], curExt = rulesExt(), cur0 = M2.TYRE_CUR, extCur = extFor(log.runs || []), h13cur = rulesHash13(extCur);   // impl-13 补丁 44：下面逐场临时切轮胎曲线，核对完恢复；extCur / h13cur 与写日志时同口径（按 spec 裁掉不适用的表）
+    let missingExt13 = null;
     // 补丁 44：TYRE_CUR = 导出那一刻正在用的轮胎曲线（状态，不是规则），由 TYRE / TYRE13 / TYRE13P + spec 决定，这三张表另有核对，所以这里不比 TYRE_CUR
     if (log.rules_ext && typeof log.rules_ext === 'object') {
       for (const k of Object.keys(log.rules_ext).filter(x => !EXT_SKIP.includes(x) && x !== 'TYRE_CUR').sort()) { if (!(k in curExt)) mis.push({ path: 'rules_ext.' + k, log: '（有这张表）', current: '当前构建没有这张规则表' }); else diff(log.rules_ext[k], curExt[k], 'rules_ext.' + k, mis); }
-      const newer = Object.keys(curExt).filter(k => !(k in log.rules_ext)); if (newer.length) notes.push('日志里没有这些较新的规则表（录日志时还没有）：' + newer.join(' / '));
+      const newer = Object.keys(extCur).filter(k => !(k in log.rules_ext) && !ENV_SKIP13.includes(k)); if (newer.length) notes.push('日志里没有这些较新的规则表（录日志时还没有）：' + newer.join(' / '));   // R13：对照裁剪后的当前表（与写日志同口径），不把按 spec 本来就不写的表算作缺失
+      missingExt13 = newer;   // R13：缺表 = 这些参数无法核对（见 verify 的 compat 分级）
     } else notes.push('这份日志没有记录扩展规则表（impl-11 及更早的日志）：' + Object.keys(curExt).join(' / ') + ' 这些参数没法逐项核对；第 2 步逐帧回放仍然会检查结果。');
+    // R13：rules_hash13（摘要 + 扩展表）有就核对；没有 → 规则未核实
+    const hasH13 = log.rules_hash13 != null;
+    if (hasH13 && log.rules_hash13 !== h13cur) mis.push({ path: 'rules_hash13', log: log.rules_hash13, current: h13cur });
     (log.runs || []).forEach((rr, i) => {
       const p = 'runs[' + i + ']';
       let cfg = null;
@@ -12231,7 +12284,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     M2.TYRE_CUR = cur0;
     const tables = Array.from(new Set(mis.filter(m => /^rules(_ext)?\./.test(m.path)).map(m => m.path.split('.')[1])));
     return { consistent: mis.length === 0, mismatches: mis, label: mis.length ? '元数据不一致（' + mis.length + ' 处）' : '元数据一致',
-             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes };
+             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes,
+             rules_unverified13: !hasH13 || !!(missingExt13 && missingExt13.length) || !(log.rules_ext && typeof log.rules_ext === 'object'), missing_ext13: missingExt13 };
   }
 
   function verify(log) {
@@ -12247,10 +12301,13 @@ M2.useTyre13(this.tyre13, this.punch13);
     const H = M2.TIME.h_s, sec = k => (k * H).toFixed(1) + ' 秒';
     for (const r of runs) if (!r.pass && r.cmp) { const k1 = r.cmp.trace.first_mismatch && r.cmp.trace.first_mismatch.k, e1 = r.cmp.events.first;
       r.diverge = { k: k1 != null ? k1 : (e1 ? e1.k : null), event: e1 || null, label: (k1 != null ? '从第 ' + sec(k1) + ' 起轨迹超出容差' : '轨迹在容差内') + (e1 ? '；第一处不同的事件：日志 ' + e1.log + '，回放 ' + e1.replay : '；事件序列相同') }; }
-    const compat = overall === 'consistent' ? 'consistent' : !replayOk ? overall : meta.identity_only ? 'other_build_same_rules' : 'rules_changed_replay_ok';
+    // R13 分级：规则或参数有改动而逐帧仍一致 = 改动路径没被这份日志覆盖到，不算通过；日志缺当前构建的规则表 / 没有 rules_hash13 = 规则未核实，也不算通过
+    const compat = overall === 'consistent' ? (meta.rules_unverified13 ? 'rules_unverified' : 'consistent') : !replayOk ? overall
+      : meta.identity_only ? (meta.rules_unverified13 ? 'rules_unverified' : 'other_build_same_rules') : 'rules_changed_not_covered';
     const bad = runs.filter(r => !r.pass).map(r => '第 ' + r.i + ' 场' + (r.error ? '回放出错' : r.diverge ? r.diverge.label : '')).join('；');
     const CL = { consistent: '一致', other_build_same_rules: '其他版本录的日志：规则与参数相同，逐帧回放一致',
-      rules_changed_replay_ok: '规则或参数有改动（' + (meta.changed_tables.join(' / ') || '见下表') + '），但逐帧回放仍一致' };
+      rules_changed_not_covered: '规则或参数有改动（' + (meta.changed_tables.join(' / ') || '见下表') + '）；逐帧回放一致只说明这份日志没有走到改动的路径，不算通过',
+      rules_unverified: '逐帧回放一致，但规则未核实：' + (meta.missing_ext13 && meta.missing_ext13.length ? '日志缺当前构建的规则表 ' + meta.missing_ext13.join(' / ') : '日志没有 rules_hash13 / 扩展规则表') + '，这些参数是否相同无法确认，不算通过' };
     const compat_label = CL[compat] || (L[overall] + (bad ? '：' + bad : '') + (meta.identity_only ? '（规则与参数相同；如果日志是浏览器录的、回放在别的环境里做，末位误差可能被放大，请在同一种浏览器里回放）' : ''));
     return { meta, runs, replay_pass: replayOk, overall, overall_label: L[overall], pass: overall === 'consistent', compat, compat_label, pass_compat: compat === 'consistent' || compat === 'other_build_same_rules' };
   }
@@ -12350,13 +12407,14 @@ M2.useTyre13(this.tyre13, this.punch13);
     return out;
   }
 
-  M2.replay = { INPUT_FIELDS, rulesSnapshot, rulesHash, rulesExt, runRecord, sessionLog, replayRun, compareRun, checkConfig, verify, defenseWindows, defenseBranches };
+  const rulesHash13For = run => rulesHash13(extFor([{ spec: run.spec }]));   // the same value the session log of this run will carry
+  M2.replay = { INPUT_FIELDS, rulesSnapshot, rulesHash, rulesExt, rulesHash13, rulesHash13For, extFor, specEff, envRecord, runRecord, sessionLog, replayRun, compareRun, checkConfig, verify, defenseWindows, defenseBranches };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"5dc569709ec6","built_at_utc":"2026-12-07T15:15:40Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"0886f899fa65","built_at_utc":"2026-12-08T15:58:22Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
