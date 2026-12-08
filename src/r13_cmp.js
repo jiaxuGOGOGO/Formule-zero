@@ -94,11 +94,15 @@
     const G = ST.ghost; if (!G || G.state !== 'building') return;
     const run = G.run, ins = G.g.inputs, H = M2.TIME.h_s, t1 = typeof performance !== 'undefined' ? performance.now() + deadlineMs : null, cur0 = M2.TYRE_CUR;   // M2.TYRE_CUR is process-global: restore after stepping the ghost
     try { while (run.k < G.g.kEnd && !run.end) {
-      while (G.i < ins.length && ins[G.i].t_eff != null && ins[G.i].t_eff <= run.t + 1e-9) { const rec = ins[G.i++], o = {}; for (const f of M2.replay.INPUT_FIELDS) if (rec[f] !== undefined) o[f] = rec[f]; run.handle(Object.assign(o, { t_eff_logged: rec.t_eff }), { replay: true }); }
-      const nextT = G.i < ins.length && ins[G.i].t_eff != null ? ins[G.i].t_eff : Infinity, kTo = Math.min(G.g.kEnd, run.k + 60, Math.max(run.k + 1, Math.floor(nextT / H + 1e-9)));
-      run.advanceToTick(kTo);
+      // feed every input whose logged t_eff is due (same rule as M2.replay.replayRun: handle() then advanceTo(t_eff))
+      while (G.i < ins.length && (ins[G.i].t_eff == null || ins[G.i].t_eff <= run.t)) {   // strict (<=): handle() throws if t_eff_logged < run.t
+        const rec = ins[G.i++], o = {}; for (const f of M2.replay.INPUT_FIELDS) if (rec[f] !== undefined) o[f] = rec[f]; run.handle(Object.assign(o, { t_eff_logged: rec.t_eff }), { replay: true }); }
+      const nextT = G.i < ins.length ? ins[G.i].t_eff : Infinity;
+      // never step past a pending input: advance to its exact time (advanceTo, as the replay path does), else a bounded chunk
+      if (nextT - run.t <= 60 * H + 1e-9) run.advanceTo(Math.min(nextT, G.g.kEnd * H));
+      else run.advanceToTick(Math.min(G.g.kEnd, run.k + 60));
       if (t1 != null && performance.now() > t1) return;
-    } } finally { M2.TYRE_CUR = cur0; }
+    } } catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; return; } finally { M2.TYRE_CUR = cur0; }
     // done: collect player poses for ticks in [kStart, kEnd] from the trace (every TRACE_EVERY ticks) and check the end pose
     const tr = run.log.trace, P = run.player(), pose = [P.x, P.y, P.th], ok = pose.every((v, i) => Math.abs(v - G.g.endPose[i]) < 1e-6);
     if (!ok) { ST.ghost = { state: 'mismatch', why: 'replayed pose at kEnd differs from the stored one' }; return; }
