@@ -36,7 +36,7 @@
   const LEG = () => M2.Q18R13.legacy;
   const effOf = (sp, k) => { const v = sp && sp['q18_' + k], vals = M2.Q18R13.values[k]; return vals.indexOf(v) >= 0 ? v : LEG()[k]; };
   const PED13 = r => effOf(r.spec, 'ped13'), RES13 = r => effOf(r.spec, 'rescue13'), OL13 = r => effOf(r.spec, 'ol13');
-  const L12of = r => M2.Q18L12[OL13(r)];
+  const L12of = r => M2.Q18L12[(!r.q18f || r.q18f['q18.s3.soft'] !== false) ? OL13(r) : 'old'];   // q18.s3.soft=false -> force old L12 (scrubMax 20, steerRampS 0)
   function eff(r) { const sp = r.spec || {}; return { q18_lock12: sp.q18_lock12 === 'old' ? 'old' : 'new', q18_e12: sp.q18_e12 === 'cancel' ? 'cancel' : 'ignore', q18_ped13: PED13(r), q18_rescue13: RES13(r), q18_ol13: OL13(r), q18_cmp13: effOf(sp, 'cmp13') }; }
 
   function init(r, S) {
