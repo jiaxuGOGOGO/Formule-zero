@@ -149,7 +149,26 @@
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     let src = 'player';   // q18.0.brakesrc：是谁让踏板变成制动的
-    if (manual) { pedal = Sk ? 'brake' : rescue ? 'brake' : W ? 'throttle' : 'coast'; bv = Sk ? 1 : rescue ? R13.rescueBv : 0; tv = W && !Sk && !rescue ? 1 : 0; src = rescue && !Sk ? 'rescue' : 'player'; if (W && !Sk && scan(1.0)) S.late = true; }
+    if (manual) {
+      // S3: releaseRampS ramp in the publish path (manual=true).
+      // releaseRampS=0 (default) → instant coast, bit-identical to pre-patch behaviour.
+      // releaseRampS=N ticks: on W release, tv ramps linearly from 1 to 0 over N ticks; S/rescue clears the ramp.
+      const rampN = Math.round((R13.releaseRampS || 0) / h);
+      if (Sk) { S.releaseK = -1; pedal = 'brake'; bv = 1; tv = 0; }
+      else if (rescue) { S.releaseK = -1; pedal = 'brake'; bv = R13.rescueBv; tv = 0; src = 'rescue'; }
+      else if (W) { S.releaseK = null; pedal = 'throttle'; tv = 1; if (scan(1.0)) S.late = true; }
+      else if (rampN > 0 && S.releaseK == null) {
+        S.releaseK = r.k;   // first tick after W release: start ramp
+        const elapsed = 0;
+        pedal = 'throttle'; tv = (rampN - elapsed) / rampN; bv = 0;
+      }
+      else if (rampN > 0 && S.releaseK > 0) {
+        const elapsed = r.k - S.releaseK;
+        if (elapsed < rampN) { pedal = 'throttle'; tv = (rampN - elapsed) / rampN; bv = 0; }
+        else { pedal = 'coast'; tv = 0; bv = 0; }
+      }
+      else { pedal = 'coast'; tv = 0; bv = 0; }   // releaseRampS=0 or ramp done or cleared by S/rescue
+    }
     else if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
     else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; src = 'rescue'; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }

@@ -842,7 +842,8 @@ M2.Q18L12 = deepFreeze({
  *  q18_ol13: 'old' | 'soft'（R13 默认）→ M2.Q18L12[...]
  *  q18_cmp13: 'off' | 'on'（R13 默认；纯表现层：小段计时 / 最好圈 / 实时 delta / 幽灵车，不进仿真） */
 M2.Q18R13 = deepFreeze({
-  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）
+  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）（manual=false 路径）
+  releaseRampS: 0,                    // 松 W 后油门 1 → 0 的线性收敛时间（s）（manual=true 发布路径；0 = 即刻 coast）
   rescueS: 0.50, rescueHoldS: 0.15, rescueVMin: 6.0, rescueOverM: 0.10, rescueBv: 1.0,   // 救急：预计 rescueS 内出界/撞墙；越过目标线 rescueOverM 以上；最短保持 rescueHoldS；刹车量 rescueBv
   rescueOlMin: 0.05, rescueOverK: 1.10,   // 且车确实超出抓地/车速包络（推头量 > rescueOlMin 或 车速 > rescueOverK × 实时安全车速）；安全车速下的主动 A/D 变线永远不触发
   defaults: { ped13: 'coast', rescue13: 'on', ol13: 'soft', cmp13: 'on' },   // 游戏页默认（app.js 显式写入 spec）
