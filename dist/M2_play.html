@@ -1208,7 +1208,9 @@ M2.Q18L12 = deepFreeze({
  *  q18_ol13: 'old' | 'soft'（R13 默认）→ M2.Q18L12[...]
  *  q18_cmp13: 'off' | 'on'（R13 默认；纯表现层：小段计时 / 最好圈 / 实时 delta / 幽灵车，不进仿真） */
 M2.Q18R13 = deepFreeze({
-  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）
+  coastS: 0.20,                       // 松 W 后油门 1 → 0 的线性收敛时间（s）（manual=false 路径）
+  releaseRampS: 0,                    // 松 W 后油门 1 → 0 的线性收敛时间（s）（manual=true 发布路径；0 = 即刻 coast）
+  T2_W: { s0: 300.708, s1: 392.769, len: 92.061, R: 8.5, baseline: { d: 2, t: 2.314 } },   // S2: T2 窗口 — T2 入口前 45m → 出弯 +30m，固定 s 坐标，随规则哈希进 key
   rescueS: 0.50, rescueHoldS: 0.15, rescueVMin: 6.0, rescueOverM: 0.10, rescueBv: 1.0,   // 救急：预计 rescueS 内出界/撞墙；越过目标线 rescueOverM 以上；最短保持 rescueHoldS；刹车量 rescueBv
   rescueOlMin: 0.05, rescueOverK: 1.10,   // 且车确实超出抓地/车速包络（推头量 > rescueOlMin 或 车速 > rescueOverK × 实时安全车速）；安全车速下的主动 A/D 变线永远不触发
   defaults: { ped13: 'coast', rescue13: 'on', ol13: 'soft', cmp13: 'on' },   // 游戏页默认（app.js 显式写入 spec）
@@ -1218,7 +1220,7 @@ M2.Q18R13 = deepFreeze({
 /* Q18 四订单统一开关表。键名 q18.单号.名字，默认开；地址栏 ?q18.0.frames=0 关单项，?q18=off 一键全关（= 基线 f821aa1 行为）。
  * 小写名：不进 rules_ext / rules_hash13（旧日志的规则核对口径不变）。sim: true 的开关由 app 显式写进 spec.q18_flags
  * （缺键 = 关，旧日志回放不变）；其余是页面级观测开关，取值写进会话日志 q18_flags。日志附加字段版本 telemetry_schema。 */
-M2.TELEMETRY_SCHEMA = 'q18-tel/1';
+M2.TELEMETRY_SCHEMA = 'q18-tel/2';   // q18-tel/2: + compareRun covers q18_input; auto mode_change written to input stream; step 1–4 named switches
 M2.q18Flags = (() => {
   const table = deepFreeze({
     'q18.3.steering': { def: true, sim: true },
@@ -1236,6 +1238,11 @@ M2.q18Flags = (() => {
     'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
     'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志
     'q18.0.ghost':    { def: true, sim: false, ctl: true },   // 0.3 对照：关 = 不建 / 不画幽灵车
+    // step 1–4 named switches (q18-tel/2): each step has its own flag; default = new behaviour; ?q18.s1.cmp=0 etc. to disable
+    'q18.s1.cmp':     { def: true, sim: false },   // step 1 可比：分段 delta / 最好圈 / 幽灵车（纯表现层，不进模拟）
+    'q18.s2.coast':   { def: true, sim: true },    // step 2 因果：松 W = 0.2 s 线性滑行 + 三处自动刹车取消
+    'q18.s3.soft':    { def: true, sim: true },    // step 3 代价：推头刮擦 7 m/s² + 转向削减 0.15 s 线性
+    'q18.s4.rescue':  { def: true, sim: true },    // step 4 救急辅助：出界/撞墙前 0.5 s 满刹
   });   // ctl: 对照开关——开着就是基线行为，所以 ?q18=off 不动它，只能单独关
   const OFF = /^(0|off|false)$/i, ON = /^(1|on|true)$/i;
   function resolve(get) {
@@ -6560,6 +6567,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     s.from = s.last ? Object.assign({}, s.last) : null; s.blendStart = r.k; s.blendTicks = ticks;
     s.pilot = pilot; s.takeover = takeover; s.entered = r.k; s.lowSince = null;
     const e = { k: r.k, pilot, takeover, why }; s.changes.push(e); r._ev('mode_change', e);
+    // q18-tel/2: write auto mode_change into the input stream so replay can reproduce it
+    if (r.recording && r.log) r.log.inputs.push({ kind: 'mode_change', auto: true, pilot, takeover, why, tick: r.k, t_eff: r.t, decision: 'accepted', reason: 'auto_mode_change', phase_before: r.phase, phase_after: r.phase, H_after: Object.keys(r.Hs || {}).sort(), veh_after: (function(){ var P = r.player(); return [P.x, P.y, P.th, P.delta, P.v]; })(), seq: r.log.inputs.length });
   }
   function request(r, pilot) { const s = state(r); s.requested = pilot; return ['accepted', 'mode_change']; }
   function key(r, inp) {
@@ -8325,7 +8334,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 
   function replayRun(rr) {
     const run = new M2.Run(rr.spec);
-    for (const rec of rr.inputs) run.handle(Object.assign(inputOnly(rec), { t_eff_logged: rec.t_eff }), { replay: true });
+    for (const rec of rr.inputs) { if (rec.auto) continue; run.handle(Object.assign(inputOnly(rec), { t_eff_logged: rec.t_eff }), { replay: true }); }   // q18-tel/2: auto mode_change records are reproduced by the simulation itself; feeding them again would double-fire
     run.advanceTo(rr.t_final);
     return run;
   }
@@ -8381,6 +8390,13 @@ M2.useTyre13(this.tyre13, this.punch13);
       const first = rr.arbitration.findIndex((a,i) => !current[i] || fields.some(k => !Object.is(a[k],current[i][k])));
       R.arbitration = { equal: first < 0 && rr.arbitration.length === current.length, first_mismatch: first };
       R.pass = R.pass && R.arbitration.equal;
+    }
+    // q18-tel/2: compare q18_input state (steering/brake histograms, rescue counts, damage state)
+    R.q18_input = 'unknown';
+    if (rr.q18_input && typeof rr.q18_input === 'object') {
+      const cur = run.q18Input ? JSON.parse(JSON.stringify(run.q18Input)) : null;
+      if (!cur) { R.q18_input = { equal: false, reason: 'replay_has_no_q18_input' }; R.pass = false; }
+      else { const ds = []; diff(rr.q18_input, cur, 'q18_input', ds); R.q18_input = { equal: ds.length === 0, first_diff: ds[0] || null }; if (ds.length) R.pass = false; }
     }
     return R;
   }
@@ -13467,7 +13483,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"7ec1674b0e8b","built_at_utc":"2026-12-09T03:25:45Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"01c7854e4f86","built_at_utc":"2026-12-09T07:32:25Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -18170,7 +18186,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   const LEG = () => M2.Q18R13.legacy;
   const effOf = (sp, k) => { const v = sp && sp['q18_' + k], vals = M2.Q18R13.values[k]; return vals.indexOf(v) >= 0 ? v : LEG()[k]; };
   const PED13 = r => effOf(r.spec, 'ped13'), RES13 = r => effOf(r.spec, 'rescue13'), OL13 = r => effOf(r.spec, 'ol13');
-  const L12of = r => M2.Q18L12[OL13(r)];
+  const L12of = r => M2.Q18L12[(!r.q18f || r.q18f['q18.s3.soft'] !== false) ? OL13(r) : 'old'];   // q18.s3.soft=false -> force old L12 (scrubMax 20, steerRampS 0)
   function eff(r) { const sp = r.spec || {}; return { q18_lock12: sp.q18_lock12 === 'old' ? 'old' : 'new', q18_e12: sp.q18_e12 === 'cancel' ? 'cancel' : 'ignore', q18_ped13: PED13(r), q18_rescue13: RES13(r), q18_ol13: OL13(r), q18_cmp13: effOf(sp, 'cmp13') }; }
 
   function init(r, S) {
@@ -18246,7 +18262,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     const mu = c.mu > 0 ? c.mu : P.grip, lim = v > 1 ? Math.min(dmax, Math.atan(P.wheelbase * 0.98 * mu / (v * v))) : dmax;
     wantD = clamp(wantD, -lim, lim);
     if (c.beta) wantD = clamp(wantD - M2.SLIDE.steer_couple * c.beta, -dmax, dmax);
-    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; self-mode / finished -> legacy autopilot pedals
+    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && (!r.q18f || r.q18f['q18.s2.coast'] !== false) && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; q18.s2.coast=false -> legacy auto pedals
     if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol * (L12.steerRampS > 0 ? clamp((S.olT || 0) / L12.steerRampS, 0, 1) : 1); }   // EXP-07A understeer; R13 soft: the cut ramps in over steerRampS after onset
     else if (S.lock > 0) wantD *= 0.35;
     const rate = dmax / P.t_build_s * (Sk ? D.steerS : 1);
@@ -18266,7 +18282,9 @@ M2.useTyre13(this.tyre13, this.punch13);
     // ---- R13 rescue (ped13=coast + rescue13=on only): brake, never steer, only when the car is predicted to leave the road / hit the
     // soft wall within rescueS AND is already outside its own lateral target (a normal lane change towards the edge never fires it).
     let rescue = false;
-    if (coast && RES13(r) === 'on' && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
+    const rescueLap = r.lapOf ? r.lapOf(c) : 0;
+    const rescueEnabled = coast && RES13(r) === 'on' && (rescueLap <= 3 || (!r.q18f || r.q18f['q18.s4.rescue'] !== false));   // front 3 laps: forced on; lap 4+: follow switch
+    if (rescueEnabled && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
       const pm = T.poseAt(c.s), latV = v * Math.sin(wrapPi(c.th - pm.th)), sgn = latV > 0 ? 1 : latV < 0 ? -1 : 0, edge = T.HW - half, tgt = S.u * uE;
       let tte = Infinity; if (sgn) { const room = edge - sgn * c.lat; tte = room > 0 ? room / Math.abs(latV) : 0; }
       // "running wide": in a corner = moving towards the OUTSIDE (sign of the curvature, not of the lagging target line) while already beyond
@@ -18283,7 +18301,26 @@ M2.useTyre13(this.tyre13, this.punch13);
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     let src = 'player';   // q18.0.brakesrc：是谁让踏板变成制动的
-    if (manual) { pedal = Sk ? 'brake' : rescue ? 'brake' : W ? 'throttle' : 'coast'; bv = Sk ? 1 : rescue ? R13.rescueBv : 0; tv = W && !Sk && !rescue ? 1 : 0; src = rescue && !Sk ? 'rescue' : 'player'; if (W && !Sk && scan(1.0)) S.late = true; }
+    if (manual) {
+      // S3: releaseRampS ramp in the publish path (manual=true).
+      // releaseRampS=0 (default) → instant coast, bit-identical to pre-patch behaviour.
+      // releaseRampS=N ticks: on W release, tv ramps linearly from 1 to 0 over N ticks; S/rescue clears the ramp.
+      const rampN = Math.round((R13.releaseRampS || 0) / h);
+      if (Sk) { S.releaseK = -1; pedal = 'brake'; bv = 1; tv = 0; }
+      else if (rescue) { S.releaseK = -1; pedal = 'brake'; bv = R13.rescueBv; tv = 0; src = 'rescue'; }
+      else if (W) { S.releaseK = null; pedal = 'throttle'; tv = 1; if (scan(1.0)) S.late = true; }
+      else if (rampN > 0 && S.releaseK == null) {
+        S.releaseK = r.k;   // first tick after W release: start ramp
+        const elapsed = 0;
+        pedal = 'throttle'; tv = (rampN - elapsed) / rampN; bv = 0;
+      }
+      else if (rampN > 0 && S.releaseK > 0) {
+        const elapsed = r.k - S.releaseK;
+        if (elapsed < rampN) { pedal = 'throttle'; tv = (rampN - elapsed) / rampN; bv = 0; }
+        else { pedal = 'coast'; tv = 0; bv = 0; }
+      }
+      else { pedal = 'coast'; tv = 0; bv = 0; }   // releaseRampS=0 or ramp done or cleared by S/rescue
+    }
     else if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
     else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; src = 'rescue'; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
@@ -22569,8 +22606,8 @@ M2.useTyre13(this.tyre13, this.punch13);
       q18fs.interpOn = visual !== snap;
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(visual, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现）
-      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && Q18F['q18.s1.cmp']) M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现；q18.s1.cmp 开关）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && Q18F['q18.s1.cmp'] && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
       const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });

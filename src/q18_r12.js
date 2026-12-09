@@ -132,7 +132,9 @@
     // ---- R13 rescue (ped13=coast + rescue13=on only): brake, never steer, only when the car is predicted to leave the road / hit the
     // soft wall within rescueS AND is already outside its own lateral target (a normal lane change towards the edge never fires it).
     let rescue = false;
-    if (coast && RES13(r) === 'on' && (!r.q18f || r.q18f['q18.s4.rescue'] !== false) && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
+    const rescueLap = r.lapOf ? r.lapOf(c) : 0;
+    const rescueEnabled = coast && RES13(r) === 'on' && (rescueLap <= 3 || (!r.q18f || r.q18f['q18.s4.rescue'] !== false));   // front 3 laps: forced on; lap 4+: follow switch
+    if (rescueEnabled && !Sk && r.phase === 'RUNNING' && v > R13.rescueVMin) {
       const pm = T.poseAt(c.s), latV = v * Math.sin(wrapPi(c.th - pm.th)), sgn = latV > 0 ? 1 : latV < 0 ? -1 : 0, edge = T.HW - half, tgt = S.u * uE;
       let tte = Infinity; if (sgn) { const room = edge - sgn * c.lat; tte = room > 0 ? room / Math.abs(latV) : 0; }
       // "running wide": in a corner = moving towards the OUTSIDE (sign of the curvature, not of the lagging target line) while already beyond
