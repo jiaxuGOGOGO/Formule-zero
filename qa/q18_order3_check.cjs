@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'),{M2}=require('../tests/load');
+const events=[],car={dmgA:0,tyre:'T0'},r={k:100,lap:1,player:()=>car,lapOf(){return this.lap;},_ev:(type,data)=>events.push({type,...data})},I=M2.q18Inputs;
+assert.equal(I.steering(r,1),.45);r.k=117;assert.equal(I.steering(r,1),.45);r.k=118;assert.equal(I.steering(r,1),.72);r.k=148;assert.equal(I.steering(r,1),.72);r.k=149;assert.equal(I.steering(r,1),1);
+I.steering(r,0);assert.equal(I.steering(r,-1),.45);
+r.k=200;assert.equal(I.brake(r,true),.55);r.k=230;assert.equal(I.brake(r,true),.55);r.k=231;assert.equal(I.brake(r,true),1);assert.equal(I.brake(r,false),0);
+assert.equal(I.rescue(r,true,false),true);assert.equal(I.rescue(r,true,true),true);assert.equal(I.rescue(r,true,false),true);assert.equal(I.rescue(r,true,false),false);assert.equal(events.filter(e=>e.type==='rescue_capped').length,1);
+r.lap=2;assert.equal(I.rescue(r,true,false),true);assert.equal(r.q18Input.rescueCount,1);
+I.damage(r,car,1);assert.equal(car.dmgA,.35);I.damage(r,car,1);assert.equal(car.dmgA,.6);assert.equal(car.q18RepairRequired,true);assert.equal(car.pitReq,'T0');car.pitReq=null;I.enforce(r,car);assert.equal(car.pitReq,'T0');I.repair(r,car);assert.equal(car.dmgA,.3);assert.equal(car.q18RepairRequired,false);
+console.log('ORDER3_CHANNELS: tick boundaries, two brake levels, two rescue episodes/lap, damage +0.35/max0.60/repair0.30 verified');

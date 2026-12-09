@@ -89,6 +89,7 @@
       ...(run.q18f && run.q18f['q18.0.brakesrc'] === true ? { q18_brake_src: run.q18BrakeSrc() } : {}),   // q18-tel/1：玩家车 pedal=2 的 tick 按来源计数（开关关着就没有这个键）
       inputs: run.log.inputs, events: run.log.events, trace: run.log.trace,
       ...(run.q18Mode ? { arbitration: run.log.arbitration || [], q18_mode: M2.q18Modes.snapshot(run) } : {}),
+      ...(run.q18Input ? { q18_input: JSON.parse(JSON.stringify(run.q18Input)) } : {}),
       trace_columns: ['k', '每辆车依次 ' + M2.TRACE_PER_CAR + ' 列：x', 'y', 'θ', 'δ', 'v', '出界轮数', '转向请求r', '踏板(0滑行/1推进/2制动)', '已过门数', '轮胎磨损 wear', '尾流强度 draft', '推头量 slip', '涡轮增压 boost', '电池能量 ers', '进站阶段(0无/1进/3停/4出)', '事故阶段(0无/1腾空/2滑行/3静止)', '前翼损伤 dmgA', '车尾滑移角 β（rad，车身相对运动方向）'],
       ...(run.spec.q15 === true ? { trace_every_ticks: 1, trace_hz: 1/M2.TIME.h_s } : {}),
       trace_note: '每 ' + (run.spec.q15 === true ? 1 : M2.TRACE_EVERY) + ' 个 tick 一行；在该 tick 的接触、赛道位置、尾流计算之后、AI 决策之前记录。车辆顺序 = 玩家，然后 AI 按发车顺序。',

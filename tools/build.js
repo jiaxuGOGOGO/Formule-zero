@@ -27,6 +27,7 @@ fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
 // 内联：函数式替换，避免源码中的 $ 被当作替换模式；</script 需转义
 const ENG = new Set(['src/config.js','src/q17_tune.js','src/q13_tyres.js','src/q13_pit.js','src/q14_balance.js', 'src/track.js', 'src/sim.js', 'src/weather2.js', 'src/ai.js', 'src/shadow13.js', 'src/raceline.js', 'src/q11_duel.js','src/q18_r7.js','src/q18_r11.js', 'src/q18_r12.js', 'src/tunnel_setup.js', 'src/tunnel_engine.js']);   // Native tunnel Worker receives offline source; presentation excluded.
 ENG.add('src/arbiter.js'); ENG.add('src/q18_modes.js');
+ENG.add('src/q18_inputs.js');
 const inline = (html, baseDir) => html.replace(TAG, (m, f) => {
   let src = fs.readFileSync(path.resolve(baseDir, f), 'utf8').replace(/<\/script/g, '<\\/script');
   if (/three\.min\.js$/.test(f)) src = '/* three.js r160 — MIT License, Copyright © 2010-2023 three.js authors（许可全文见 vendor/LICENSE） */\n' + src;

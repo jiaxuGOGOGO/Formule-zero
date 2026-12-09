@@ -855,6 +855,10 @@ M2.Q18R13 = deepFreeze({
 M2.TELEMETRY_SCHEMA = 'q18-tel/1';
 M2.q18Flags = (() => {
   const table = deepFreeze({
+    'q18.3.steering': { def: true, sim: true },
+    'q18.3.brake': { def: true, sim: true },
+    'q18.3.rescueCap': { def: true, sim: true },
+    'q18.3.damage': { def: true, sim: true },
     'q18.2.modes':    { def: true, sim: true },
     'q18.1.clamp':    { def: true, sim: false },
     'q18.1.interp':   { def: true, sim: false },

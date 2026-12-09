@@ -88,6 +88,7 @@
     S.tow = clamp(c.draft || 0, 0, 1);
     // ---- lateral target
     const want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0, dir = want === 0 ? 0 : -want;   // A -> +lat (left)
+    const channels=M2.q18Inputs, tiered=channels&&channels.on(r,'steering'), steerTier=tiered?channels.steering(r,dir):1;
     const k = 1 - Math.exp(-h / C.duEase); S.du += (dir * C.duRate - S.du) * k;
     if (dir === 0) {
       S.du = 0;
@@ -96,7 +97,8 @@
       if (beside) { const o = beside.o, oL = o.lat + clamp(o.latV || 0, -4, 4) * D.besidePredS, sd = c.lat >= o.lat ? 1 : -1, lim = oL + sd * (2 * half + D.besideGapM); tgt = sd > 0 ? Math.max(tgt, lim) : Math.min(tgt, lim); }   // predicted rival lateral (it may be turning in across our nose)
       const tu = clamp(tgt / uE, -D.uMax, D.uMax), step = D.relaxRate * h, du = tu - S.u;
       S.u = Math.abs(du) <= step ? tu : S.u + Math.sign(du) * step;
-    } else S.u = clamp(S.u + S.du * h, -D.uMax, D.uMax);
+    } else if(tiered) S.u += (dir*D.uMax*steerTier-S.u)*k;
+    else S.u = clamp(S.u + S.du * h, -D.uMax, D.uMax);
     // ---- kerb hook: inside key held at the inside limit of a corner
     const insKey = ins > 0 ? Ak : ins < 0 ? Dk : false;
     S.hook = insKey && S.u * ins >= D.hookU && v > 6 ? 1 : 0;
@@ -116,7 +118,7 @@
     const rate = dmax / P.t_build_s * (Sk ? D.steerS : 1);
     // ---- live envelope
     const gk0 = gripK(c), gk = gk0 * (S.hook ? D.kerbGripK : 1), sq0 = Math.sqrt(gk0), sqH = Math.sqrt(gk0 * D.kerbGripK); S.gk = gk;
-    const uT = dir !== 0 ? dir * D.uMax : S.u;   // where the held key is taking the car
+    const uT = dir !== 0 ? dir * D.uMax * steerTier : S.u;   // where the held key is taking the car
     const vsAt = s => { const kk = kapAt(E, s); if (!kk) return sq0 * vSafeUi(E, s, 0); if (dir === 0) return sq0 * vSafeUi(E, s, D.laneFrac);
       const ui = clamp(uT * Math.sign(kk), -1, 1); return ui >= D.hookU ? sqH * vSafeUi(E, s, D.laneFrac) : sq0 * vSafeUi(E, s, Math.min(ui, D.laneFrac)); };
     const vs = vsAt(c.s), over = v / Math.max(1, vs); { let va = vs; for (let dd = 6; dd <= 90; dd += 6) va = Math.min(va, vsAt(c.s + dd)); S.vAhead = va; }   // target speed of the corner ahead (HUD)
@@ -138,9 +140,11 @@
       const insK = ins || (K ? Math.sign(K.p.sg || 0) : 0);   // inside of the corner we are in / approaching (p.sg = inside sign, as used by the AI line code; K = cornerAhead within 160 m); 0 = no corner near
       const away = sgn !== 0 && sgn * (c.lat - tgt) > R13.rescueOverM && (insK ? sgn === -insK : true);
       const unsafe = (S.ol || 0) > R13.rescueOlMin || over > R13.rescueOverK;   // and actually beyond its grip / speed envelope
-      const want = away && unsafe && tte <= R13.rescueS;
+      let want = away && unsafe && tte <= R13.rescueS;
+      if(channels&&channels.on(r,'rescueCap'))want=channels.rescue(r,want,S.rescueOn);
       if (want) { if (!S.rescueK) r._ev('q18r13_rescue', { on: true, tte: +tte.toFixed(2), v: +v.toFixed(2), lat: +c.lat.toFixed(2), s: +c.s.toFixed(1), physicalOnly: true }); S.rescueK = r.k; S.rescueN = (S.rescueN || 0) + (S.rescueOn ? 0 : 1); }
       rescue = want || (S.rescueK != null && (r.k - S.rescueK) * h < R13.rescueHoldS);
+      if(channels&&channels.on(r,'rescueCap')&&channels.state(r).rescueCapped)rescue=false;
       if (!rescue && S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
@@ -172,6 +176,7 @@
           if (dec > 0.12 * ab || gB < 0.55 * want) { pedal = 'brake'; bv = Math.max(bv || 0, clamp(dec / ab + (gB < 0.55 * want ? 0.25 : 0), 0.3, 1)); tv = undefined; } else if (pedal === 'throttle') { pedal = 'coast'; tv = undefined; } } }
     }
     S.tvLast = pedal === 'throttle' ? (tv == null ? 1 : tv) : 0;   // R13: throttle actually requested this tick (start value of the coast ramp)
+    if(channels&&channels.on(r,'brake')){const amount=channels.brake(r,Sk);if(Sk&&src==='player'&&pedal==='brake')bv=amount;}
     // ---- lock-up: W held past lockK * v_safe_live into a heavy corner
     const nearArc = kap || kapAt(E, c.s + 8);
     if (N12) {
