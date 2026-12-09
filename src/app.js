@@ -185,7 +185,21 @@
                         ['KeyF', '车手战术（电能博弈；车手开）'], ['KeyZ', '回答车手无线电：第一项'], ['KeyX', '回答车手无线电：第二项'], ['KeyG', '胎龄保底：强制豁免 / 恢复（仅进站保底1.5生效时）'], ['KeyJ', 'Q17 手动开启进攻（空格同效）；窗口内 A/D 选线']];   // impl-11 P2
   const BIND_DEFAULT = Object.freeze(Object.fromEntries(BIND_ACTIONS.map(a => [a[0], a[0]])));
   const BIND_FORBIDDEN = /^(Escape|Space|Enter|NumpadEnter|Tab|F\d+|Meta.*|ContextMenu|PrintScreen)$/;
-  S.binds = Object.assign({}, BIND_DEFAULT);   // 逻辑键 → 物理键
+  // 8 bindable actions for the settings UI (the rest keep their defaults, not shown in UI)
+  const BIND_UI = ['KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'KeyC', 'KeyE', 'KeyF'];
+  const BIND_UI_NAMES = { KeyW: '油门', KeyS: '刹车', ArrowLeft: '左', ArrowRight: '右', KeyC: '模式切换（A/B）', KeyE: '爆发', KeyF: '视角' };
+  const BIND_LS_KEY = 'q18_keybinds_v1';
+  // Load saved binds from localStorage
+  S.binds = Object.assign({}, BIND_DEFAULT);
+  try {
+    const saved = localStorage.getItem(BIND_LS_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object' && parsed._v === 1) {
+        for (const k of Object.keys(BIND_DEFAULT)) if (typeof parsed[k] === 'string') S.binds[k] = parsed[k];
+      } else { localStorage.removeItem(BIND_LS_KEY); console.warn('Keybinds: corrupt data, reset to defaults'); }
+    }
+  } catch (e) { console.warn('Keybinds: load error, using defaults'); }
   function logicalOf(code) {
     for (const k in S.binds) if (S.binds[k] === code) return k;
     return (code in BIND_DEFAULT) ? 'Unbound:' + code : code;   // 默认键位被改走后，原物理键不再驾驶
@@ -199,6 +213,7 @@
     const other = Object.keys(S.binds).find(k => S.binds[k] === code);
     if (other && other !== logical) S.binds[other] = S.binds[logical];   // 冲突时交换，保证一键一用
     S.binds[logical] = code; sev('bind', { binds: Object.assign({}, S.binds) });
+    try { localStorage.setItem(BIND_LS_KEY, JSON.stringify(Object.assign({ _v: 1 }, S.binds))); } catch (e) {}
   }
 
   const MODE_NAME = { practice: '自由练习', race: '短赛', event: '赛事挑战', diag: 'M1 诊断' };
@@ -1492,14 +1507,21 @@
       hint: '↑↓ 选择　← → 更改　Enter 确认　Esc 返回',
     },
     keys: {
-      items: () => BIND_ACTIONS.map(([k, name]) => ({ label: name, val: () => S.capture === k ? '请按下新的按键…（Esc 取消）' : codeName(S.binds[k]), act: () => { S.capture = k; } }))
-        .concat([{ label: '恢复默认按键', act: () => { S.binds = Object.assign({}, BIND_DEFAULT); sev('bind', { binds: Object.assign({}, S.binds), reset: true }); } }, { label: '返回设置', act: () => go('settings') }]),
-      left: () => '<h2>按键设置</h2><div class="sub">只改变“哪个物理键触发哪个操作”，不改变操控规则。</div>',
-      right: () => '<h2>说明</h2><div class="note">选中一项按 Enter，再按下想用的键。若该键已被别的操作占用，两者互换。</div>' +
-        '<table class="t"><tr><td>不可绑定</td><td>Esc、空格、Enter、Tab、F1–F12（暂停、继续、菜单与研究者按键固定）。</td></tr>' +
-        '<tr><td>菜单</td><td>菜单导航固定为 ↑ ↓ ← → Enter Esc，不受这里影响。</td></tr>' +
-        '<tr><td>保存</td><td>只在本次会话有效，刷新页面恢复默认。每次驾驶的日志会记录当时的绑定。</td></tr></table>' +
-        '<div class="muted">你的键盘能否同时识别这些键（例如 推进 + 左转 + 另一个键）取决于键盘硬件，本原型无法检测。</div>',
+      items: () => BIND_UI.map(k => {
+        const name = BIND_UI_NAMES[k] || BIND_ACTIONS.find(a => a[0] === k)?.[1] || k;
+        return {
+          label: name, val: () => S.capture === k ? '按下新的键…（Esc 取消）' : codeName(S.binds[k]) + (S.binds[k] !== BIND_DEFAULT[k] ? '　<span class="sub" style="cursor:pointer" data-reset="' + k + '">恢复默认</span>' : ''),
+          act: () => { S.capture = k; }
+        };
+      }).concat([
+        { label: '全部恢复默认', act: () => { S.binds = Object.assign({}, BIND_DEFAULT); sev('bind', { binds: Object.assign({}, S.binds), reset: true }); try { localStorage.removeItem(BIND_LS_KEY); } catch(e){} } },
+        { label: '返回设置', act: () => go('settings') }
+      ]),
+      left: () => '<h2>按键设置</h2><div class="sub">点击一行按 Enter，再按下想用的键。冲突时两者互换。</div>',
+      right: () => '<h2>说明</h2><div class="note">选中一项按 Enter，再按下想用的键。若该键已被别的操作占用，两者互换。按 Esc 取消。</div>' +
+        '<table class="t"><tr><td>不可绑定</td><td>Esc、空格、Enter、Tab、F1–F12。</td></tr>' +
+        '<tr><td>备用键</td><td>方向键 ← → 始终可用于左右，↑ 可用于油门；改主键不影响备用键。</td></tr>' +
+        '<tr><td>保存</td><td>自动保存到浏览器，刷新后保持；换设备不跟随。</td></tr></table>',
       back: () => { if (S.capture) S.capture = null; else go('settings'); },
       hint: '↑↓ 选择　Enter 开始绑定　Esc 返回',
     },
