@@ -852,7 +852,7 @@ M2.Q18R13 = deepFreeze({
 /* Q18 四订单统一开关表。键名 q18.单号.名字，默认开；地址栏 ?q18.0.frames=0 关单项，?q18=off 一键全关（= 基线 f821aa1 行为）。
  * 小写名：不进 rules_ext / rules_hash13（旧日志的规则核对口径不变）。sim: true 的开关由 app 显式写进 spec.q18_flags
  * （缺键 = 关，旧日志回放不变）；其余是页面级观测开关，取值写进会话日志 q18_flags。日志附加字段版本 telemetry_schema。 */
-M2.TELEMETRY_SCHEMA = 'q18-tel/1';
+M2.TELEMETRY_SCHEMA = 'q18-tel/2';   // q18-tel/2: + compareRun covers q18_input; auto mode_change written to input stream; step 1–4 named switches
 M2.q18Flags = (() => {
   const table = deepFreeze({
     'q18.3.steering': { def: true, sim: true },
@@ -870,6 +870,11 @@ M2.q18Flags = (() => {
     'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
     'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志
     'q18.0.ghost':    { def: true, sim: false, ctl: true },   // 0.3 对照：关 = 不建 / 不画幽灵车
+    // step 1–4 named switches (q18-tel/2): each step has its own flag; default = new behaviour; ?q18.s1.cmp=0 etc. to disable
+    'q18.s1.cmp':     { def: true, sim: false },   // step 1 可比：分段 delta / 最好圈 / 幽灵车（纯表现层，不进模拟）
+    'q18.s2.coast':   { def: true, sim: true },    // step 2 因果：松 W = 0.2 s 线性滑行 + 三处自动刹车取消
+    'q18.s3.soft':    { def: true, sim: true },    // step 3 代价：推头刮擦 7 m/s² + 转向削减 0.15 s 线性
+    'q18.s4.rescue':  { def: true, sim: true },    // step 4 救急辅助：出界/撞墙前 0.5 s 满刹
   });   // ctl: 对照开关——开着就是基线行为，所以 ?q18=off 不动它，只能单独关
   const OFF = /^(0|off|false)$/i, ON = /^(1|on|true)$/i;
   function resolve(get) {

@@ -13,6 +13,8 @@
     s.from = s.last ? Object.assign({}, s.last) : null; s.blendStart = r.k; s.blendTicks = ticks;
     s.pilot = pilot; s.takeover = takeover; s.entered = r.k; s.lowSince = null;
     const e = { k: r.k, pilot, takeover, why }; s.changes.push(e); r._ev('mode_change', e);
+    // q18-tel/2: write auto mode_change into the input stream so replay can reproduce it
+    if (r.recording && r.log) r.log.inputs.push({ kind: 'mode_change', auto: true, pilot, takeover, why, tick: r.k, t_eff: r.t, decision: 'accepted', reason: 'auto_mode_change', phase_before: r.phase, phase_after: r.phase, H_after: Object.keys(r.Hs || {}).sort(), veh_after: (function(){ var P = r.player(); return [P.x, P.y, P.th, P.delta, P.v]; })(), seq: r.log.inputs.length });
   }
   function request(r, pilot) { const s = state(r); s.requested = pilot; return ['accepted', 'mode_change']; }
   function key(r, inp) {

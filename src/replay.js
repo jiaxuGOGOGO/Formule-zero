@@ -106,7 +106,7 @@
 
   function replayRun(rr) {
     const run = new M2.Run(rr.spec);
-    for (const rec of rr.inputs) run.handle(Object.assign(inputOnly(rec), { t_eff_logged: rec.t_eff }), { replay: true });
+    for (const rec of rr.inputs) { if (rec.auto) continue; run.handle(Object.assign(inputOnly(rec), { t_eff_logged: rec.t_eff }), { replay: true }); }   // q18-tel/2: auto mode_change records are reproduced by the simulation itself; feeding them again would double-fire
     run.advanceTo(rr.t_final);
     return run;
   }
@@ -162,6 +162,13 @@
       const first = rr.arbitration.findIndex((a,i) => !current[i] || fields.some(k => !Object.is(a[k],current[i][k])));
       R.arbitration = { equal: first < 0 && rr.arbitration.length === current.length, first_mismatch: first };
       R.pass = R.pass && R.arbitration.equal;
+    }
+    // q18-tel/2: compare q18_input state (steering/brake histograms, rescue counts, damage state)
+    R.q18_input = 'unknown';
+    if (rr.q18_input && typeof rr.q18_input === 'object') {
+      const cur = run.q18Input ? JSON.parse(JSON.stringify(run.q18Input)) : null;
+      if (!cur) { R.q18_input = { equal: false, reason: 'replay_has_no_q18_input' }; R.pass = false; }
+      else { const ds = []; diff(rr.q18_input, cur, 'q18_input', ds); R.q18_input = { equal: ds.length === 0, first_diff: ds[0] || null }; if (ds.length) R.pass = false; }
     }
     return R;
   }
