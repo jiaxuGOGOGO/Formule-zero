@@ -70,7 +70,7 @@
   }
 
   /* ---------- player controller ---------- */
-  function playerCtl(r, c, a) {
+  function playerCtl(r, c, a, manual) {
     const S = r.r11, C = A(), D = B(), P = c.P, T = r.T, h = H(), E = S.env, held = S.held, v = c.v, BIT = I().BIT, vSafeUi = I().vSafeUi, kapAt = I().kapAt;
     const W = !!(held & BIT.W), Sk = !!(held & BIT.S), Ak = !!(held & BIT.A), Dk = !!(held & BIT.D);
     const half = M2.CAR_BODY.width / 2, uE = T.HW - half, kap = kapAt(E, c.s), ins = kap ? Math.sign(kap) : 0;
@@ -145,7 +145,8 @@
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     let src = 'player';   // q18.0.brakesrc：是谁让踏板变成制动的
-    if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
+    if (manual) { pedal = Sk ? 'brake' : rescue ? 'brake' : W ? 'throttle' : 'coast'; bv = Sk ? 1 : rescue ? R13.rescueBv : 0; tv = W && !Sk && !rescue ? 1 : 0; src = rescue && !Sk ? 'rescue' : 'player'; if (W && !Sk && scan(1.0)) S.late = true; }
+    else if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
     else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; src = 'rescue'; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
     else if (coast) {
@@ -194,7 +195,7 @@
       S.risk = lvl; S.riskTB = tB === Infinity ? null : +tB.toFixed(2);
       S.screech = S.ol;
     } else {
-    if (W && !Sk && !guard && nearArc && over > C.lockK && S.lock <= 0 && v > 8) { S.lock = C.lockSpinS; S.lockN += 1; r._ev('q18r11_lockup', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), r12: true, physicalOnly: true }); }
+    if (!manual && W && !Sk && !guard && nearArc && over > C.lockK && S.lock <= 0 && v > 8) { S.lock = C.lockSpinS; S.lockN += 1; r._ev('q18r11_lockup', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), r12: true, physicalOnly: true }); }
     if (S.lock > 0) { S.lock -= h; c.r11Lock = 0.62; } else c.r11Lock = 0;
     S.screech = W && !guard && (kap || S.late) ? clamp((over - D.screechK) / (C.lockK - D.screechK), 0, 1) : 0;
     }
@@ -218,7 +219,7 @@
     else { if (en && r.t < S.pulseUntil) S.pulseUntil = r.t; if (c.q18ManualBoostUntilT > r.t) c.q18ManualBoostUntilT = r.t; c.r12PulseK = 0; c.r12Drain = 0; }
     if (r.phase === 'RUNNING') { I().scenes(r, c, S); prox(r, c, S); }
     const ctl = { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
-    if (r.q18f && r.q18f['q18.0.brakesrc'] === true) ctl.src = src;
+    if (manual || r.q18f && r.q18f['q18.0.brakesrc'] === true) ctl.src = src;
     return ctl;
   }
   function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; if (S.olT) S.olT = 0; if (S.rescueOn) S.rescueOn = false; S.rescueK = null; S.tvRel = null; S.tvLast = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }

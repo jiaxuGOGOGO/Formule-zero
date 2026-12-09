@@ -376,6 +376,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   M2.VERSION = 'Q17 · 弯道与攻防 / M2 Race Lab';
   M2.VERSION_ID = 'M2-Q17';
   M2.LOG_FORMAT = 'm2-session/14';   // R13：+ rules_hash13（摘要+扩展表哈希）、env13（录制环境）、每场 spec_eff13（生效的完整 spec）；字段名不复用。旧 /13 日志照常回放，只在 format 上判为版本不同   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
+  M2.LOG_FORMAT = 'm2-session/15';   // Q18 order 2: tick-stamped mode_change input records.
   // impl-7：spec 可带 seed / incidents / strategy / assist；轨迹每车 18 列（+ 事故阶段、损伤）；新增 crash / sc_* / cushion / assist_side / engineer / driver_error 事件
   // impl-8：spec 可带 pilot（'self' 自己开 / 'driver' 车手开）与 driver（车手 id）；新控制键 KeyC（接管 / 交给车手）、ArrowUp/ArrowDown（车手节奏）、Digit1/2/3/0（直接选进站配方 / 取消）；
   //         新增 pilot / pace / yield 事件
@@ -1220,6 +1221,7 @@ M2.Q18R13 = deepFreeze({
 M2.TELEMETRY_SCHEMA = 'q18-tel/1';
 M2.q18Flags = (() => {
   const table = deepFreeze({
+    'q18.2.modes':    { def: true, sim: true },
     'q18.1.clamp':    { def: true, sim: false },
     'q18.1.interp':   { def: true, sim: false },
     'q18.1.static2d': { def: true, sim: false },
@@ -3647,6 +3649,7 @@ if (this.tyre13 && tyreId) params = M2.tyreScale(params, tyreId);   // impl-13�
 
     // ---------- 状态 ----------
     _pause(reason) {
+      if (this.q18Mode) { this.q18Mode.held = {}; this.q18Mode.shift = false; }
       this.resumeTo = this.phase; this.phase = 'PAUSED'; this.pauseReason = reason; this.Hs = {}; if (this.r11) this.r11.held = 0;
       this._ev('pause', { reason });
     }
@@ -3722,17 +3725,18 @@ M2.useTyre13(this.tyre13, this.punch13);
           a.mem.q11Cruise=cruise;
         }
         const n0 = a.mem.defends, y0 = a.mem.yields;
-        const c11 = this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
+        const dual = c.isPlayer && M2.q18Modes && M2.q18Modes.enabled(this);
+        const c11 = dual ? M2.q18Modes.control(this,c,a) : this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
         c.ctrl = c11 || M2.ai.decide(c, this, this.k, a);
         const bs = c.isPlayer && this.q18f['q18.0.brakesrc'] === true;   // q18.0.brakesrc：ctrl.src = 是谁让踏板变成制动的（player / rescue / driver / auto）
         if (bs && !c11) c.ctrl.src = 'driver';
-        if (this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
+        if (!dual && this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
         const p1 = c.ctrl.pedal;
         if (c.isPlayer) {   // impl-8 车手开：直道上推进时释放电推（有电池的车）
           c.ctrl.ers = c.ctrl.pedal === 'throttle' && (c.P.ers_cap || 0) > 0 && c.v > 6 && M2.ai.radiusAt(this.T, c.s + 4) === Infinity;
           if (c.vCap != null && c.ctrl.pedal === 'throttle' && c.v >= c.vCap) c.ctrl.pedal = 'coast';
         }
-        if (c.errK != null) {   // impl-9 压迫失误发作：先抱死制动 pr_lock_brake_s 秒（方向失效，直线冲宽），再滑行到 pr_lock_s 结束
+        if (!dual && c.errK != null) {   // impl-9 压迫失误发作：先抱死制动 pr_lock_brake_s 秒（方向失效，直线冲宽），再滑行到 pr_lock_s 结束
           const el = (this.k - c.errK0) * H;
           // Q12: retain the actual lock/grip penalty, but after the initial lock
           // permit tyre-limited steering recovery instead of coasting straight
@@ -5996,6 +6000,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     /* inp: { kind, type?, code?, repeat?, t_req?, pre_discard?, action?, ... }。
      * opts.replay：回放时使用日志记录的实际生效时刻（inp.t_eff_logged），因为迟到事件的生效时刻取决于当时帧循环推进到哪里。 */
     handle(inp, opts) {
+      if (M2.q18Modes && M2.q18Modes.enabled(this) && inp.kind === 'key' && inp.code === 'KeyC' && inp.type === 'keydown' && !inp.repeat && ACTIVE[this.phase]) inp = Object.assign({}, inp, { kind: 'mode_change', pilot: M2.q18Modes.state(this).pilot === 'driver' ? 'player' : 'driver', tick: this.k });
       const frozen = this.phase === 'PAUSED' || !ACTIVE[this.phase] || inp.kind === 'ui';   // 界面动作只在暂停/菜单中发出，不推进物理
       let tEff;
       if (opts && opts.replay) {
@@ -6021,6 +6026,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       const P0 = this.player();
       const rec = Object.assign({}, inp, { t_eff: this.t, lag_ms: lagMs, decision, reason, phase_before: before, phase_after: this.phase,
         H_after: keysOf(this.Hs), veh_after: [P0.x, P0.y, P0.th, P0.delta, P0.v] });
+      if (M2.q18Modes && M2.q18Modes.enabled(this)) rec.tick = this.k;
       if (this.recording) this.log.inputs.push(rec);
       return rec;
     }
@@ -6029,6 +6035,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (this.end && inp.kind !== 'ui') return ['discarded', 'run_ended'];
       if (inp.pre_discard) return ['discarded', inp.pre_discard];
       switch (inp.kind) {
+        case 'mode_change': return M2.q18Modes && M2.q18Modes.enabled(this) ? M2.q18Modes.request(this, inp.pilot) : ['discarded','mode_flag_off'];
         case 'key': return this._key(inp);
         case 'blur': case 'hidden':
           this.Hs = {}; if (this.r11) this.r11.held = 0; this.Cs = {};
@@ -6082,6 +6089,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 
     _key(inp) {
       const code = inp.code, down = inp.type === 'keydown', st = this.phase;
+      if (M2.q18Modes && ACTIVE[st]) { const out = M2.q18Modes.key(this, inp); if (out) return out; }
       if (this.r11 && ACTIVE[st] && M2.q18R11.key(this, code, down, inp)) return ['accepted', 'r11'];   // Q18 R11: edge -> held mask (replayed through the same log)
       if ((this.r11 && this.r11.r12 && this.r11.mode === 'drive') && ACTIVE[st] && code === 'Space') { if (!down) return ['discarded', 'orphan_up']; if (inp.repeat) return ['discarded', 'repeat']; this._pause('space'); return ['accepted', 'pause']; }   // Q18 R12: Space is the pause key
       if ((this.r11 && this.r11.r12 && this.r11.mode === 'drive') && st === 'RUNNING' && code === 'KeyJ') return ['discarded', 'r12_silent'];   // Q18 R12: no ghost window keys in drive mode
@@ -6442,6 +6450,7 @@ M2.useTyre13(this.tyre13, this.punch13);
         return Math.max(0, extraStop + remDist / Math.max(4, c.v || PC.v_lim || 7));
       };
       return { k: this.k, t: this.t, phase: this.phase, resumeTo: this.resumeTo, pauseReason: this.pauseReason, tooSmall: this.tooSmall, r11,
+               ...(M2.q18Modes && M2.q18Modes.enabled(this) ? { q18_mode: M2.q18Modes.snapshot(this) } : {}),
                mode: this.spec.mode, track: this.spec.track, config_id: this.cfg.config_id, end: this.end, camEpoch: this.camEpoch,
                ...(q14 ? {q14} : {}),
                ...(this.axleU7 ? { axle_u7: true, car: { id: P0.id, axle7: this._axleSnap(P0) } } : {}),
@@ -6505,6 +6514,108 @@ M2.useTyre13(this.tyre13, this.punch13);
   M2.keysets = { DRIVE, CONTROL, RESEARCH };
   M2.steerReq = steerReq; M2.pedalOf = pedalOf; M2.wheelsOut = wheelsOut; M2.bodyCenter = bodyCenter; M2.TRACE_EVERY = TRACE_EVERY; M2.TRACE_PER_CAR = TRACE_PER_CAR;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script data-m2eng="1">
+/* Q18 order 2: pure per-tick ownership. Timers/state are explicit inputs, never globals. */
+(function(root) {
+  'use strict';
+  function arbitrate(player, ai, mode, tick) {
+    const m = typeof mode === 'string' ? { pilot: mode } : mode;
+    const source = m.takeover || m.pilot === 'player' ? 'player' : 'driver';
+    const selected = source === 'player' ? player : ai;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? v : 0));
+    const out = { throttle: clamp(selected.throttle, 0, 1), brake: clamp(selected.brake, 0, 1), steer: clamp(selected.steer, -1, 1), source, tick };
+    // One selected owner; transitions slew from the last emitted command, not AI+player summation.
+    if (m.from && m.blendTicks > 0) {
+      const u = clamp((tick - m.blendStart + 1) / m.blendTicks, 0, 1);
+      for (const k of ['throttle', 'brake', 'steer']) out[k] = m.from[k] + (out[k] - m.from[k]) * u;
+    }
+    if (out.brake > 0) out.throttle = 0;
+    return out;
+  }
+  const M2 = root.M2 || (root.M2 = {}); M2.arbitrate = arbitrate;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script data-m2eng="1">
+/* Q18 two-mode adapter. Native steering/physics remain in their existing modules. */
+(function(root) {
+  'use strict';
+  const M2 = root.M2, BIT = { KeyW: 1, KeyS: 2, KeyA: 4, KeyD: 8, KeyE: 16 };
+  function enabled(r) { return !!(r.spec.q18_r12 && r.q18f && r.q18f['q18.2.modes']); }
+  function state(r) {
+    if (!r.q18Mode) r.q18Mode = { pilot: r.spec.q18_pilot === 'driver' ? 'driver' : 'player', requested: null,
+      shift: false, takeover: false, entered: -1, lowSince: null, safeSince: null, blendStart: -1, blendTicks: 0, from: null,
+      pace: 1, burstLap: -1, burstCount: 0, burstReady: 0, source: 'player', last: null, held: {}, changes: [], blocked: null };
+    return r.q18Mode;
+  }
+  function change(r, s, pilot, takeover, ticks, why) {
+    s.from = s.last ? Object.assign({}, s.last) : null; s.blendStart = r.k; s.blendTicks = ticks;
+    s.pilot = pilot; s.takeover = takeover; s.entered = r.k; s.lowSince = null;
+    const e = { k: r.k, pilot, takeover, why }; s.changes.push(e); r._ev('mode_change', e);
+  }
+  function request(r, pilot) { const s = state(r); s.requested = pilot; return ['accepted', 'mode_change']; }
+  function key(r, inp) {
+    if (!enabled(r)) return null;
+    const s = state(r), code = inp.code, down = inp.type === 'keydown';
+    if (!['KeyW','KeyS','KeyA','KeyD','KeyE','ShiftLeft','ArrowUp','ArrowDown','KeyC','KeyQ'].includes(code)) return null;
+    if (r.phase === 'PAUSED') return ['discarded', 'paused'];
+    if (inp.repeat) return ['discarded', 'repeat'];
+    if (code === 'KeyQ') return ['discarded', 'four_channels_only'];
+    s.held[code] = down;
+    if (BIT[code]) { if (down) r.r11.held |= BIT[code]; else r.r11.held &= ~BIT[code]; }
+    if (code === 'ShiftLeft') s.shift = down;
+    if (!down) return ['accepted','q18_mode_keyup'];
+    if (code === 'KeyC') return request(r, s.pilot === 'driver' ? 'player' : 'driver');
+    if (s.pilot === 'driver' && (code === 'ArrowUp' || code === 'ArrowDown')) {
+      s.pace = (s.pace + (code === 'ArrowUp' ? 1 : 2)) % 3;
+      M2.q18R11.setPace(r, s.pace + 1); r._ev('q18_pace', { k: r.k, pace: s.pace });
+    }
+    if (code === 'KeyE' && s.pilot === 'driver') {
+      const lap = r.lapOf(r.player()); if (lap !== s.burstLap) { s.burstLap = lap; s.burstCount = 0; }
+      if (r.k < s.burstReady || s.burstCount >= 2) { r._ev('q18_burst_denied',{k:r.k,lap}); return ['discarded','burst_cooldown_or_lap_cap']; }
+      const before = r.r11.pulseN; M2.q18R12.eTap(r,r.r11);
+      if (r.r11.pulseN > before) { s.burstCount++; s.burstReady = r.k + 1440; }
+    }
+    return ['accepted','q18_mode_key'];
+  }
+  function control(r,c,a) {
+    const s = state(r), h = s.held;
+    if (s.requested === 'driver') { change(r,s,'driver',false,12,'requested');s.requested=null;s.safeSince=null;s.blocked=null; }
+    const p = M2.q18R12.playerCtl(r,c,a,true);
+    const steer = (p.r || 0) * (p.sa ? p.sa.cap / c.P.delta_max_rad : 1);
+    const player = { throttle:p.pedal==='throttle'?(p.tv==null?1:p.tv):0, brake:p.pedal==='brake'?(p.bv==null?1:p.bv):0, steer };
+    const m = Math.max(h.KeyA || h.KeyD ? 1 : 0, h.KeyW ? 1 : 0, h.KeyS ? 1 : 0);
+    if (s.pilot === 'driver') {
+      const intent = m;
+      if (s.shift && (!s.takeover || !s.forced)) { change(r,s,'driver',true,12,'shift'); s.forced=true; }
+      else if (s.forced && !s.shift) { change(r,s,'driver',false,24,'shift_release'); s.forced=false; s.returnUntil=r.k+24; }
+      else if (!s.forced && !s.takeover && r.k >= (s.returnUntil || 0) && intent >= .15) change(r,s,'driver',true,12,'input');
+      if (s.takeover && !s.forced) {
+        if (m < .05) { if (s.lowSince == null) s.lowSince=r.k; } else s.lowSince=null;
+        if (s.lowSince != null && r.k-s.lowSince>=24 && r.k-s.entered>=24) change(r,s,'driver',false,12,'input_release');
+      }
+    }
+    if (s.requested === 'player') {
+      const piece=r.T.primAt(r.T.norm(c.s));let gap=Infinity;
+      for(const o of r.cars){if(o===c||o.pit)continue;const d=r.T.fwd(c.s,o.s);if(d<r.T.TOTAL/2)gap=Math.min(gap,d-M2.CAR_BODY.length);}
+      if (piece && piece.kind==='S' && gap>=4.5) { if(s.safeSince==null)s.safeSince=r.k; } else s.safeSince=null;
+      s.blocked='等待直道及前方净空4.5米持续1秒';
+      if(s.safeSince!=null&&r.k-s.safeSince>=120&&r.k-s.entered>=24){change(r,s,'player',false,12,'safe_handover');s.requested=null;s.blocked=null;}
+    }
+    let raw = {r:p.r,pedal:'coast'};
+    if (s.pilot==='driver' || s.takeover) raw=M2.ai.decide(c,r,r.k,a);
+    s.aiRaw={r:raw.r,pedal:raw.pedal,bv:raw.bv,tv:raw.tv};
+    const ai={throttle:raw.pedal==='throttle'?(raw.tv==null?1:raw.tv):0,brake:raw.pedal==='brake'?(raw.bv==null?1:raw.bv):0,steer};
+    const out=M2.arbitrate(player,ai,s,r.k);s.last=out;s.source=out.source;
+    const ctrl=Object.assign({},p,{r:Math.sign(out.steer),sa:Object.assign({},p.sa,{cap:Math.abs(out.steer)*c.P.delta_max_rad}),pedal:out.brake>0?'brake':out.throttle>0?'throttle':'coast',bv:out.brake,tv:out.throttle,src:out.source==='player'&&p.src==='rescue'?'rescue':out.source});
+    if(r.recording){if(!r.log.arbitration)r.log.arbitration=[];r.log.arbitration.push({k:r.k,throttle:out.throttle,brake:out.brake,steer:out.steer,source:out.source});}
+    return ctrl;
+  }
+  function snapshot(r) { return enabled(r) ? JSON.parse(JSON.stringify(state(r))) : null; }
+  M2.q18Modes={enabled,state,key,request,control,snapshot};
+})(typeof globalThis!=='undefined'?globalThis:this);
 
 </script>
 <script data-m2eng="1">
@@ -8075,7 +8186,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 (function (root) {
   'use strict';
   const M2 = root.M2;
-  const INPUT_FIELDS = ['seq', 'kind', 'type', 'code', 'repeat', 't_req', 'pre_discard', 'too_small', 'gap_ms', 'action', 'value', 'w', 'h'];
+  const INPUT_FIELDS = ['seq', 'kind', 'type', 'code', 'repeat', 't_req', 'pre_discard', 'too_small', 'gap_ms', 'action', 'value', 'w', 'h', 'tick', 'pilot'];
   const TOL = 1e-9;
 
   function rulesSnapshot() {
@@ -8150,6 +8261,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       rules_hash: rulesHash(), k_final: run.k, t_final: run.t, end: run.end,
       ...(run.q18f && run.q18f['q18.0.brakesrc'] === true ? { q18_brake_src: run.q18BrakeSrc() } : {}),   // q18-tel/1：玩家车 pedal=2 的 tick 按来源计数（开关关着就没有这个键）
       inputs: run.log.inputs, events: run.log.events, trace: run.log.trace,
+      ...(run.q18Mode ? { arbitration: run.log.arbitration || [], q18_mode: M2.q18Modes.snapshot(run) } : {}),
       trace_columns: ['k', '每辆车依次 ' + M2.TRACE_PER_CAR + ' 列：x', 'y', 'θ', 'δ', 'v', '出界轮数', '转向请求r', '踏板(0滑行/1推进/2制动)', '已过门数', '轮胎磨损 wear', '尾流强度 draft', '推头量 slip', '涡轮增压 boost', '电池能量 ers', '进站阶段(0无/1进/3停/4出)', '事故阶段(0无/1腾空/2滑行/3静止)', '前翼损伤 dmgA', '车尾滑移角 β（rad，车身相对运动方向）'],
       ...(run.spec.q15 === true ? { trace_every_ticks: 1, trace_hz: 1/M2.TIME.h_s } : {}),
       trace_note: '每 ' + (run.spec.q15 === true ? 1 : M2.TRACE_EVERY) + ' 个 tick 一行；在该 tick 的接触、赛道位置、尾流计算之后、AI 决策之前记录。车辆顺序 = 玩家，然后 AI 按发车顺序。',
@@ -8215,7 +8327,14 @@ M2.useTyre13(this.tyre13, this.punch13);
     })(ea ? ea.summary : null, eb ? eb.summary : null, 'summary');
     R.summary_equal = !sdiff.length; R.summary_first_diff = sdiff[0] || null;
     R.pass = R.inputs.n_log === R.inputs.n_replay && !R.inputs.mismatches.length && R.trace.n_log === R.trace.n_replay && !R.trace.first_mismatch &&
-             R.events.n_log === R.events.n_replay && !R.events.mismatches && R.end.log === R.end.replay && nd(R.end.t_log, R.end.t_replay) <= TOL && R.summary_equal;
+              R.events.n_log === R.events.n_replay && !R.events.mismatches && R.end.log === R.end.replay && nd(R.end.t_log, R.end.t_replay) <= TOL && R.summary_equal;
+    R.arbitration = 'unknown';
+    if (Array.isArray(rr.arbitration)) {
+      const current = run.log.arbitration || [], fields = ['k','throttle','brake','steer','source'];
+      const first = rr.arbitration.findIndex((a,i) => !current[i] || fields.some(k => !Object.is(a[k],current[i][k])));
+      R.arbitration = { equal: first < 0 && rr.arbitration.length === current.length, first_mismatch: first };
+      R.pass = R.pass && R.arbitration.equal;
+    }
     return R;
   }
 
@@ -13301,7 +13420,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"a11aa10ef46e","built_at_utc":"2026-12-09T03:17:01Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"7b8b6dfbdd79","built_at_utc":"2026-12-09T03:23:27Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -17960,7 +18079,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       E: P.en ? +(P.en.E / P.en.cap).toFixed(2) : null, pace: S.pace, launch: S.launch ? { armed: S.launch.armed, bite: !!S.launch.bite || !!(S.launch.boostUntil && r.t < S.launch.boostUntil), jump: S.launch.jump } : null,
       psi: +psiAt(S.env, P.s).toFixed(4), spineK: 1 }); }
   function psiOf(r, s) { const S = r.r11; return S ? psiAt(S.env, s) : null; }
-  M2.q18R11 = Object.freeze({ init, key, clearHeld, playerCtl, aiTactics, rub, view, psiOf, vSafe: (r, s, u) => r.r11 ? vSafe(r.r11.env, s, u) : null, KEYS, BIT,
+  M2.q18R11 = Object.freeze({ init, key, clearHeld, playerCtl, aiTactics, rub, view, psiOf, setPace, vSafe: (r, s, u) => r.r11 ? vSafe(r.r11.env, s, u) : null, KEYS, BIT,
     _int: Object.freeze({ envelopes, vSafeUi, kapAt, scenes, BIT }) });
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -18038,7 +18157,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   }
 
   /* ---------- player controller ---------- */
-  function playerCtl(r, c, a) {
+  function playerCtl(r, c, a, manual) {
     const S = r.r11, C = A(), D = B(), P = c.P, T = r.T, h = H(), E = S.env, held = S.held, v = c.v, BIT = I().BIT, vSafeUi = I().vSafeUi, kapAt = I().kapAt;
     const W = !!(held & BIT.W), Sk = !!(held & BIT.S), Ak = !!(held & BIT.A), Dk = !!(held & BIT.D);
     const half = M2.CAR_BODY.width / 2, uE = T.HW - half, kap = kapAt(E, c.s), ins = kap ? Math.sign(kap) : 0;
@@ -18113,7 +18232,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
     let src = 'player';   // q18.0.brakesrc：是谁让踏板变成制动的
-    if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
+    if (manual) { pedal = Sk ? 'brake' : rescue ? 'brake' : W ? 'throttle' : 'coast'; bv = Sk ? 1 : rescue ? R13.rescueBv : 0; tv = W && !Sk && !rescue ? 1 : 0; src = rescue && !Sk ? 'rescue' : 'player'; if (W && !Sk && scan(1.0)) S.late = true; }
+    else if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
     else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; src = 'rescue'; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
     else if (coast) {
@@ -18162,7 +18282,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       S.risk = lvl; S.riskTB = tB === Infinity ? null : +tB.toFixed(2);
       S.screech = S.ol;
     } else {
-    if (W && !Sk && !guard && nearArc && over > C.lockK && S.lock <= 0 && v > 8) { S.lock = C.lockSpinS; S.lockN += 1; r._ev('q18r11_lockup', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), r12: true, physicalOnly: true }); }
+    if (!manual && W && !Sk && !guard && nearArc && over > C.lockK && S.lock <= 0 && v > 8) { S.lock = C.lockSpinS; S.lockN += 1; r._ev('q18r11_lockup', { s: +c.s.toFixed(1), v: +v.toFixed(2), vs: +vs.toFixed(2), r12: true, physicalOnly: true }); }
     if (S.lock > 0) { S.lock -= h; c.r11Lock = 0.62; } else c.r11Lock = 0;
     S.screech = W && !guard && (kap || S.late) ? clamp((over - D.screechK) / (C.lockK - D.screechK), 0, 1) : 0;
     }
@@ -18186,7 +18306,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     else { if (en && r.t < S.pulseUntil) S.pulseUntil = r.t; if (c.q18ManualBoostUntilT > r.t) c.q18ManualBoostUntilT = r.t; c.r12PulseK = 0; c.r12Drain = 0; }
     if (r.phase === 'RUNNING') { I().scenes(r, c, S); prox(r, c, S); }
     const ctl = { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
-    if (r.q18f && r.q18f['q18.0.brakesrc'] === true) ctl.src = src;
+    if (manual || r.q18f && r.q18f['q18.0.brakesrc'] === true) ctl.src = src;
     return ctl;
   }
   function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; if (S.olT) S.olT = 0; if (S.rescueOn) S.rescueOn = false; S.rescueK = null; S.tvRel = null; S.tvLast = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
@@ -18944,7 +19064,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   return {windowId:plan&&plan.id||null,active,choice,progress:active?P.progress||0:0,availCount:validSides.length,collapsed:active||alongside||!!result,blocked:interrupted,validSides,states,phase,holding:phase==='holding',showsNearFact,authorityVersion:authority&&authority.version||null,keys:authority&&authority.keys||{},source:'native_q15_plan'};
  }
 
- function updateBoostBox(p){
+  function updateBoostBox(p){
   const box=$('q18BoostBox'),lbl=$('q18BoostLabel'),sec=$('q18BoostSec'),fill=$('q18BoostFill');
   if(!box||!p)return;
   const en=p.en||{},pct=Math.round(clamp(Number.isFinite(en.pct)?en.pct:(en.cap>0?en.E/en.cap:0))*100);
@@ -18972,7 +19092,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   }
  }
 
- function updatePitBar(run,p,now){
+  function updatePitBar(run,p,now){
   const bar=$('q18PitBar');if(!bar||!p)return;
   if(p.pit){
    const toName=TYRE_LABEL[p.pit.to]||p.pit.to, left=Math.max(0,Number(p.pit.left)||0);
@@ -19182,7 +19302,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   for(const [id,v]of [['q16Near',lights.near??lights.range],['q16Energy',lights.energy],['q16Gap',lights.gap??lights.road]]){$(id).dataset.on=String(v===true);$(id).setAttribute('aria-label',$(id).textContent+' '+(v===true?'亮':'灭'));}
   const defendPriority=!!(q.warning||(open&&w.kind==='defend')||(q11.active&&q11.active.kind==='defend'));
   text('q16Ready',defendPriority?'防守优先 · 按主提示处理':ready.ready===true?'✓ [J / 空格] 开启选线 · 可用路线 '+(ready.availRoutes??ready.availCount??0)+' 条':(ready.reasonText||'进入超车区间并贴近前车后亮灯'));
-  $('q14Meta').innerHTML='<span>Q18 · 实际 P'+p.pos+' / '+snap.cars.length+''+'</span><span>圈 '+Math.min(snap.laps||12,snap.lap||1)+' / '+(snap.laps||12)+'</span>';
+   $('q14Meta').innerHTML='<span>Q18 · 实际 P'+p.pos+' / '+snap.cars.length+''+'</span><span>圈 '+Math.min(snap.laps||12,snap.lap||1)+' / '+(snap.laps||12)+'</span>'+(snap.q18_mode?'<span>'+ (snap.q18_mode.pilot==='player'?'A 玩家':'B 车手')+' · '+['保胎','中性','推进'][snap.q18_mode.pace]+(snap.q18_mode.takeover?' · 接管':'')+(snap.q18_mode.blocked?' · '+esc(snap.q18_mode.blocked):'')+'</span>':'');
   const tyre=p.q13Tyre||{},en=p.en||{},pct=Number.isFinite(en.pct)?en.pct:en.cap>0?en.E/en.cap:0,pace=({save:'保胎',std:'标准',push:'进攻'})[snap.agent&&snap.agent.pace]||'标准',band=({cold:'冷态',warm:'升温',optimal:'热窗',hot:'过热'})[tyre.band]||'温态';
   const curTyre=TYRE_LABEL[p.tyre]||p.tyre||'中胎';
   text('q14Resources',pace+' · '+curTyre+'('+band+(Number.isFinite(tyre.tempC)?' '+Math.round(tyre.tempC)+'°C':'')+') · 胎况 '+Math.round(clamp(1-p.wear)*100)+'% · 电量 '+Math.round(clamp(pct)*100)+'%');

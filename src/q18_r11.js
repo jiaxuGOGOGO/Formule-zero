@@ -225,6 +225,6 @@
       E: P.en ? +(P.en.E / P.en.cap).toFixed(2) : null, pace: S.pace, launch: S.launch ? { armed: S.launch.armed, bite: !!S.launch.bite || !!(S.launch.boostUntil && r.t < S.launch.boostUntil), jump: S.launch.jump } : null,
       psi: +psiAt(S.env, P.s).toFixed(4), spineK: 1 }); }
   function psiOf(r, s) { const S = r.r11; return S ? psiAt(S.env, s) : null; }
-  M2.q18R11 = Object.freeze({ init, key, clearHeld, playerCtl, aiTactics, rub, view, psiOf, vSafe: (r, s, u) => r.r11 ? vSafe(r.r11.env, s, u) : null, KEYS, BIT,
+  M2.q18R11 = Object.freeze({ init, key, clearHeld, playerCtl, aiTactics, rub, view, psiOf, setPace, vSafe: (r, s, u) => r.r11 ? vSafe(r.r11.env, s, u) : null, KEYS, BIT,
     _int: Object.freeze({ envelopes, vSafeUi, kapAt, scenes, BIT }) });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1284,6 +1284,7 @@ if (this.tyre13 && tyreId) params = M2.tyreScale(params, tyreId);   // impl-13�
 
     // ---------- 状态 ----------
     _pause(reason) {
+      if (this.q18Mode) { this.q18Mode.held = {}; this.q18Mode.shift = false; }
       this.resumeTo = this.phase; this.phase = 'PAUSED'; this.pauseReason = reason; this.Hs = {}; if (this.r11) this.r11.held = 0;
       this._ev('pause', { reason });
     }
@@ -1359,17 +1360,18 @@ M2.useTyre13(this.tyre13, this.punch13);
           a.mem.q11Cruise=cruise;
         }
         const n0 = a.mem.defends, y0 = a.mem.yields;
-        const c11 = this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
+        const dual = c.isPlayer && M2.q18Modes && M2.q18Modes.enabled(this);
+        const c11 = dual ? M2.q18Modes.control(this,c,a) : this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
         c.ctrl = c11 || M2.ai.decide(c, this, this.k, a);
         const bs = c.isPlayer && this.q18f['q18.0.brakesrc'] === true;   // q18.0.brakesrc：ctrl.src = 是谁让踏板变成制动的（player / rescue / driver / auto）
         if (bs && !c11) c.ctrl.src = 'driver';
-        if (this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
+        if (!dual && this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
         const p1 = c.ctrl.pedal;
         if (c.isPlayer) {   // impl-8 车手开：直道上推进时释放电推（有电池的车）
           c.ctrl.ers = c.ctrl.pedal === 'throttle' && (c.P.ers_cap || 0) > 0 && c.v > 6 && M2.ai.radiusAt(this.T, c.s + 4) === Infinity;
           if (c.vCap != null && c.ctrl.pedal === 'throttle' && c.v >= c.vCap) c.ctrl.pedal = 'coast';
         }
-        if (c.errK != null) {   // impl-9 压迫失误发作：先抱死制动 pr_lock_brake_s 秒（方向失效，直线冲宽），再滑行到 pr_lock_s 结束
+        if (!dual && c.errK != null) {   // impl-9 压迫失误发作：先抱死制动 pr_lock_brake_s 秒（方向失效，直线冲宽），再滑行到 pr_lock_s 结束
           const el = (this.k - c.errK0) * H;
           // Q12: retain the actual lock/grip penalty, but after the initial lock
           // permit tyre-limited steering recovery instead of coasting straight
@@ -3633,6 +3635,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     /* inp: { kind, type?, code?, repeat?, t_req?, pre_discard?, action?, ... }。
      * opts.replay：回放时使用日志记录的实际生效时刻（inp.t_eff_logged），因为迟到事件的生效时刻取决于当时帧循环推进到哪里。 */
     handle(inp, opts) {
+      if (M2.q18Modes && M2.q18Modes.enabled(this) && inp.kind === 'key' && inp.code === 'KeyC' && inp.type === 'keydown' && !inp.repeat && ACTIVE[this.phase]) inp = Object.assign({}, inp, { kind: 'mode_change', pilot: M2.q18Modes.state(this).pilot === 'driver' ? 'player' : 'driver', tick: this.k });
       const frozen = this.phase === 'PAUSED' || !ACTIVE[this.phase] || inp.kind === 'ui';   // 界面动作只在暂停/菜单中发出，不推进物理
       let tEff;
       if (opts && opts.replay) {
@@ -3658,6 +3661,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       const P0 = this.player();
       const rec = Object.assign({}, inp, { t_eff: this.t, lag_ms: lagMs, decision, reason, phase_before: before, phase_after: this.phase,
         H_after: keysOf(this.Hs), veh_after: [P0.x, P0.y, P0.th, P0.delta, P0.v] });
+      if (M2.q18Modes && M2.q18Modes.enabled(this)) rec.tick = this.k;
       if (this.recording) this.log.inputs.push(rec);
       return rec;
     }
@@ -3666,6 +3670,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (this.end && inp.kind !== 'ui') return ['discarded', 'run_ended'];
       if (inp.pre_discard) return ['discarded', inp.pre_discard];
       switch (inp.kind) {
+        case 'mode_change': return M2.q18Modes && M2.q18Modes.enabled(this) ? M2.q18Modes.request(this, inp.pilot) : ['discarded','mode_flag_off'];
         case 'key': return this._key(inp);
         case 'blur': case 'hidden':
           this.Hs = {}; if (this.r11) this.r11.held = 0; this.Cs = {};
@@ -3719,6 +3724,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 
     _key(inp) {
       const code = inp.code, down = inp.type === 'keydown', st = this.phase;
+      if (M2.q18Modes && ACTIVE[st]) { const out = M2.q18Modes.key(this, inp); if (out) return out; }
       if (this.r11 && ACTIVE[st] && M2.q18R11.key(this, code, down, inp)) return ['accepted', 'r11'];   // Q18 R11: edge -> held mask (replayed through the same log)
       if ((this.r11 && this.r11.r12 && this.r11.mode === 'drive') && ACTIVE[st] && code === 'Space') { if (!down) return ['discarded', 'orphan_up']; if (inp.repeat) return ['discarded', 'repeat']; this._pause('space'); return ['accepted', 'pause']; }   // Q18 R12: Space is the pause key
       if ((this.r11 && this.r11.r12 && this.r11.mode === 'drive') && st === 'RUNNING' && code === 'KeyJ') return ['discarded', 'r12_silent'];   // Q18 R12: no ghost window keys in drive mode
@@ -4079,6 +4085,7 @@ M2.useTyre13(this.tyre13, this.punch13);
         return Math.max(0, extraStop + remDist / Math.max(4, c.v || PC.v_lim || 7));
       };
       return { k: this.k, t: this.t, phase: this.phase, resumeTo: this.resumeTo, pauseReason: this.pauseReason, tooSmall: this.tooSmall, r11,
+               ...(M2.q18Modes && M2.q18Modes.enabled(this) ? { q18_mode: M2.q18Modes.snapshot(this) } : {}),
                mode: this.spec.mode, track: this.spec.track, config_id: this.cfg.config_id, end: this.end, camEpoch: this.camEpoch,
                ...(q14 ? {q14} : {}),
                ...(this.axleU7 ? { axle_u7: true, car: { id: P0.id, axle7: this._axleSnap(P0) } } : {}),

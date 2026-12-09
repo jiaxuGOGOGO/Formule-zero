@@ -385,7 +385,7 @@
   return {windowId:plan&&plan.id||null,active,choice,progress:active?P.progress||0:0,availCount:validSides.length,collapsed:active||alongside||!!result,blocked:interrupted,validSides,states,phase,holding:phase==='holding',showsNearFact,authorityVersion:authority&&authority.version||null,keys:authority&&authority.keys||{},source:'native_q15_plan'};
  }
 
- function updateBoostBox(p){
+  function updateBoostBox(p){
   const box=$('q18BoostBox'),lbl=$('q18BoostLabel'),sec=$('q18BoostSec'),fill=$('q18BoostFill');
   if(!box||!p)return;
   const en=p.en||{},pct=Math.round(clamp(Number.isFinite(en.pct)?en.pct:(en.cap>0?en.E/en.cap:0))*100);
@@ -413,7 +413,7 @@
   }
  }
 
- function updatePitBar(run,p,now){
+  function updatePitBar(run,p,now){
   const bar=$('q18PitBar');if(!bar||!p)return;
   if(p.pit){
    const toName=TYRE_LABEL[p.pit.to]||p.pit.to, left=Math.max(0,Number(p.pit.left)||0);
@@ -623,7 +623,7 @@
   for(const [id,v]of [['q16Near',lights.near??lights.range],['q16Energy',lights.energy],['q16Gap',lights.gap??lights.road]]){$(id).dataset.on=String(v===true);$(id).setAttribute('aria-label',$(id).textContent+' '+(v===true?'亮':'灭'));}
   const defendPriority=!!(q.warning||(open&&w.kind==='defend')||(q11.active&&q11.active.kind==='defend'));
   text('q16Ready',defendPriority?'防守优先 · 按主提示处理':ready.ready===true?'✓ [J / 空格] 开启选线 · 可用路线 '+(ready.availRoutes??ready.availCount??0)+' 条':(ready.reasonText||'进入超车区间并贴近前车后亮灯'));
-  $('q14Meta').innerHTML='<span>Q18 · 实际 P'+p.pos+' / '+snap.cars.length+''+'</span><span>圈 '+Math.min(snap.laps||12,snap.lap||1)+' / '+(snap.laps||12)+'</span>';
+   $('q14Meta').innerHTML='<span>Q18 · 实际 P'+p.pos+' / '+snap.cars.length+''+'</span><span>圈 '+Math.min(snap.laps||12,snap.lap||1)+' / '+(snap.laps||12)+'</span>'+(snap.q18_mode?'<span>'+ (snap.q18_mode.pilot==='player'?'A 玩家':'B 车手')+' · '+['保胎','中性','推进'][snap.q18_mode.pace]+(snap.q18_mode.takeover?' · 接管':'')+(snap.q18_mode.blocked?' · '+esc(snap.q18_mode.blocked):'')+'</span>':'');
   const tyre=p.q13Tyre||{},en=p.en||{},pct=Number.isFinite(en.pct)?en.pct:en.cap>0?en.E/en.cap:0,pace=({save:'保胎',std:'标准',push:'进攻'})[snap.agent&&snap.agent.pace]||'标准',band=({cold:'冷态',warm:'升温',optimal:'热窗',hot:'过热'})[tyre.band]||'温态';
   const curTyre=TYRE_LABEL[p.tyre]||p.tyre||'中胎';
   text('q14Resources',pace+' · '+curTyre+'('+band+(Number.isFinite(tyre.tempC)?' '+Math.round(tyre.tempC)+'°C':'')+') · 胎况 '+Math.round(clamp(1-p.wear)*100)+'% · 电量 '+Math.round(clamp(pct)*100)+'%');

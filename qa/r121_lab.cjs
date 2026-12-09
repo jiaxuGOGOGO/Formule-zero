@@ -8,6 +8,7 @@
 const T0 = Date.now();
 const fs = require('fs'), path = require('path');
 const { Driver, M2 } = require('../tests/driver');
+require('../src/arbiter.js'); require('../src/q18_modes.js');
 if (!M2.q12Strategy) require('../src/q12_strategy.js');
 const a = process.argv.slice(2), TRACK = a[0] || 'gpSpielberg', LAPS = +(a[1] || 3), MODE = a[2] || 'script', OV = a[3] ? JSON.parse(a[3]) : {}, SEED = +(a[4] || 8);
 const thaw = o => JSON.parse(JSON.stringify(o)), deepFreeze = o => { Object.freeze(o); for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object' && !Object.isFrozen(o[k])) deepFreeze(o[k]); return o; };
@@ -18,6 +19,7 @@ let spec = Object.assign({}, Q, { parts: Object.assign({}, Q.parts), assist: Obj
   q17: true, q16: true, q15: true, q14: true, q13: true, q13_field: 'standard', q18_r5: 'B', q18_r5_grade_neutral: true, q18_r6: 'p2a', q18_r7: 'full', q18_r8: true, q18_r9: true, q18_r10: true,
   q18_r11: true, q18_r12: true, track: TRACK, laps: M2.Q18R11.laps });
 spec = M2.q11Duel.applyField(M2.q12Strategy.apply(spec, null));
+if (process.argv.includes('--q18-orders')) spec.q18_flags = M2.q18Flags.simSpec(M2.q18Flags.resolve());
 const Dv = new Driver(spec), r = Dv.run, P = r.player(), T = r.T, f = (x, n = 2) => x == null || !Number.isFinite(x) ? null : +x.toFixed(n);
 let ms = 0; const send = (down, code) => Dv.key(ms, down ? 'down' : 'up', code), held = {}, set = (code, on) => { if (!!held[code] === on) return; held[code] = on; send(on, code); };
 const tick = () => { r.advanceToTick(r.k + 1); ms = r.t * 1000; };

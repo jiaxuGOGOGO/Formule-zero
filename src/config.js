@@ -10,6 +10,7 @@
   M2.VERSION = 'Q17 · 弯道与攻防 / M2 Race Lab';
   M2.VERSION_ID = 'M2-Q17';
   M2.LOG_FORMAT = 'm2-session/14';   // R13：+ rules_hash13（摘要+扩展表哈希）、env13（录制环境）、每场 spec_eff13（生效的完整 spec）；字段名不复用。旧 /13 日志照常回放，只在 format 上判为版本不同   // impl-5：spec 可带 laps；轨迹每车多 3 列（增压、电量、进站阶段）；新增 pit_* 事件。impl-6：轨迹每车 16 列（+ 车尾滑移角 β）；spec 可带 wear0 / wear_mul / ai_ids / event；新驾驶键 ShiftLeft（电推）
+  M2.LOG_FORMAT = 'm2-session/15';   // Q18 order 2: tick-stamped mode_change input records.
   // impl-7：spec 可带 seed / incidents / strategy / assist；轨迹每车 18 列（+ 事故阶段、损伤）；新增 crash / sc_* / cushion / assist_side / engineer / driver_error 事件
   // impl-8：spec 可带 pilot（'self' 自己开 / 'driver' 车手开）与 driver（车手 id）；新控制键 KeyC（接管 / 交给车手）、ArrowUp/ArrowDown（车手节奏）、Digit1/2/3/0（直接选进站配方 / 取消）；
   //         新增 pilot / pace / yield 事件
@@ -854,6 +855,7 @@ M2.Q18R13 = deepFreeze({
 M2.TELEMETRY_SCHEMA = 'q18-tel/1';
 M2.q18Flags = (() => {
   const table = deepFreeze({
+    'q18.2.modes':    { def: true, sim: true },
     'q18.1.clamp':    { def: true, sim: false },
     'q18.1.interp':   { def: true, sim: false },
     'q18.1.static2d': { def: true, sim: false },
