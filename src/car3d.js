@@ -31,6 +31,20 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, k) => a + (b - a) * k;
 
+  // ---------- ARC (Active Replaceable Component) part table ----------
+  const ARC_PARTS = Object.freeze([
+    { name: 'RW_FLAP',       pivot: [-0.22, 0, 0.54],   axis: 'y', range: [0, 1.1],      driver: 'aero' },
+    { name: 'FW_FLAP',       pivot: [1.19, 0, 0.09],    axis: 'y', range: [0, 0.95],     driver: 'aero' },
+    { name: 'FENDER_FL',     pivot: [1.0, 0.3, 0.18],   axis: 'z', range: [-0.05, 0.05], driver: 'steer' },
+    { name: 'FENDER_FR',     pivot: [1.0, -0.3, 0.18],  axis: 'z', range: [-0.05, 0.05], driver: 'steer' },
+    { name: 'POD_LOUVER_L',  pivot: [0.5, 0.31, 0.26],  axis: 'x', range: [0, 0.3],      driver: 'speed' },
+    { name: 'POD_LOUVER_R',  pivot: [0.5, -0.31, 0.26], axis: 'x', range: [0, 0.3],      driver: 'speed' },
+    { name: 'DIFF_FLAP',     pivot: [-0.15, 0, 0.05],   axis: 'y', range: [0, 0.4],      driver: 'brake' },
+    { name: 'SPINE',         pivot: [0.1, 0, 0.32],     axis: 'y', range: [-0.02, 0.02], driver: 'yaw' },
+    { name: 'DISC_FR',       pivot: [1.0, 0.3, 0.18],   axis: 'x', range: null,           driver: 'spin' },
+    { name: 'TAIL_BAR',      pivot: [-0.28, 0, 0.21],   axis: 'z', range: [-0.1, 0.1],   driver: 'rain' },
+  ]);
+
   // ---------- oriented-quad helpers (work on anything with quad(a, b, c, d, col, col2)) ----------
   /* emit the quad so that its normal has a positive component along (nx, ny, nz); col2 stays on c, d. Degenerate quads are dropped. */
   function qdir(gb, a, b, c, d, nx, ny, nz, col, col2) {
@@ -329,6 +343,26 @@
     return g.geometry(THREE);
   }
 
+  // ---------- ARC helpers ----------
+  /* small XYZ axis indicator (red = x, green = y, blue = z), length L metres. Used for opt.arc === 'parts'. */
+  function makeAxisHelper(THREE, L) {
+    const g = new THREE.Group();
+    const axes = [
+      { dir: [1, 0, 0], col: 0xff0000 },
+      { dir: [0, 1, 0], col: 0x00ff00 },
+      { dir: [0, 0, 1], col: 0x0000ff },
+    ];
+    for (const a of axes) {
+      const pts = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(a.dir[0] * L, a.dir[1] * L, a.dir[2] * L)];
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({ color: a.col, depthTest: false });
+      const line = new THREE.Line(geo, mat);
+      line.renderOrder = 999;
+      g.add(line);
+    }
+    return g;
+  }
+
   // ---------- public: build ----------
   function build(THREE, GB, opt) {
     extendGB(GB);
@@ -368,7 +402,26 @@
       const disc = new THREE.Mesh(discG, discMat); disc.position.y = -sd * (h + 0.011); w.add(disc);
       pv.add(w); wheels.push(w); wheelPivots.push(pv); if (i >= 2) pivots.push(pv);
     });
-    return { body, wheels, wheelPivots, pivots, lamps, lightMat, discMat, bandM, rwFlap, fwFlap, flapOpen: 0, bodyMesh: bm, wheelMat };
+    // ---------- ARC parts skeleton ----------
+    var parts = undefined;
+    if (opt.arc !== 'off') {
+      const showAxes = opt.arc === 'parts';
+      parts = {};
+      for (const def of ARC_PARTS) {
+        var obj;
+        if (def.name === 'RW_FLAP') { obj = rwFlap; }
+        else if (def.name === 'FW_FLAP') { obj = fwFlap; }
+        else {
+          obj = new THREE.Group();
+          obj.position.set(def.pivot[0], def.pivot[1], def.pivot[2]);
+          body.add(obj);
+        }
+        if (showAxes) obj.add(makeAxisHelper(THREE, 0.05));
+        obj.name = def.name;
+        parts[def.name] = obj;
+      }
+    }
+    return { body, wheels, wheelPivots, pivots, lamps, lightMat, discMat, bandM, rwFlap, fwFlap, flapOpen: 0, bodyMesh: bm, wheelMat, parts };
   }
 
   // ---------- public: active aero ----------
@@ -381,6 +434,51 @@
     if (o.rwFlap) o.rwFlap.rotation.y = AERO.rwClosed + (AERO.rwOpen - AERO.rwClosed) * f;
     if (o.fwFlap) o.fwFlap.rotation.y = AERO.fwClosed + (AERO.fwOpen - AERO.fwClosed) * f;
     return f;
+  }
+
+  // ---------- public: animateParts (table-driven rotation mapping) ----------
+  /* drivers = { aero: 0..1, steer: -1..1, speed: 0..1, brake: 0..1, yaw: -1..1, spin: radians, rain: 0..1 }
+   * Reads ARC_PARTS and maps each driver value to rotation[axis] on the corresponding part.
+   * range === null  → rotation = raw driver value (e.g. spin = wheel angle in radians)
+   * range === [a,b] → rotation = lerp(a, b, driver_value)   (driver_value is clamped 0..1 for unsigned, -1..1 for signed) */
+  function animateParts(car, drivers) {
+    if (!car || !car.parts) return;
+    const p = car.parts, d = drivers || {};
+    for (const def of ARC_PARTS) {
+      const obj = p[def.name];
+      if (!obj) continue;
+      const v = d[def.driver];
+      if (v == null) continue;
+      if (def.range === null) {
+        obj.rotation[def.axis] = v;
+      } else {
+        var t = v;
+        if (def.range[0] < 0) t = clamp(t, -1, 1) * 0.5 + 0.5;   // signed drivers: -1..1 → 0..1
+        else t = clamp(t, 0, 1);
+        obj.rotation[def.axis] = lerp(def.range[0], def.range[1], t);
+      }
+    }
+  }
+
+  // ---------- public: attach GLB scene to ARC parts ----------
+  /* gltf = THREE.Group (GLTFLoader's scene). For each ARC part, look for a node whose name matches
+   * (case-insensitive). Found → replace that part's children with the GLB node's children.
+   * Not found → keep the procedural / placeholder geometry. */
+  function attach(car, gltf) {
+    if (!car || !car.parts || !gltf) return;
+    var nameMap = {};
+    gltf.traverse(function (child) { if (child.name) nameMap[child.name.toUpperCase()] = child; });
+    for (const def of ARC_PARTS) {
+      var src = nameMap[def.name];
+      if (!src) { console.warn('ARC: missing ' + def.name + ', keeping procedural'); continue; }
+      var obj = car.parts[def.name];
+      // clear old children (keep axis helpers if any by checking for Line type — but simpler: clear all)
+      while (obj.children.length) obj.remove(obj.children[0]);
+      // adopt the GLB node's children
+      while (src.children.length) obj.add(src.children[0]);
+      // also copy the mesh data if src itself is a Mesh
+      if (src.isMesh) obj.add(src.clone());
+    }
   }
 
   // ---------- public: ghost silhouette ----------
@@ -396,5 +494,5 @@
     return g;
   }
 
-  M2.car3d = { extendGB, build, setAero, ghost, PARTS, AERO };
+  M2.car3d = { extendGB, build, setAero, ghost, PARTS, AERO, ARC_PARTS, animateParts, attach };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
