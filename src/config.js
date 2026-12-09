@@ -848,6 +848,26 @@ M2.Q18R13 = deepFreeze({
   legacy:   { ped13: 'auto',  rescue13: 'off', ol13: 'old',  cmp13: 'off' },  // spec 缺键时引擎取的值（= 5dc5 行为）
   values:   { ped13: ['auto', 'coast'], rescue13: ['off', 'on'], ol13: ['old', 'soft'], cmp13: ['off', 'on'] },
 });
+/* Q18 四订单统一开关表。键名 q18.单号.名字，默认开；地址栏 ?q18.0.frames=0 关单项，?q18=off 一键全关（= 基线 f821aa1 行为）。
+ * 小写名：不进 rules_ext / rules_hash13（旧日志的规则核对口径不变）。sim: true 的开关由 app 显式写进 spec.q18_flags
+ * （缺键 = 关，旧日志回放不变）；其余是页面级观测开关，取值写进会话日志 q18_flags。日志附加字段版本 telemetry_schema。 */
+M2.TELEMETRY_SCHEMA = 'q18-tel/1';
+M2.q18Flags = (() => {
+  const table = deepFreeze({
+    'q18.0.frames':   { def: true, sim: false },   // 0.1 帧时数：dtRing / stepsPerFrame / interpOn，每 120 tick 结算
+    'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
+    'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志
+    'q18.0.ghost':    { def: true, sim: false, ctl: true },   // 0.3 对照：关 = 不建 / 不画幽灵车
+  });   // ctl: 对照开关——开着就是基线行为，所以 ?q18=off 不动它，只能单独关
+  const OFF = /^(0|off|false)$/i, ON = /^(1|on|true)$/i;
+  function resolve(get) {
+    const all = get ? get('q18') : null, o = {};
+    for (const k of Object.keys(table)) { const v = get ? get(k) : null; o[k] = v != null && OFF.test(v) ? false : v != null && ON.test(v) ? true : all != null && OFF.test(all) && !table[k].ctl ? false : table[k].def; }
+    return o;
+  }
+  function simSpec(flags) { const o = {}; for (const k of Object.keys(table)) if (table[k].sim && flags[k]) o[k] = true; return o; }
+  return { table, resolve, simSpec };
+})();
 
   M2.LINES12 = deepFreeze({ w0: 0.75, spd0: 74, w_per: 0.25 / 22, w_min: 0.6, w_max: 1.0, q: 0.025, ds: 1.0, k_min: 1 / 200,   // 探针 B：速度 74 比 96 每圈慢 0.96 s
     rain_rf: 0.7, band: 0.9, slick: 0.2, slick_full: 0.3, dry_w: 0.6, dry_blend: 0.6,   // 探针 D（单车 D1）：干地雨线每圈慢约 0.8 s，全湿快约 1.7 s

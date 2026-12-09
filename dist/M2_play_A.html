@@ -1213,6 +1213,26 @@ M2.Q18R13 = deepFreeze({
   legacy:   { ped13: 'auto',  rescue13: 'off', ol13: 'old',  cmp13: 'off' },  // spec 缺键时引擎取的值（= 5dc5 行为）
   values:   { ped13: ['auto', 'coast'], rescue13: ['off', 'on'], ol13: ['old', 'soft'], cmp13: ['off', 'on'] },
 });
+/* Q18 四订单统一开关表。键名 q18.单号.名字，默认开；地址栏 ?q18.0.frames=0 关单项，?q18=off 一键全关（= 基线 f821aa1 行为）。
+ * 小写名：不进 rules_ext / rules_hash13（旧日志的规则核对口径不变）。sim: true 的开关由 app 显式写进 spec.q18_flags
+ * （缺键 = 关，旧日志回放不变）；其余是页面级观测开关，取值写进会话日志 q18_flags。日志附加字段版本 telemetry_schema。 */
+M2.TELEMETRY_SCHEMA = 'q18-tel/1';
+M2.q18Flags = (() => {
+  const table = deepFreeze({
+    'q18.0.frames':   { def: true, sim: false },   // 0.1 帧时数：dtRing / stepsPerFrame / interpOn，每 120 tick 结算
+    'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
+    'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志
+    'q18.0.ghost':    { def: true, sim: false, ctl: true },   // 0.3 对照：关 = 不建 / 不画幽灵车
+  });   // ctl: 对照开关——开着就是基线行为，所以 ?q18=off 不动它，只能单独关
+  const OFF = /^(0|off|false)$/i, ON = /^(1|on|true)$/i;
+  function resolve(get) {
+    const all = get ? get('q18') : null, o = {};
+    for (const k of Object.keys(table)) { const v = get ? get(k) : null; o[k] = v != null && OFF.test(v) ? false : v != null && ON.test(v) ? true : all != null && OFF.test(all) && !table[k].ctl ? false : table[k].def; }
+    return o;
+  }
+  function simSpec(flags) { const o = {}; for (const k of Object.keys(table)) if (table[k].sim && flags[k]) o[k] = true; return o; }
+  return { table, resolve, simSpec };
+})();
 
   M2.LINES12 = deepFreeze({ w0: 0.75, spd0: 74, w_per: 0.25 / 22, w_min: 0.6, w_max: 1.0, q: 0.025, ds: 1.0, k_min: 1 / 200,   // 探针 B：速度 74 比 96 每圈慢 0.96 s
     rain_rf: 0.7, band: 0.9, slick: 0.2, slick_full: 0.3, dry_w: 0.6, dry_blend: 0.6,   // 探针 D（单车 D1）：干地雨线每圈慢约 0.8 s，全湿快约 1.7 s
@@ -2370,7 +2390,7 @@ M2.q14Balance=Object.freeze({rules:RULES,enabled,prepare,drivingPace,control,ene
   const PIT_ORDER = [null, 'T1', 'T0', 'T2'];   // P 键循环：不进站 → 软 → 中 → 硬 → 不进站
   const PIT_ORDER_WET = [null, 'T1', 'T0', 'T2', 'I', 'W'];   // impl-9 有天气的比赛：再加半雨 → 全雨
   /* impl-7 确定的伪随机数（mulberry32）：只用于赛前/每圈开始时的抽签（事故、失误），种子来自 spec.seed，写入日志，回放相同 */
-  function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function mulberry(seed) { let a = seed >>> 0; const f = () => { f.n += 1; a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.n = 0; f.st = () => a; return f; }   // q18 订单 0：f.n 调用计数、f.st() 内部状态（只读，给状态哈希用；产出的数不变）
   M2.mulberry = mulberry;
 /* impl-13 P3 公平骰子（spec.fair_rng）：按“种子 + 种类 + 两辆车 + 圈与弯 + 槽位”直接哈希出 [0,1) 的数，不依赖抽取顺序——
  * 别处多抽一次、少抽一次（你换了打法、两辆别的车多缠斗了一个弯）不会让这里的签错位；规则与概率不变（murmur3 式混合） */
@@ -3107,6 +3127,8 @@ M2.useTyre13(this.tyre13, this.punch13);   // impl-13：轮胎按约 12 圈重�
       if (spec.pilot === 'driver' && !drvDef) throw new Error('pilot driver needs spec.driver');
       this.pilot = mode.ai && spec.pilot === 'driver' && drvDef ? 'driver' : 'self'; this.pilotReq = null;
       this.pilotSwitches = []; this.selfTicks = 0; this.driverTicks = 0; this.paceChanges = 0;
+      this.q18f = this.spec.q18_flags && typeof this.spec.q18_flags === 'object' ? this.spec.q18_flags : {};   // Q18 四订单开关（缺键 = 关 = 基线行为）
+      this.q18Brake = { player: 0, rescue: 0, driver: 0, auto: 0, unknown: 0, total: 0 };   // q18.0.brakesrc：玩家车 pedal=2 的 tick 按来源累加（只观测）
       this.yieldsAll = []; this.lastYield = null;
       this.time_limit_s = spec.mode === 'race' ? Math.max(M2.RACE.time_limit_s, (M2.RACE.time_per_lap_s || 0) * this.laps) : null;
       const nG = T.gates.length;
@@ -3648,12 +3670,19 @@ M2.useTyre13(this.tyre13, this.punch13);
         const tto = this.mode.strict && this.tW !== null ? this.tW + this.mode.timeout_s : Infinity;
         tn = Math.min(tn, tto);
         this._substep(this.t, tn, tn === tb);
-        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); if (ACTIVE[this.phase]) this._onGrid(); }
+        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); }
         if (ACTIVE[this.phase] && tn >= tto) this._endRun('timeout');
         if (++g > 1e8) throw new Error('advance guard');
       }
     }
     advanceToTick(K) { this.advanceTo(K * H); }
+    /* q18.0.brakesrc：与轨迹“踏板”列同一时刻、同一口径（这个 tick 实际用的 ctrl.pedal）。pedal=2 → total + 对应来源；来源不在四类里 → unknown（断言会失败）。只写计数器。 */
+    _q18BrakeTick() {
+      if (this.q18f['q18.0.brakesrc'] !== true) return;
+      const c = this.cars[0].ctrl; if (c.pedal !== 'brake') return;
+      const B = this.q18Brake, s = c.src; B.total += 1; B[s === 'player' || s === 'rescue' || s === 'driver' || s === 'auto' ? s : 'unknown'] += 1;
+    }
+    q18BrakeSrc() { const B = this.q18Brake, sum = B.player + B.rescue + B.driver + B.auto; return { player: B.player, rescue: B.rescue, driver: B.driver, auto: B.auto, sum, pedal2_ticks: B.total, ok: sum === B.total }; }
 
     _onGrid() {
       if (this.phase === 'COUNTDOWN') {
@@ -3688,7 +3717,10 @@ M2.useTyre13(this.tyre13, this.punch13);
         const n0 = a.mem.defends, y0 = a.mem.yields;
         const c11 = this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
         c.ctrl = c11 || M2.ai.decide(c, this, this.k, a);
-        if (this.spec.q17 === true && M2.q17Duel) c.ctrl = M2.q17Duel.control(this,c,c.ctrl);
+        const bs = c.isPlayer && this.q18f['q18.0.brakesrc'] === true;   // q18.0.brakesrc：ctrl.src = 是谁让踏板变成制动的（player / rescue / driver / auto）
+        if (bs && !c11) c.ctrl.src = 'driver';
+        if (this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
+        const p1 = c.ctrl.pedal;
         if (c.isPlayer) {   // impl-8 车手开：直道上推进时释放电推（有电池的车）
           c.ctrl.ers = c.ctrl.pedal === 'throttle' && (c.P.ers_cap || 0) > 0 && c.v > 6 && M2.ai.radiusAt(this.T, c.s + 4) === Infinity;
           if (c.vCap != null && c.ctrl.pedal === 'throttle' && c.v >= c.vCap) c.ctrl.pedal = 'coast';
@@ -3708,6 +3740,7 @@ M2.useTyre13(this.tyre13, this.punch13);
           } else if (this.q11 && el >= M2.BATTLE.pr_lock_brake_s) {
             c.ctrl.pedal = c.ctrl.q12Recover ? c.ctrl.pedal : 'coast'; c.ctrl.ers = false;
           } else c.ctrl = { r: 0, pedal: el < M2.BATTLE.pr_lock_brake_s ? 'brake' : 'coast', ers: false };
+          if (bs && c.ctrl.pedal === 'brake' && (p1 !== 'brake' || !c.ctrl.src)) c.ctrl.src = 'driver';   // 压迫失误的抱死制动
         }
         if (a.mem.defends > n0) { const e = { k: this.k, t: this.t, car: c.id, name: c.isPlayer ? a.drv.who : c.name, vs: a.mem.defVs || null, lat: +a.mem.defLane.toFixed(3), s: +c.s.toFixed(2) };   // impl-6：AI 换线防守（一次）
           this.defends.push(e); if (e.vs === 'P' || c.isPlayer) this.lastDefend = e; this._ev('defend', { car: e.car, vs: e.vs, lat: e.lat, s: e.s }); }
@@ -3730,6 +3763,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       const drv = this.pilot === 'driver';   // impl-8：车手开时玩家车和 AI 一样只在完整网格步上更新，控制来自车手（_aiDecide）
       if (!drv) {
         P0.ctrl = { r: steerReq(this.Hs), pedal: pedalOf(this.Hs), ers: !!this.Hs.ShiftLeft };
+        if (this.q18f['q18.0.brakesrc'] === true) P0.ctrl.src = 'player';
         if (this.assist.side && P0.ctrl.r !== 0 && this.phase === 'RUNNING' && !P0.pit && !P0.crash) P0.ctrl.r = this._sideGuard(P0, P0.ctrl.r);   // impl-7 并排保护
         if (P0.vCap != null && P0.ctrl.pedal === 'throttle' && P0.v >= P0.vCap) P0.ctrl.pedal = 'coast';   // impl-7 安全车限速器：到限速就不再推进
         if (this.assist.escort && P0.ctrl.r !== 0 && this.phase === 'RUNNING' && !P0.pit && !P0.crash) P0.ctrl.r = this._escort(P0, P0.ctrl.r);   // impl-10 护航
@@ -3753,7 +3787,7 @@ M2.useTyre13(this.tyre13, this.punch13);
           const mem=c.q15ManualSafety||(c.q15ManualSafety=M2.ai.newMem(M2.AI_CTL));
           const near=T.nearest(bc0[0],bc0[1]);
           const safe=M2.q15Safety.control(c,T,c.P,M2.AI_CTL,{grip_use:.93,brake_use:.9},mem,()=>near.lat,Infinity,c.ctrl.pedal);
-          if(mem.q15Safety.risk)c.ctrl=Object.assign({},c.ctrl,safe);
+          if(mem.q15Safety.risk){const p0=c.ctrl.pedal;c.ctrl=Object.assign({},c.ctrl,safe);if(c.ctrl.src&&c.ctrl.pedal==='brake'&&p0!=='brake')c.ctrl.src='auto';}
         }
         if (c.pit) { this._pitStep(c, cdt); if (this.end) return; }
         else if (c.crash) this._crashStep(c, cdt);
@@ -8107,6 +8141,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       ai: run.cars.filter(c => c.ai).map(c => ({ id: c.id, config_id: c.cfg.config_id, parts: c.cfg.parts, params: c.cfg.params, ctl: c.ai.def.ctl, color: c.ai.def.color })),
       track: { id: run.T.id, hash: run.T.hash, descriptor: run.T.descriptor },
       rules_hash: rulesHash(), k_final: run.k, t_final: run.t, end: run.end,
+      ...(run.q18f && run.q18f['q18.0.brakesrc'] === true ? { q18_brake_src: run.q18BrakeSrc() } : {}),   // q18-tel/1：玩家车 pedal=2 的 tick 按来源计数（开关关着就没有这个键）
       inputs: run.log.inputs, events: run.log.events, trace: run.log.trace,
       trace_columns: ['k', '每辆车依次 ' + M2.TRACE_PER_CAR + ' 列：x', 'y', 'θ', 'δ', 'v', '出界轮数', '转向请求r', '踏板(0滑行/1推进/2制动)', '已过门数', '轮胎磨损 wear', '尾流强度 draft', '推头量 slip', '涡轮增压 boost', '电池能量 ers', '进站阶段(0无/1进/3停/4出)', '事故阶段(0无/1腾空/2滑行/3静止)', '前翼损伤 dmgA', '车尾滑移角 β（rad，车身相对运动方向）'],
       ...(run.spec.q15 === true ? { trace_every_ticks: 1, trace_hz: 1/M2.TIME.h_s } : {}),
@@ -8116,7 +8151,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 
   function sessionLog(runs, extra) {
     const ext = extFor(runs);
-    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
+    return Object.assign({ format: M2.LOG_FORMAT, telemetry_schema: M2.TELEMETRY_SCHEMA, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
       note: '会话日志：模拟实际执行了什么；不记录玩家当时看到或理解了什么。镜头/窗口/声音只记录，不影响模拟。', runs }, extra || {});
   }
 
@@ -8186,7 +8221,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 
   /* 配置一致性检查：日志声明 vs 当前构建 */
   function checkConfig(log) {
-    const mis = [];
+    const mis = [], unknown = [];   // q18-tel/1：日志里缺的字段记到 unknown（不抛错、不算不一致）
     if (log.format !== M2.LOG_FORMAT) mis.push({ path: 'format', log: log.format, current: M2.LOG_FORMAT });
     if (log.version !== M2.VERSION) mis.push({ path: 'version', log: log.version, current: M2.VERSION });
     const bid = M2.BUILD ? M2.BUILD.id : null;
@@ -8227,6 +8262,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       const V12 = A11 && rr.spec.q18_r12 === true && M2.Q18R12 ? M2.Q18R12.veh : null;
       const r12P = (q, p0) => (!V12 || q.model !== 'G1') ? p0 : Object.assign({}, p0, { drag_k: p0.drag_k * V12.dragK, power: p0.power * V12.powerK, v_rev: p0.v_rev + V12.vRevAdd }, V12.dfComp ? { downforce_k: p0.downforce_k + (V12.dfRef - p0.downforce_k) * V12.dfComp } : {}, { q18r12: true });
       try { cfg = M2.configFor(rr.spec); } catch (e) { mis.push({ path: p + '.spec.parts', log: rr.spec.parts, current: '无法解析' }); }
+      if (!rr.config) { unknown.push(p + '.config'); cfg = null; }
       if (cfg) diff(rr.config.params, JSON.parse(JSON.stringify(r12P(cfg, r11P(cfg, r9P(cfg, rideP(cfg, modP(cfg))))))), p + '.config.params', mis);
       if (cfg && rr.config.config_id !== cfg.config_id) mis.push({ path: p + '.config.config_id', log: rr.config.config_id, current: cfg.config_id });
       if (cfg && rr.config.model !== cfg.model) mis.push({ path: p + '.config.model', log: rr.config.model, current: cfg.model });
@@ -8247,20 +8283,26 @@ M2.useTyre13(this.tyre13, this.punch13);
       }
       const T = M2.tracks[rr.spec.track];
       if (!T) mis.push({ path: p + '.track', log: rr.spec.track, current: '无此道路' });
+      else if (!rr.track) unknown.push(p + '.track');
       else diff(rr.track.descriptor, JSON.parse(JSON.stringify(T.descriptor)), p + '.track.descriptor', mis);
       if (rr.rules_hash !== rulesHash()) mis.push({ path: p + '.rules_hash', log: rr.rules_hash, current: rulesHash() });
     });
     M2.TYRE_CUR = cur0;
     const tables = Array.from(new Set(mis.filter(m => /^rules(_ext)?\./.test(m.path)).map(m => m.path.split('.')[1])));
     return { consistent: mis.length === 0, mismatches: mis, label: mis.length ? '元数据不一致（' + mis.length + ' 处）' : '元数据一致',
-             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes,
+             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes, unknown,
              rules_unverified13: !hasH13 || !!(missingExt13 && missingExt13.length) || !(log.rules_ext && typeof log.rules_ext === 'object'), missing_ext13: missingExt13 };
   }
 
   function verify(log) {
-    const meta = checkConfig(log);
+    let meta; const tyre0 = M2.TYRE_CUR;   // q18 订单 0.4：元数据核对移入受控路径（出错 = 元数据 unknown，不让 verify 整个抛出）
+    try { meta = checkConfig(log); }
+    catch (e) { M2.TYRE_CUR = tyre0; meta = { consistent: false, mismatches: [{ path: 'meta', log: 'unknown', current: String(e && e.message || e) }], label: '元数据无法核对（unknown）', identity_only: false, changed_tables: [], notes: [], unknown: ['meta'], rules_unverified13: true, missing_ext13: null, error: String(e && e.message || e) }; }
+    const UNK = 'unknown', tel = log.telemetry_schema != null ? log.telemetry_schema : UNK;
     const runs = (log.runs || []).map((rr, i) => {
-      try { const run = replayRun(rr); const c = compareRun(rr, run); return { i, run_id: rr.spec.run_id, mode: rr.spec.mode, config_id: rr.config.config_id, end: rr.end ? rr.end.reason : null, pass: c.pass, cmp: c }; }
+      try { const run = replayRun(rr); const c = compareRun(rr, run);
+        return { i, run_id: rr.spec.run_id, mode: rr.spec.mode, config_id: rr.config ? rr.config.config_id : UNK, end: rr.end ? rr.end.reason : null, pass: c.pass, cmp: c,
+          q18: { telemetry_schema: tel, flags: rr.spec.q18_flags || UNK, brake_src: rr.q18_brake_src || UNK, brake_src_replay: run.q18f['q18.0.brakesrc'] === true ? run.q18BrakeSrc() : UNK } }; }
       catch (e) { return { i, run_id: rr.spec && rr.spec.run_id, pass: false, error: String(e && e.message || e) }; }
     });
     const replayOk = runs.every(r => r.pass);
@@ -13222,7 +13264,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"d1868b4b53cb","built_at_utc":"2026-12-08T16:31:52Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"884dfaa732d4","built_at_utc":"2026-12-09T01:56:00Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -17801,6 +17843,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     c.r11Launch = L && r.t < L.boostUntil ? C.launchBoostK : L && L.jump && r.t < L.kGo * h + C.jumpPenS + 0.6 ? 0.72 : 1;
     if (r.phase === 'RUNNING') scenes(r, c, S);
     const ctrl = { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
+    if (r.q18f && r.q18f['q18.0.brakesrc'] === true) ctrl.src = Sk || W ? 'player' : 'auto';   // q18.0.brakesrc：R11 里制动只来自 S（player）或松手后的自动刹车（auto）
     return ctrl;
   }
 
@@ -18032,8 +18075,9 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (!rescue && S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     } else if (S.rescueOn) r._ev('q18r13_rescue', { on: false, physicalOnly: true });
     S.rescueOn = rescue; if (!rescue) S.rescueK = null;
-    if (S.lock > 0) { pedal = 'brake'; bv = 1; }
-    else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; }
+    let src = 'player';   // q18.0.brakesrc：是谁让踏板变成制动的
+    if (S.lock > 0) { pedal = 'brake'; bv = 1; src = Sk ? 'player' : 'auto'; }
+    else if (rescue) { pedal = 'brake'; bv = R13.rescueBv; src = 'rescue'; }
     else if (Sk) { pedal = 'brake'; bv = 1; S.hard = C.harvestS; }
     else if (coast) {
       // R13 coast: W = full power (no guard brake / coast in fast corners); released = tv ramps linearly from the value at release to 0 over coastS, then 0 throttle / 0 brake
@@ -18043,9 +18087,10 @@ M2.useTyre13(this.tyre13, this.punch13);
     }
     else if (W) {
       tv = 1;
-      if (guard) { if (scan(D.guardK)) { pedal = 'brake'; bv = 0.8; tv = undefined; } else if (over > D.guardBrakeK) { pedal = 'brake'; bv = clamp((over - D.guardBrakeK) * 5 + 0.3, 0.3, 1); tv = undefined; } else if (over > D.guardK) { pedal = 'coast'; tv = undefined; } }   // fast corner: the car looks after itself
+      if (guard) { if (scan(D.guardK)) { pedal = 'brake'; bv = 0.8; tv = undefined; src = 'auto'; } else if (over > D.guardBrakeK) { pedal = 'brake'; bv = clamp((over - D.guardBrakeK) * 5 + 0.3, 0.3, 1); tv = undefined; src = 'auto'; } else if (over > D.guardK) { pedal = 'coast'; tv = undefined; } }   // fast corner: the car looks after itself
       else if (scan(1.0)) S.late = true;
     } else {
+      src = 'auto';
       if (scan(D.autoBrakeK)) { pedal = 'brake'; bv = over > 1 ? 1 : 0.85; }
       else if (over > D.autoBrakeK) { pedal = 'brake'; bv = clamp((over - D.autoBrakeK) * 4 + 0.3, 0.3, 1); }
       else tv = D.cruiseThr;
@@ -18103,7 +18148,9 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (pulse) { c.q18ManualBoostUntilT = r.t + 2 * h; c.q18BoostUntilT = c.q18ManualBoostUntilT; c.r12PulseK = S.pulseOT ? D.otPowK : D.pulsePowK; c.r12Drain = S.pulseDrain || 0; }
     else { if (en && r.t < S.pulseUntil) S.pulseUntil = r.t; if (c.q18ManualBoostUntilT > r.t) c.q18ManualBoostUntilT = r.t; c.r12PulseK = 0; c.r12Drain = 0; }
     if (r.phase === 'RUNNING') { I().scenes(r, c, S); prox(r, c, S); }
-    return { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
+    const ctl = { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
+    if (r.q18f && r.q18f['q18.0.brakesrc'] === true) ctl.src = src;
+    return ctl;
   }
   function idle(r, c) { c.r12DragK = 1; c.r12DfCut = 0; c.r12DfAdd = 0; c.r12GripK = 0; c.r12PulseK = 0; c.r12Drain = 0; c.r12ShedK = 1; if (c.r12Scrub) c.r12Scrub = 0; const S = r.r11; if (S) { if (S.ol) S.ol = 0; if (S.risk) S.risk = 0; if (S.olT) S.olT = 0; if (S.rescueOn) S.rescueOn = false; S.rescueK = null; S.tvRel = null; S.tvLast = 0; S.aero = 0; S.hook = 0; S.arcs = []; if (r.t < S.pulseUntil) S.pulseUntil = r.t; } }
 
@@ -18399,7 +18446,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     // live delta at each completed boundary
     if (TM.lap && ST.best) { const i = TM.lap.next - 2; if (i >= 0 && i !== ST.deltaAt && TM.lap.cum[i] != null && ST.best.cum[i] != null) { ST.lastDelta = +(TM.lap.cum[i] - ST.best.cum[i]).toFixed(2); ST.deltaAt = i; } }
     if (!TM.lap || TM.lap.next <= 1) { if (lapBefore !== TM.lap) { ST.lastDelta = null; ST.deltaAt = -1; } }
-    if (ctx && ctx.live) ghostStep(GHOST_MS);
+    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS);   // q18.0.ghost 关：不推进幽灵车的重建
     if (root.document) hud(snap, P);
   }
 
@@ -19292,6 +19339,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   // Q18 DIAG-04（只在地址栏显式给出时生效；缺省 = 与 54485 完全相同）：
   //   ?laps=1..7  短场景：完整 R12 大奖赛规则不变（spec.laps 仍是 8，R11/R12 全部开着），只把冲线判定提前到第 N 圈（spec.q18_diag_laps，写进日志，回放一致）
   //   ?diag_fault=end|log|frame|sim  故障注入，只用于验证诊断浮层与救援导出；正式地址不带它就永远不会触发
+  const Q18F = M2.q18Flags.resolve(k => qs.get(k));   // Q18 四订单开关（?q18.0.frames=0 关单项；?q18=off 全关 = 基线）
   const DIAG_LAPS = (() => { const v = qs.get('laps'); return R12_ON && v != null && /^[1-7]$/.test(v) ? +v : null; })();
   const DIAG_FAULT = (() => { const v = (qs.get('diag_fault') || '').toLowerCase(); return ['end', 'log', 'frame', 'sim'].includes(v) ? v : null; })();
   const q13Fields = ['standard','rivals','counter'], q13FieldNames = {standard:'标准阵容',rivals:'强敌对决',counter:'六车强敌约战 · 固定场景 31'};
@@ -19531,7 +19579,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (sp.radio_profile_q8 === true) o.radio_profile_q8 = true;
     if (sp.q11_duel === true) o.q11_duel = true;
     for (const k of ['q12_route', 'soft5_q10','q13','q13_field','q14','q15','q16','q17']) if (sp[k] != null) o[k] = sp[k];
-    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
+    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'q18_flags', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
     if (sp.assist) o.assist = Object.assign({}, sp.assist); if (sp.setup) o.setup = Object.assign({}, sp.setup); if (sp.seed != null) o.seed = newSeed(); return o; };
   // impl-7 比赛设置
   const INC_NAME = { off: '关', normal: '偶尔', more: '较多' }, STRAT_NAME = { auto: '工程师安排', advise: '工程师提示', manual: '完全手动' };
@@ -19979,7 +20027,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     finalizeRun();
     S.runSeq += 1; seq = 0;
     const full = Object.assign({ run_id: sessionId + '-' + S.runSeq, too_small_at_start: layoutInfo.tooSmall }, spec);
-    S.run = new M2.Run(full);
+    S.run = Q18F['q18.0.log'] ? new M2.Run(full) : new M2.Run(full, { recording: false });   // q18.0.log 关：Run 不录日志（观测对照用）
+    q18FrameReset();
     if (DIAG_FAULT === 'sim') diagArmSimFault(S.run);   // 只在 ?diag_fault=sim 时
     S.seedNext = null;   // impl-9：这一场用掉了预先抽好的种子，下一场重新抽（车库里的预报随之更新）
     rlCache = null;
@@ -20001,7 +20050,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     const run = S.run; if (!run || run._recorded || tunnelTrial) return;
     if (!run.end) run.handle({ kind: 'ui', action: 'to_garage', seq: seq++ });
     run._recorded = true; saveRef(); run._insight = ins && ins.on ? ins.summary() : null;
-    S.runs.push(M2.replay.runRecord(run, { views: curViews, binds: Object.assign({}, S.binds), frames: Object.assign({}, frameStats), insight: run._insight }));
+    S.runs.push(M2.replay.runRecord(run, { views: curViews, binds: Object.assign({}, S.binds), frames: Object.assign({}, frameStats), insight: run._insight, ...(Q18F['q18.0.frames'] ? { q18_frames: q18FramesOut() } : {}) }));
   }
   function specFor(mode) {
     if (mode === 'race') { const sp = Object.assign({ mode: 'race', track: raceTrack(), parts: Object.assign({}, S.parts), laps: raceFormat().laps }, raceExtras()), lv = aiLevel(); if (lv) sp.ai_level = lv.id; if (S.wind_physics && sp.track === 'loopB') sp.wind_physics = true; return sp; }
@@ -20024,6 +20073,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (R10_ON) spec.q18_r10 = true;
     if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old';
       if (R12_ON) { spec.q18_ped13 = PED13; spec.q18_rescue13 = RESCUE13; spec.q18_ol13 = OL13; spec.q18_cmp13 = CMP13; } }   // R13: always explicit in the spec (a missing key = 5dc5 behaviour, for old logs)
+    { const f = M2.q18Flags.simSpec(Q18F); if (Object.keys(f).length) spec.q18_flags = f; }   // Q18 四订单：影响模拟的开关显式写进 spec（全关 = 不写这个键 = 基线 spec）
     // 控制变量（P3）：?ai_level=0|1|2 固定对手强度；车手用已有的 ?driver=D1..D6，种子用已有的 ?seed=。全部写进日志。
     const lvQ = qs.get('ai_level'); if (lvQ != null && /^[012]$/.test(lvQ)) spec.ai_level = +lvQ;
     const sp11 = M2.q11Duel.applyField(M2.q12Strategy.apply(spec, q13Field==='counter'?'SH':null));
@@ -20302,8 +20352,9 @@ M2.useTyre13(this.tyre13, this.punch13);
   // ---------------- 日志 ----------------
   function buildLog() {
     const runs = S.runs.slice();
-    if (S.run && !S.run._recorded && !tunnelTrial) runs.push(M2.replay.runRecord(S.run, { views: curViews, binds: Object.assign({}, S.binds), in_progress: true, insight: ins && ins.on ? ins.summary() : null }));
+    if (S.run && !S.run._recorded && !tunnelTrial) runs.push(M2.replay.runRecord(S.run, { views: curViews, binds: Object.assign({}, S.binds), in_progress: true, insight: ins && ins.on ? ins.summary() : null, ...(Q18F['q18.0.frames'] ? { q18_frames: q18FramesOut() } : {}) }));
     return M2.replay.sessionLog(runs, {
+      q18_flags: Object.assign({}, Q18F),
       session: { id: sessionId, wall_start_iso: wallStartIso, exported_at_perf_ms: performance.now() },
       env: { userAgent: navigator.userAgent, dpr: window.devicePixelRatio, inner: [window.innerWidth, window.innerHeight], screen: [screen.width, screen.height], url: location.href.split('?')[0] },
       layout: layoutInfo, frames: Object.assign({}, frameStats), session_events: S.sessionEvents, results: S.results.map(r => Object.assign({}, r, { prev: undefined, prevSame: undefined })), events: S.evRes,
@@ -21993,6 +22044,22 @@ M2.useTyre13(this.tyre13, this.punch13);
   const pct = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : null; };
   function perf() { return PF.gap.length ? { n: PF.gap.length, gap_median_ms: pct(PF.gap, 0.5), gap_p95_ms: pct(PF.gap, 0.95), gap_max_ms: Math.max(...PF.gap), draw_median_ms: pct(PF.draw, 0.5), draw_p95_ms: pct(PF.draw, 0.95), draw_max_ms: Math.max(...PF.draw) } : null; }
   function perfReset() { PF.gap.length = 0; PF.draw.length = 0; }
+  /* q18.0.frames（订单 0.1）：dtRing = 最近 600 帧的帧间隔（ms）；stepsPerFrame = 这一帧模拟推进了几个 tick；interpOn = 这一帧渲染是否插值。
+   * 按 tick 归一：每满 120 个模拟 tick（= 1 秒模拟时间）结算一次，不按墙钟。只读 run.k / 玩家车圈数与 s，不写模拟。 */
+  const q18fs = { dtRing: new Float64Array(600), head: 0, len: 0, w: null, windows: [], hist: {}, stepsPerFrame: 0, interpOn: false };
+  function q18FrameReset() { q18fs.head = 0; q18fs.len = 0; q18fs.w = null; q18fs.windows = []; q18fs.hist = {}; q18fs.stepsPerFrame = 0; }
+  function q18Frame(run, gap, steps) {
+    const F = q18fs; F.dtRing[F.head] = gap; F.head = (F.head + 1) % 600; if (F.len < 600) F.len++; F.stepsPerFrame = steps;
+    const w = F.w || (F.w = { k0: run.k - steps, n: 0, hist: {} });
+    w.n++; w.hist[steps] = (w.hist[steps] || 0) + 1; F.hist[steps] = (F.hist[steps] || 0) + 1;
+    if (run.k - w.k0 < 120) return;
+    const n = Math.min(w.n, F.len), a = new Array(n); for (let i = 0; i < n; i++) a[i] = F.dtRing[(F.head - 1 - i + 1200) % 600];
+    a.sort((x, y) => x - y); const q = p => +a[Math.min(n - 1, Math.floor(p * n))].toFixed(3), P0 = run.player();
+    F.windows.push({ k: run.k, ticks: run.k - w.k0, frames: w.n, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: +a[n - 1].toFixed(3), steps_hist: w.hist, interp_on: F.interpOn, lap: run.lapOf(P0) || 0, s: +P0.s.toFixed(1) });
+    if (F.windows.length > 1800) F.windows.shift();
+    F.w = null;
+  }
+  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice() }; }
 
   // ---------------- 帧循环 ----------------
   let lastWall = performance.now(), lastGapT = null;
@@ -22196,9 +22263,11 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (S.screen === 'tunnel') M2.tunnelUI.step(now);
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
+      const q18k0 = run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
       if (lastFrame !== null) { const gap = now - lastFrame; frameStats.n++; frameStats.max_gap_ms = Math.max(frameStats.max_gap_ms, gap); if (gap > 50) frameStats.gaps_over_50ms++; }
       if (run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
       else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, now) : (now - off) / 1000; if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, now); checkRunEnd(); }
+      if (Q18F['q18.0.frames'] && q18gap !== null && S.run === run && ACTIVE[run.phase]) q18Frame(run, q18gap, run.k - q18k0);
       lastFrame = now;
     }
     const driving = S.screen === 'drive' && S.run;
@@ -22211,9 +22280,9 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0 });   // R13 可比层（只读快照；纯表现）
-      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 ? M2.r13Cmp.ghostPose(r2, snap) : null;
-      const ghost = ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'] });   // R13 可比层（只读快照；纯表现）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）
@@ -22276,7 +22345,7 @@ M2.useTyre13(this.tyre13, this.punch13);
   requestAnimationFrame(frame);
 
   // 测试与研究者接口（只读；驾驶输入只来自真实键盘事件）
-  window.__m2 = { S, cam, tone, view, buildLog, exportLog, fb13: () => (fbSh && fbSh.ctl ? { mode: fbSh.ctl.mode, err: fbSh.ctl.err ? String(fbSh.ctl.err) : null, ready_ms: fbSh.ctl.ready_ms != null ? fbSh.ctl.ready_ms : null, laps: fbSh.ctl.laps.length, done: !!fbSh.ctl.res, trace: fbSh.ctl.trace ? Math.floor(fbSh.ctl.trace.length / 4) : 0, n: fbSh.n, same: fbSh.run === S.run } : null), peek: () => (S.run ? S.run.snapshot() : null), ghostPose: () => (S.run ? fbGhostPose(S.run, S.run.snapshot()) : null), screen: () => S.screen, frameStats, layout: () => layoutInfo,
+  window.__m2 = { S, cam, tone, view, buildLog, exportLog, fb13: () => (fbSh && fbSh.ctl ? { mode: fbSh.ctl.mode, err: fbSh.ctl.err ? String(fbSh.ctl.err) : null, ready_ms: fbSh.ctl.ready_ms != null ? fbSh.ctl.ready_ms : null, laps: fbSh.ctl.laps.length, done: !!fbSh.ctl.res, trace: fbSh.ctl.trace ? Math.floor(fbSh.ctl.trace.length / 4) : 0, n: fbSh.n, same: fbSh.run === S.run } : null), peek: () => (S.run ? S.run.snapshot() : null), ghostPose: () => (S.run ? fbGhostPose(S.run, S.run.snapshot()) : null), screen: () => S.screen, frameStats, q18Flags: () => Object.assign({}, Q18F), q18Frames: () => q18FramesOut(), layout: () => layoutInfo,
                   focusIndex: () => S.focus[curFocusKey()] || 0, rightOverflow: () => { const p = $('pR'); return p.scrollHeight - p.clientHeight; }, binds: () => Object.assign({}, S.binds), items: () => items().map(i => i.label),
                   itemTexts: () => items().map(i => i.label + (i.val ? ' ' + String(i.val()).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '')),
                   renderer: RENDERER, r3: () => (use3d ? R3.info() : { ok: false, reason: R3.reason }), sample: (nx, ny) => (use3d ? R3.samplePixel(nx, ny) : null),

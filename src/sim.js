@@ -34,7 +34,7 @@
   const PIT_ORDER = [null, 'T1', 'T0', 'T2'];   // P 键循环：不进站 → 软 → 中 → 硬 → 不进站
   const PIT_ORDER_WET = [null, 'T1', 'T0', 'T2', 'I', 'W'];   // impl-9 有天气的比赛：再加半雨 → 全雨
   /* impl-7 确定的伪随机数（mulberry32）：只用于赛前/每圈开始时的抽签（事故、失误），种子来自 spec.seed，写入日志，回放相同 */
-  function mulberry(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function mulberry(seed) { let a = seed >>> 0; const f = () => { f.n += 1; a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; f.n = 0; f.st = () => a; return f; }   // q18 订单 0：f.n 调用计数、f.st() 内部状态（只读，给状态哈希用；产出的数不变）
   M2.mulberry = mulberry;
 /* impl-13 P3 公平骰子（spec.fair_rng）：按“种子 + 种类 + 两辆车 + 圈与弯 + 槽位”直接哈希出 [0,1) 的数，不依赖抽取顺序——
  * 别处多抽一次、少抽一次（你换了打法、两辆别的车多缠斗了一个弯）不会让这里的签错位；规则与概率不变（murmur3 式混合） */
@@ -771,6 +771,8 @@ M2.useTyre13(this.tyre13, this.punch13);   // impl-13：轮胎按约 12 圈重�
       if (spec.pilot === 'driver' && !drvDef) throw new Error('pilot driver needs spec.driver');
       this.pilot = mode.ai && spec.pilot === 'driver' && drvDef ? 'driver' : 'self'; this.pilotReq = null;
       this.pilotSwitches = []; this.selfTicks = 0; this.driverTicks = 0; this.paceChanges = 0;
+      this.q18f = this.spec.q18_flags && typeof this.spec.q18_flags === 'object' ? this.spec.q18_flags : {};   // Q18 四订单开关（缺键 = 关 = 基线行为）
+      this.q18Brake = { player: 0, rescue: 0, driver: 0, auto: 0, unknown: 0, total: 0 };   // q18.0.brakesrc：玩家车 pedal=2 的 tick 按来源累加（只观测）
       this.yieldsAll = []; this.lastYield = null;
       this.time_limit_s = spec.mode === 'race' ? Math.max(M2.RACE.time_limit_s, (M2.RACE.time_per_lap_s || 0) * this.laps) : null;
       const nG = T.gates.length;
@@ -1312,12 +1314,19 @@ M2.useTyre13(this.tyre13, this.punch13);
         const tto = this.mode.strict && this.tW !== null ? this.tW + this.mode.timeout_s : Infinity;
         tn = Math.min(tn, tto);
         this._substep(this.t, tn, tn === tb);
-        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); if (ACTIVE[this.phase]) this._onGrid(); }
+        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); }
         if (ACTIVE[this.phase] && tn >= tto) this._endRun('timeout');
         if (++g > 1e8) throw new Error('advance guard');
       }
     }
     advanceToTick(K) { this.advanceTo(K * H); }
+    /* q18.0.brakesrc：与轨迹“踏板”列同一时刻、同一口径（这个 tick 实际用的 ctrl.pedal）。pedal=2 → total + 对应来源；来源不在四类里 → unknown（断言会失败）。只写计数器。 */
+    _q18BrakeTick() {
+      if (this.q18f['q18.0.brakesrc'] !== true) return;
+      const c = this.cars[0].ctrl; if (c.pedal !== 'brake') return;
+      const B = this.q18Brake, s = c.src; B.total += 1; B[s === 'player' || s === 'rescue' || s === 'driver' || s === 'auto' ? s : 'unknown'] += 1;
+    }
+    q18BrakeSrc() { const B = this.q18Brake, sum = B.player + B.rescue + B.driver + B.auto; return { player: B.player, rescue: B.rescue, driver: B.driver, auto: B.auto, sum, pedal2_ticks: B.total, ok: sum === B.total }; }
 
     _onGrid() {
       if (this.phase === 'COUNTDOWN') {
@@ -1352,7 +1361,10 @@ M2.useTyre13(this.tyre13, this.punch13);
         const n0 = a.mem.defends, y0 = a.mem.yields;
         const c11 = this.r11 && c.isPlayer ? M2.q18R11.playerCtl(this, c, a) : null;   // Q18 R11: the player drives (no follow / cruise / lane lock)
         c.ctrl = c11 || M2.ai.decide(c, this, this.k, a);
-        if (this.spec.q17 === true && M2.q17Duel) c.ctrl = M2.q17Duel.control(this,c,c.ctrl);
+        const bs = c.isPlayer && this.q18f['q18.0.brakesrc'] === true;   // q18.0.brakesrc：ctrl.src = 是谁让踏板变成制动的（player / rescue / driver / auto）
+        if (bs && !c11) c.ctrl.src = 'driver';
+        if (this.spec.q17 === true && M2.q17Duel) { const p0 = c.ctrl.pedal; c.ctrl = M2.q17Duel.control(this,c,c.ctrl); if (bs && c.ctrl.pedal === 'brake' && p0 !== 'brake') c.ctrl.src = 'auto'; }
+        const p1 = c.ctrl.pedal;
         if (c.isPlayer) {   // impl-8 车手开：直道上推进时释放电推（有电池的车）
           c.ctrl.ers = c.ctrl.pedal === 'throttle' && (c.P.ers_cap || 0) > 0 && c.v > 6 && M2.ai.radiusAt(this.T, c.s + 4) === Infinity;
           if (c.vCap != null && c.ctrl.pedal === 'throttle' && c.v >= c.vCap) c.ctrl.pedal = 'coast';
@@ -1372,6 +1384,7 @@ M2.useTyre13(this.tyre13, this.punch13);
           } else if (this.q11 && el >= M2.BATTLE.pr_lock_brake_s) {
             c.ctrl.pedal = c.ctrl.q12Recover ? c.ctrl.pedal : 'coast'; c.ctrl.ers = false;
           } else c.ctrl = { r: 0, pedal: el < M2.BATTLE.pr_lock_brake_s ? 'brake' : 'coast', ers: false };
+          if (bs && c.ctrl.pedal === 'brake' && (p1 !== 'brake' || !c.ctrl.src)) c.ctrl.src = 'driver';   // 压迫失误的抱死制动
         }
         if (a.mem.defends > n0) { const e = { k: this.k, t: this.t, car: c.id, name: c.isPlayer ? a.drv.who : c.name, vs: a.mem.defVs || null, lat: +a.mem.defLane.toFixed(3), s: +c.s.toFixed(2) };   // impl-6：AI 换线防守（一次）
           this.defends.push(e); if (e.vs === 'P' || c.isPlayer) this.lastDefend = e; this._ev('defend', { car: e.car, vs: e.vs, lat: e.lat, s: e.s }); }
@@ -1394,6 +1407,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       const drv = this.pilot === 'driver';   // impl-8：车手开时玩家车和 AI 一样只在完整网格步上更新，控制来自车手（_aiDecide）
       if (!drv) {
         P0.ctrl = { r: steerReq(this.Hs), pedal: pedalOf(this.Hs), ers: !!this.Hs.ShiftLeft };
+        if (this.q18f['q18.0.brakesrc'] === true) P0.ctrl.src = 'player';
         if (this.assist.side && P0.ctrl.r !== 0 && this.phase === 'RUNNING' && !P0.pit && !P0.crash) P0.ctrl.r = this._sideGuard(P0, P0.ctrl.r);   // impl-7 并排保护
         if (P0.vCap != null && P0.ctrl.pedal === 'throttle' && P0.v >= P0.vCap) P0.ctrl.pedal = 'coast';   // impl-7 安全车限速器：到限速就不再推进
         if (this.assist.escort && P0.ctrl.r !== 0 && this.phase === 'RUNNING' && !P0.pit && !P0.crash) P0.ctrl.r = this._escort(P0, P0.ctrl.r);   // impl-10 护航
@@ -1417,7 +1431,7 @@ M2.useTyre13(this.tyre13, this.punch13);
           const mem=c.q15ManualSafety||(c.q15ManualSafety=M2.ai.newMem(M2.AI_CTL));
           const near=T.nearest(bc0[0],bc0[1]);
           const safe=M2.q15Safety.control(c,T,c.P,M2.AI_CTL,{grip_use:.93,brake_use:.9},mem,()=>near.lat,Infinity,c.ctrl.pedal);
-          if(mem.q15Safety.risk)c.ctrl=Object.assign({},c.ctrl,safe);
+          if(mem.q15Safety.risk){const p0=c.ctrl.pedal;c.ctrl=Object.assign({},c.ctrl,safe);if(c.ctrl.src&&c.ctrl.pedal==='brake'&&p0!=='brake')c.ctrl.src='auto';}
         }
         if (c.pit) { this._pitStep(c, cdt); if (this.end) return; }
         else if (c.crash) this._crashStep(c, cdt);

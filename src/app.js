@@ -61,6 +61,7 @@
   // Q18 DIAG-04（只在地址栏显式给出时生效；缺省 = 与 54485 完全相同）：
   //   ?laps=1..7  短场景：完整 R12 大奖赛规则不变（spec.laps 仍是 8，R11/R12 全部开着），只把冲线判定提前到第 N 圈（spec.q18_diag_laps，写进日志，回放一致）
   //   ?diag_fault=end|log|frame|sim  故障注入，只用于验证诊断浮层与救援导出；正式地址不带它就永远不会触发
+  const Q18F = M2.q18Flags.resolve(k => qs.get(k));   // Q18 四订单开关（?q18.0.frames=0 关单项；?q18=off 全关 = 基线）
   const DIAG_LAPS = (() => { const v = qs.get('laps'); return R12_ON && v != null && /^[1-7]$/.test(v) ? +v : null; })();
   const DIAG_FAULT = (() => { const v = (qs.get('diag_fault') || '').toLowerCase(); return ['end', 'log', 'frame', 'sim'].includes(v) ? v : null; })();
   const q13Fields = ['standard','rivals','counter'], q13FieldNames = {standard:'标准阵容',rivals:'强敌对决',counter:'六车强敌约战 · 固定场景 31'};
@@ -300,7 +301,7 @@
     if (sp.radio_profile_q8 === true) o.radio_profile_q8 = true;
     if (sp.q11_duel === true) o.q11_duel = true;
     for (const k of ['q12_route', 'soft5_q10','q13','q13_field','q14','q15','q16','q17']) if (sp[k] != null) o[k] = sp[k];
-    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
+    if (sp.q18_r7 != null) { for (const k of ['q18_r5', 'q18_r5_grade_neutral', 'q18_r6', 'q18_r7', 'q18_r8', 'q18_r9', 'q18_r10', 'q18_r11', 'q18_r12', 'q18_e12', 'q18_lock12', 'q18_ped13', 'q18_rescue13', 'q18_ol13', 'q18_cmp13', 'q18_diag_laps', 'q18_flags', 'track', 'laps']) if (sp[k] != null) o[k] = sp[k]; }   // Q18 R7：只在 R7 开着时才把 R5/R6/R7 档位带进重开（R7 关 = 与 R6 完全相同的白名单）
     if (sp.assist) o.assist = Object.assign({}, sp.assist); if (sp.setup) o.setup = Object.assign({}, sp.setup); if (sp.seed != null) o.seed = newSeed(); return o; };
   // impl-7 比赛设置
   const INC_NAME = { off: '关', normal: '偶尔', more: '较多' }, STRAT_NAME = { auto: '工程师安排', advise: '工程师提示', manual: '完全手动' };
@@ -748,7 +749,8 @@
     finalizeRun();
     S.runSeq += 1; seq = 0;
     const full = Object.assign({ run_id: sessionId + '-' + S.runSeq, too_small_at_start: layoutInfo.tooSmall }, spec);
-    S.run = new M2.Run(full);
+    S.run = Q18F['q18.0.log'] ? new M2.Run(full) : new M2.Run(full, { recording: false });   // q18.0.log 关：Run 不录日志（观测对照用）
+    q18FrameReset();
     if (DIAG_FAULT === 'sim') diagArmSimFault(S.run);   // 只在 ?diag_fault=sim 时
     S.seedNext = null;   // impl-9：这一场用掉了预先抽好的种子，下一场重新抽（车库里的预报随之更新）
     rlCache = null;
@@ -770,7 +772,7 @@
     const run = S.run; if (!run || run._recorded || tunnelTrial) return;
     if (!run.end) run.handle({ kind: 'ui', action: 'to_garage', seq: seq++ });
     run._recorded = true; saveRef(); run._insight = ins && ins.on ? ins.summary() : null;
-    S.runs.push(M2.replay.runRecord(run, { views: curViews, binds: Object.assign({}, S.binds), frames: Object.assign({}, frameStats), insight: run._insight }));
+    S.runs.push(M2.replay.runRecord(run, { views: curViews, binds: Object.assign({}, S.binds), frames: Object.assign({}, frameStats), insight: run._insight, ...(Q18F['q18.0.frames'] ? { q18_frames: q18FramesOut() } : {}) }));
   }
   function specFor(mode) {
     if (mode === 'race') { const sp = Object.assign({ mode: 'race', track: raceTrack(), parts: Object.assign({}, S.parts), laps: raceFormat().laps }, raceExtras()), lv = aiLevel(); if (lv) sp.ai_level = lv.id; if (S.wind_physics && sp.track === 'loopB') sp.wind_physics = true; return sp; }
@@ -793,6 +795,7 @@
     if (R10_ON) spec.q18_r10 = true;
     if (R11_ON) { spec.q18_r11 = true; spec.track = trackPick; if (trackPick !== 'loopB') spec.laps = M2.Q18R11.laps; if (R12_ON) spec.q18_r12 = true; if (E12_CANCEL) spec.q18_e12 = 'cancel'; if (LOCK12_OLD) spec.q18_lock12 = 'old';
       if (R12_ON) { spec.q18_ped13 = PED13; spec.q18_rescue13 = RESCUE13; spec.q18_ol13 = OL13; spec.q18_cmp13 = CMP13; } }   // R13: always explicit in the spec (a missing key = 5dc5 behaviour, for old logs)
+    { const f = M2.q18Flags.simSpec(Q18F); if (Object.keys(f).length) spec.q18_flags = f; }   // Q18 四订单：影响模拟的开关显式写进 spec（全关 = 不写这个键 = 基线 spec）
     // 控制变量（P3）：?ai_level=0|1|2 固定对手强度；车手用已有的 ?driver=D1..D6，种子用已有的 ?seed=。全部写进日志。
     const lvQ = qs.get('ai_level'); if (lvQ != null && /^[012]$/.test(lvQ)) spec.ai_level = +lvQ;
     const sp11 = M2.q11Duel.applyField(M2.q12Strategy.apply(spec, q13Field==='counter'?'SH':null));
@@ -1071,8 +1074,9 @@
   // ---------------- 日志 ----------------
   function buildLog() {
     const runs = S.runs.slice();
-    if (S.run && !S.run._recorded && !tunnelTrial) runs.push(M2.replay.runRecord(S.run, { views: curViews, binds: Object.assign({}, S.binds), in_progress: true, insight: ins && ins.on ? ins.summary() : null }));
+    if (S.run && !S.run._recorded && !tunnelTrial) runs.push(M2.replay.runRecord(S.run, { views: curViews, binds: Object.assign({}, S.binds), in_progress: true, insight: ins && ins.on ? ins.summary() : null, ...(Q18F['q18.0.frames'] ? { q18_frames: q18FramesOut() } : {}) }));
     return M2.replay.sessionLog(runs, {
+      q18_flags: Object.assign({}, Q18F),
       session: { id: sessionId, wall_start_iso: wallStartIso, exported_at_perf_ms: performance.now() },
       env: { userAgent: navigator.userAgent, dpr: window.devicePixelRatio, inner: [window.innerWidth, window.innerHeight], screen: [screen.width, screen.height], url: location.href.split('?')[0] },
       layout: layoutInfo, frames: Object.assign({}, frameStats), session_events: S.sessionEvents, results: S.results.map(r => Object.assign({}, r, { prev: undefined, prevSame: undefined })), events: S.evRes,
@@ -2762,6 +2766,22 @@
   const pct = (a, q) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(q * s.length))] : null; };
   function perf() { return PF.gap.length ? { n: PF.gap.length, gap_median_ms: pct(PF.gap, 0.5), gap_p95_ms: pct(PF.gap, 0.95), gap_max_ms: Math.max(...PF.gap), draw_median_ms: pct(PF.draw, 0.5), draw_p95_ms: pct(PF.draw, 0.95), draw_max_ms: Math.max(...PF.draw) } : null; }
   function perfReset() { PF.gap.length = 0; PF.draw.length = 0; }
+  /* q18.0.frames（订单 0.1）：dtRing = 最近 600 帧的帧间隔（ms）；stepsPerFrame = 这一帧模拟推进了几个 tick；interpOn = 这一帧渲染是否插值。
+   * 按 tick 归一：每满 120 个模拟 tick（= 1 秒模拟时间）结算一次，不按墙钟。只读 run.k / 玩家车圈数与 s，不写模拟。 */
+  const q18fs = { dtRing: new Float64Array(600), head: 0, len: 0, w: null, windows: [], hist: {}, stepsPerFrame: 0, interpOn: false };
+  function q18FrameReset() { q18fs.head = 0; q18fs.len = 0; q18fs.w = null; q18fs.windows = []; q18fs.hist = {}; q18fs.stepsPerFrame = 0; }
+  function q18Frame(run, gap, steps) {
+    const F = q18fs; F.dtRing[F.head] = gap; F.head = (F.head + 1) % 600; if (F.len < 600) F.len++; F.stepsPerFrame = steps;
+    const w = F.w || (F.w = { k0: run.k - steps, n: 0, hist: {} });
+    w.n++; w.hist[steps] = (w.hist[steps] || 0) + 1; F.hist[steps] = (F.hist[steps] || 0) + 1;
+    if (run.k - w.k0 < 120) return;
+    const n = Math.min(w.n, F.len), a = new Array(n); for (let i = 0; i < n; i++) a[i] = F.dtRing[(F.head - 1 - i + 1200) % 600];
+    a.sort((x, y) => x - y); const q = p => +a[Math.min(n - 1, Math.floor(p * n))].toFixed(3), P0 = run.player();
+    F.windows.push({ k: run.k, ticks: run.k - w.k0, frames: w.n, p50: q(0.5), p95: q(0.95), p99: q(0.99), max: +a[n - 1].toFixed(3), steps_hist: w.hist, interp_on: F.interpOn, lap: run.lapOf(P0) || 0, s: +P0.s.toFixed(1) });
+    if (F.windows.length > 1800) F.windows.shift();
+    F.w = null;
+  }
+  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice() }; }
 
   // ---------------- 帧循环 ----------------
   let lastWall = performance.now(), lastGapT = null;
@@ -2965,9 +2985,11 @@
     if (S.screen === 'tunnel') M2.tunnelUI.step(now);
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
+      const q18k0 = run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
       if (lastFrame !== null) { const gap = now - lastFrame; frameStats.n++; frameStats.max_gap_ms = Math.max(frameStats.max_gap_ms, gap); if (gap > 50) frameStats.gaps_over_50ms++; }
       if (run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
       else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, now) : (now - off) / 1000; if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, now); checkRunEnd(); }
+      if (Q18F['q18.0.frames'] && q18gap !== null && S.run === run && ACTIVE[run.phase]) q18Frame(run, q18gap, run.k - q18k0);
       lastFrame = now;
     }
     const driving = S.screen === 'drive' && S.run;
@@ -2980,9 +3002,9 @@
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0 });   // R13 可比层（只读快照；纯表现）
-      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 ? M2.r13Cmp.ghostPose(r2, snap) : null;
-      const ghost = ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'] });   // R13 可比层（只读快照；纯表现）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）
@@ -3045,7 +3067,7 @@
   requestAnimationFrame(frame);
 
   // 测试与研究者接口（只读；驾驶输入只来自真实键盘事件）
-  window.__m2 = { S, cam, tone, view, buildLog, exportLog, fb13: () => (fbSh && fbSh.ctl ? { mode: fbSh.ctl.mode, err: fbSh.ctl.err ? String(fbSh.ctl.err) : null, ready_ms: fbSh.ctl.ready_ms != null ? fbSh.ctl.ready_ms : null, laps: fbSh.ctl.laps.length, done: !!fbSh.ctl.res, trace: fbSh.ctl.trace ? Math.floor(fbSh.ctl.trace.length / 4) : 0, n: fbSh.n, same: fbSh.run === S.run } : null), peek: () => (S.run ? S.run.snapshot() : null), ghostPose: () => (S.run ? fbGhostPose(S.run, S.run.snapshot()) : null), screen: () => S.screen, frameStats, layout: () => layoutInfo,
+  window.__m2 = { S, cam, tone, view, buildLog, exportLog, fb13: () => (fbSh && fbSh.ctl ? { mode: fbSh.ctl.mode, err: fbSh.ctl.err ? String(fbSh.ctl.err) : null, ready_ms: fbSh.ctl.ready_ms != null ? fbSh.ctl.ready_ms : null, laps: fbSh.ctl.laps.length, done: !!fbSh.ctl.res, trace: fbSh.ctl.trace ? Math.floor(fbSh.ctl.trace.length / 4) : 0, n: fbSh.n, same: fbSh.run === S.run } : null), peek: () => (S.run ? S.run.snapshot() : null), ghostPose: () => (S.run ? fbGhostPose(S.run, S.run.snapshot()) : null), screen: () => S.screen, frameStats, q18Flags: () => Object.assign({}, Q18F), q18Frames: () => q18FramesOut(), layout: () => layoutInfo,
                   focusIndex: () => S.focus[curFocusKey()] || 0, rightOverflow: () => { const p = $('pR'); return p.scrollHeight - p.clientHeight; }, binds: () => Object.assign({}, S.binds), items: () => items().map(i => i.label),
                   itemTexts: () => items().map(i => i.label + (i.val ? ' ' + String(i.val()).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '')),
                   renderer: RENDERER, r3: () => (use3d ? R3.info() : { ok: false, reason: R3.reason }), sample: (nx, ny) => (use3d ? R3.samplePixel(nx, ny) : null),

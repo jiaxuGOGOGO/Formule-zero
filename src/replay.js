@@ -86,6 +86,7 @@
       ai: run.cars.filter(c => c.ai).map(c => ({ id: c.id, config_id: c.cfg.config_id, parts: c.cfg.parts, params: c.cfg.params, ctl: c.ai.def.ctl, color: c.ai.def.color })),
       track: { id: run.T.id, hash: run.T.hash, descriptor: run.T.descriptor },
       rules_hash: rulesHash(), k_final: run.k, t_final: run.t, end: run.end,
+      ...(run.q18f && run.q18f['q18.0.brakesrc'] === true ? { q18_brake_src: run.q18BrakeSrc() } : {}),   // q18-tel/1：玩家车 pedal=2 的 tick 按来源计数（开关关着就没有这个键）
       inputs: run.log.inputs, events: run.log.events, trace: run.log.trace,
       trace_columns: ['k', '每辆车依次 ' + M2.TRACE_PER_CAR + ' 列：x', 'y', 'θ', 'δ', 'v', '出界轮数', '转向请求r', '踏板(0滑行/1推进/2制动)', '已过门数', '轮胎磨损 wear', '尾流强度 draft', '推头量 slip', '涡轮增压 boost', '电池能量 ers', '进站阶段(0无/1进/3停/4出)', '事故阶段(0无/1腾空/2滑行/3静止)', '前翼损伤 dmgA', '车尾滑移角 β（rad，车身相对运动方向）'],
       ...(run.spec.q15 === true ? { trace_every_ticks: 1, trace_hz: 1/M2.TIME.h_s } : {}),
@@ -95,7 +96,7 @@
 
   function sessionLog(runs, extra) {
     const ext = extFor(runs);
-    return Object.assign({ format: M2.LOG_FORMAT, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
+    return Object.assign({ format: M2.LOG_FORMAT, telemetry_schema: M2.TELEMETRY_SCHEMA, version: M2.VERSION, build: M2.BUILD || null, rules_hash: rulesHash(), rules_hash13: rulesHash13(ext), rules: rulesSnapshot(), rules_ext: ext, env13: envRecord(),
       note: '会话日志：模拟实际执行了什么；不记录玩家当时看到或理解了什么。镜头/窗口/声音只记录，不影响模拟。', runs }, extra || {});
   }
 
@@ -165,7 +166,7 @@
 
   /* 配置一致性检查：日志声明 vs 当前构建 */
   function checkConfig(log) {
-    const mis = [];
+    const mis = [], unknown = [];   // q18-tel/1：日志里缺的字段记到 unknown（不抛错、不算不一致）
     if (log.format !== M2.LOG_FORMAT) mis.push({ path: 'format', log: log.format, current: M2.LOG_FORMAT });
     if (log.version !== M2.VERSION) mis.push({ path: 'version', log: log.version, current: M2.VERSION });
     const bid = M2.BUILD ? M2.BUILD.id : null;
@@ -206,6 +207,7 @@
       const V12 = A11 && rr.spec.q18_r12 === true && M2.Q18R12 ? M2.Q18R12.veh : null;
       const r12P = (q, p0) => (!V12 || q.model !== 'G1') ? p0 : Object.assign({}, p0, { drag_k: p0.drag_k * V12.dragK, power: p0.power * V12.powerK, v_rev: p0.v_rev + V12.vRevAdd }, V12.dfComp ? { downforce_k: p0.downforce_k + (V12.dfRef - p0.downforce_k) * V12.dfComp } : {}, { q18r12: true });
       try { cfg = M2.configFor(rr.spec); } catch (e) { mis.push({ path: p + '.spec.parts', log: rr.spec.parts, current: '无法解析' }); }
+      if (!rr.config) { unknown.push(p + '.config'); cfg = null; }
       if (cfg) diff(rr.config.params, JSON.parse(JSON.stringify(r12P(cfg, r11P(cfg, r9P(cfg, rideP(cfg, modP(cfg))))))), p + '.config.params', mis);
       if (cfg && rr.config.config_id !== cfg.config_id) mis.push({ path: p + '.config.config_id', log: rr.config.config_id, current: cfg.config_id });
       if (cfg && rr.config.model !== cfg.model) mis.push({ path: p + '.config.model', log: rr.config.model, current: cfg.model });
@@ -226,20 +228,26 @@
       }
       const T = M2.tracks[rr.spec.track];
       if (!T) mis.push({ path: p + '.track', log: rr.spec.track, current: '无此道路' });
+      else if (!rr.track) unknown.push(p + '.track');
       else diff(rr.track.descriptor, JSON.parse(JSON.stringify(T.descriptor)), p + '.track.descriptor', mis);
       if (rr.rules_hash !== rulesHash()) mis.push({ path: p + '.rules_hash', log: rr.rules_hash, current: rulesHash() });
     });
     M2.TYRE_CUR = cur0;
     const tables = Array.from(new Set(mis.filter(m => /^rules(_ext)?\./.test(m.path)).map(m => m.path.split('.')[1])));
     return { consistent: mis.length === 0, mismatches: mis, label: mis.length ? '元数据不一致（' + mis.length + ' 处）' : '元数据一致',
-             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes,
+             identity_only: mis.length > 0 && mis.every(m => IDENT.includes(m.path)), changed_tables: tables, notes, unknown,
              rules_unverified13: !hasH13 || !!(missingExt13 && missingExt13.length) || !(log.rules_ext && typeof log.rules_ext === 'object'), missing_ext13: missingExt13 };
   }
 
   function verify(log) {
-    const meta = checkConfig(log);
+    let meta; const tyre0 = M2.TYRE_CUR;   // q18 订单 0.4：元数据核对移入受控路径（出错 = 元数据 unknown，不让 verify 整个抛出）
+    try { meta = checkConfig(log); }
+    catch (e) { M2.TYRE_CUR = tyre0; meta = { consistent: false, mismatches: [{ path: 'meta', log: 'unknown', current: String(e && e.message || e) }], label: '元数据无法核对（unknown）', identity_only: false, changed_tables: [], notes: [], unknown: ['meta'], rules_unverified13: true, missing_ext13: null, error: String(e && e.message || e) }; }
+    const UNK = 'unknown', tel = log.telemetry_schema != null ? log.telemetry_schema : UNK;
     const runs = (log.runs || []).map((rr, i) => {
-      try { const run = replayRun(rr); const c = compareRun(rr, run); return { i, run_id: rr.spec.run_id, mode: rr.spec.mode, config_id: rr.config.config_id, end: rr.end ? rr.end.reason : null, pass: c.pass, cmp: c }; }
+      try { const run = replayRun(rr); const c = compareRun(rr, run);
+        return { i, run_id: rr.spec.run_id, mode: rr.spec.mode, config_id: rr.config ? rr.config.config_id : UNK, end: rr.end ? rr.end.reason : null, pass: c.pass, cmp: c,
+          q18: { telemetry_schema: tel, flags: rr.spec.q18_flags || UNK, brake_src: rr.q18_brake_src || UNK, brake_src_replay: run.q18f['q18.0.brakesrc'] === true ? run.q18BrakeSrc() : UNK } }; }
       catch (e) { return { i, run_id: rr.spec && rr.spec.run_id, pass: false, error: String(e && e.message || e) }; }
     });
     const replayOk = runs.every(r => r.pass);

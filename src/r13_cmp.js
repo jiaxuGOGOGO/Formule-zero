@@ -130,7 +130,7 @@
     // live delta at each completed boundary
     if (TM.lap && ST.best) { const i = TM.lap.next - 2; if (i >= 0 && i !== ST.deltaAt && TM.lap.cum[i] != null && ST.best.cum[i] != null) { ST.lastDelta = +(TM.lap.cum[i] - ST.best.cum[i]).toFixed(2); ST.deltaAt = i; } }
     if (!TM.lap || TM.lap.next <= 1) { if (lapBefore !== TM.lap) { ST.lastDelta = null; ST.deltaAt = -1; } }
-    if (ctx && ctx.live) ghostStep(GHOST_MS);
+    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS);   // q18.0.ghost 关：不推进幽灵车的重建
     if (root.document) hud(snap, P);
   }
 

@@ -145,6 +145,7 @@
     c.r11Launch = L && r.t < L.boostUntil ? C.launchBoostK : L && L.jump && r.t < L.kGo * h + C.jumpPenS + 0.6 ? 0.72 : 1;
     if (r.phase === 'RUNNING') scenes(r, c, S);
     const ctrl = { r: wantD > 0 ? 1 : wantD < 0 ? -1 : 0, sa: { cap: Math.abs(wantD), rin: rate, rout: rate }, tc: true, pedal, bv, tv, r11: true };
+    if (r.q18f && r.q18f['q18.0.brakesrc'] === true) ctrl.src = Sk || W ? 'player' : 'auto';   // q18.0.brakesrc：R11 里制动只来自 S（player）或松手后的自动刹车（auto）
     return ctrl;
   }
 
