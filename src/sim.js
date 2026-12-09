@@ -1314,7 +1314,7 @@ M2.useTyre13(this.tyre13, this.punch13);
         const tto = this.mode.strict && this.tW !== null ? this.tW + this.mode.timeout_s : Infinity;
         tn = Math.min(tn, tto);
         this._substep(this.t, tn, tn === tb);
-        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); }
+        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); if (this.q18PoseObserver) this.q18PoseObserver(); }
         if (ACTIVE[this.phase] && tn >= tto) this._endRun('timeout');
         if (++g > 1e8) throw new Error('advance guard');
       }

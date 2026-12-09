@@ -854,6 +854,12 @@ M2.Q18R13 = deepFreeze({
 M2.TELEMETRY_SCHEMA = 'q18-tel/1';
 M2.q18Flags = (() => {
   const table = deepFreeze({
+    'q18.1.clamp':    { def: true, sim: false },
+    'q18.1.interp':   { def: true, sim: false },
+    'q18.1.static2d': { def: true, sim: false },
+    'q18.1.single':   { def: true, sim: false },
+    'q18.1.rafClock': { def: true, sim: false },
+    'q18.1.ghostSlice': { def: true, sim: false },
     'q18.0.frames':   { def: true, sim: false },   // 0.1 帧时数：dtRing / stepsPerFrame / interpOn，每 120 tick 结算
     'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
     'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志

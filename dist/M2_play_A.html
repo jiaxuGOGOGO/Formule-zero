@@ -1219,6 +1219,12 @@ M2.Q18R13 = deepFreeze({
 M2.TELEMETRY_SCHEMA = 'q18-tel/1';
 M2.q18Flags = (() => {
   const table = deepFreeze({
+    'q18.1.clamp':    { def: true, sim: false },
+    'q18.1.interp':   { def: true, sim: false },
+    'q18.1.static2d': { def: true, sim: false },
+    'q18.1.single':   { def: true, sim: false },
+    'q18.1.rafClock': { def: true, sim: false },
+    'q18.1.ghostSlice': { def: true, sim: false },
     'q18.0.frames':   { def: true, sim: false },   // 0.1 帧时数：dtRing / stepsPerFrame / interpOn，每 120 tick 结算
     'q18.0.brakesrc': { def: true, sim: true },    // 0.2 刹车来源：ctrl.src + 每场四源计数与断言（只观测）
     'q18.0.log':      { def: true, sim: false, ctl: true },   // 0.3 对照：关 = Run 不录日志
@@ -3670,7 +3676,7 @@ M2.useTyre13(this.tyre13, this.punch13);
         const tto = this.mode.strict && this.tW !== null ? this.tW + this.mode.timeout_s : Infinity;
         tn = Math.min(tn, tto);
         this._substep(this.t, tn, tn === tb);
-        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); }
+        if (tn === tb) { this.k += 1; if (ACTIVE[this.phase]) this._postGrid(); this._trace(); this._q18BrakeTick(); if (ACTIVE[this.phase]) this._onGrid(); if (this.q18PoseObserver) this.q18PoseObserver(); }
         if (ACTIVE[this.phase] && tn >= tto) this._endRun('timeout');
         if (++g > 1e8) throw new Error('advance guard');
       }
@@ -9235,6 +9241,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     return Math.max(run.t,clock.sim);
   }
   function map(run,wall){return target(run,wall);}
+  function discard(run,seconds){if(clock&&clock.run===run)clock.sim=Math.max(run.t,clock.sim-seconds);}
   function observe(run,wall){
     if(run.spec.q16===true)return observe16(run,wall);
     if(!clock||clock.run!==run)reset(run,wall,'observe');
@@ -9314,7 +9321,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       clock.window=null;clock.scale=1;clock.until=0;clock.sim=run.t;clock.wall=wall;
     }else{clock.scale=slow?slow.scale:1;if(clock.sim<run.t)clock.sim=run.t;}
   }
-  M2.q14Clock=Object.freeze({reset,target,map,observe,inputDone,afterRender,triggerHighlightSlow,snapshot:()=>clock?{wall:clock.wall,sim:clock.sim,scale:clock.recover?clock.recover.from+(1-clock.recover.from)*clamp((clock.wall-clock.recover.start)/100,0,1):clock.scale,until:clock.until,reason:clock.reason,highlightSlow:clock.highlightSlow?Object.assign({},clock.highlightSlow):null,presentation:clock.presentation?Object.assign({},clock.presentation):null,episodes:clock.episodes.map(e=>Object.assign({},e))}:null});
+  M2.q14Clock=Object.freeze({reset,target,map,discard,observe,inputDone,afterRender,triggerHighlightSlow,snapshot:()=>clock?{wall:clock.wall,sim:clock.sim,scale:clock.recover?clock.recover.from+(1-clock.recover.from)*clamp((clock.wall-clock.recover.start)/100,0,1):clock.scale,until:clock.until,reason:clock.reason,highlightSlow:clock.highlightSlow?Object.assign({},clock.highlightSlow):null,presentation:clock.presentation?Object.assign({},clock.presentation):null,episodes:clock.episodes.map(e=>Object.assign({},e))}:null});
   let env=null,ref=null,cursor=0,seen=new Set(),pulse=null,boost=null,force=[],contact=null,trails=[],notices=[],newEvents=[];
   function prepare(run,snap,now,extra){
     if(isQ15(run,snap))return prepare15(run,snap,now,extra);
@@ -9892,11 +9899,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     opts = opts || {};
     const W = M2.CAMERA.logical_w, Hh = M2.CAMERA.logical_h;
     ctx.fillStyle = COL.grass; ctx.fillRect(0, 0, W, Hh);
-    groundDots(ctx, cam, W, Hh);
-    roadPath(ctx, cam, T);
-    ctx.fillStyle = COL.road; ctx.fill('evenodd');
-    ctx.strokeStyle = COL.edge; ctx.lineWidth = Math.max(2, cam.ppu * 0.06); ctx.stroke();
-    directionMarks(ctx, cam, T);
+    if (opts.staticLayer) staticTrack(ctx, cam, T, W, Hh);
+    else staticDraw(ctx, cam, T, W, Hh);
     drawGates(ctx, cam, T, snap, opts.diag);
     if (!opts.plain && M2.q14Visual) M2.q14Visual.draw2d(ctx, cam, T, snap);
     if (opts.diag) {
@@ -9925,7 +9929,39 @@ M2.useTyre13(this.tyre13, this.punch13);
   }
 
   // 车库预览：静态俯视示意
-  M2.render2d = { draw, minimap, COL };
+  function staticDraw(ctx, cam, T, w, h) {
+    groundDots(ctx, cam, w, h);
+    roadPath(ctx, cam, T);
+    ctx.fillStyle = COL.road; ctx.fill('evenodd');
+    ctx.strokeStyle = COL.edge; ctx.lineWidth = Math.max(2, cam.ppu * 0.06); ctx.stroke();
+    directionMarks(ctx, cam, T);
+  }
+  // World-aligned tiles: each tile is baked once at the actual canvas pixel density.
+  // Moving the camera only blits tiles; changing track/zoom/DPR invalidates this cache.
+  let staticCache = { key: '', tiles: new Map(), bakes: 0 };
+  function staticTrack(ctx, cam, T, w, h) {
+    const o = cam.toScreen(0, 0), px = cam.ppu * (cam.q14Center ? cam.q14Center.scale : 1), py = -px * M2.camConst.SIN_E;
+    const tr = ctx.getTransform(), dx = Math.hypot(tr.a, tr.b), dy = Math.hypot(tr.c, tr.d), size = 512, pad = 2;
+    const key = [T.id, T.hash, cam.ppu, px, py, dx, dy].join('|');
+    if (staticCache.key !== key) staticCache = { key, tiles: new Map(), bakes: 0 };
+    for (let iy = Math.floor(-o[1] / size); iy <= Math.floor((h - o[1]) / size); iy++) {
+      for (let ix = Math.floor(-o[0] / size); ix <= Math.floor((w - o[0]) / size); ix++) {
+        const id = ix + ',' + iy; let tile = staticCache.tiles.get(id);
+        if (!tile) {
+          tile = root.document.createElement('canvas');
+          tile.width = Math.ceil((size + pad * 2) * dx); tile.height = Math.ceil((size + pad * 2) * dy);
+          const g = tile.getContext('2d'); g.setTransform(dx, 0, 0, dy, 0, 0);
+          const tc = { ppu: cam.ppu, cx: (ix + .5) * size / px, cy: (iy + .5) * size / py, cyOffPx: 0,
+            toScreen: (x, y) => [x * px - ix * size + pad, y * py - iy * size + pad] };
+          g.fillStyle = COL.grass; g.fillRect(0, 0, size + pad * 2, size + pad * 2);
+          staticDraw(g, tc, T, size + pad * 2, size + pad * 2);
+          staticCache.tiles.set(id, tile); staticCache.bakes++;
+        }
+        ctx.drawImage(tile, pad * dx, pad * dy, size * dx, size * dy, o[0] + ix * size, o[1] + iy * size, size, size);
+      }
+    }
+  }
+  M2.render2d = { draw, minimap, COL, staticStats: () => ({ tiles: staticCache.tiles.size, bakes: staticCache.bakes }) };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
@@ -13264,7 +13300,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"884dfaa732d4","built_at_utc":"2026-12-09T01:56:00Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"a11aa10ef46e","built_at_utc":"2026-12-09T03:17:01Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -18386,7 +18422,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       otherKeys: Object.keys(all).filter(k => k !== K.key && all[k].parts && all[k].parts.track === r.T.id).length, ghost: null, lastDelta: null, deltaAt: -1, flash: null, lapsDone: 0, pbSeg: null, lastLap: null });
     if (rec && rec.ghost) ghostStart(r, rec.ghost);
   }
-  function onLap(r, lap) {
+  function onLap(r, lap, cachedRules) {
     ST.lapsDone += 1; ST.lastLap = lap;
     if (lap.invalid) return;
     const all = store(), rec = all[ST.key.key] || { parts: ST.key.parts, best: null, segBest: new Array(ST.SG.segs.length).fill(null), laps: 0 };
@@ -18395,18 +18431,18 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (!rec.best || lap.time < rec.best.time) { pb = true; rec.best = { time: lap.time, cum: lap.cum.slice(), seg: lap.seg.slice(), lap: lap.n, at: Date.now() };
       // ghost record: everything the replay path needs (spec + all inputs up to lap end + build + rules); pose at kEnd for the replay check
       const P = r.player(), inputs = r.log.inputs.filter(x => x.t_eff == null || x.t_eff <= lap.kEnd * M2.TIME.h_s + 1e-9).map(x => Object.assign({}, x));
-      rec.ghost = { spec: JSON.parse(JSON.stringify(r.spec)), build: M2.BUILD ? M2.BUILD.id : null, rules_hash13: M2.replay.rulesHash13For(r), kStart: lap.kStart, kEnd: lap.kEnd, t0: lap.t0, time: lap.time, inputs, endPose: [P.x, P.y, P.th] };
-      ghostStart(r, rec.ghost); }
+      rec.ghost = { spec: JSON.parse(JSON.stringify(r.spec)), build: M2.BUILD ? M2.BUILD.id : null, rules_hash13: cachedRules == null ? M2.replay.rulesHash13For(r) : cachedRules, kStart: lap.kStart, kEnd: lap.kEnd, t0: lap.t0, time: lap.time, inputs, endPose: [P.x, P.y, P.th] };
+      ghostStart(r, rec.ghost, cachedRules); }
     all[ST.key.key] = rec; save(all); ST.best = rec.best; ST.segBest = rec.segBest.slice(); ST.pbSeg = pbSegs; ST.flash = { t: r.t, pb, n: lap.n, time: lap.time };
   }
 
   /* ---------- ghost: rebuild the best lap's run from its inputs (sliced), then read the player pose per tick ---------- */
-  function ghostStart(r, g) {
-    if (!g || g.build !== (M2.BUILD ? M2.BUILD.id : null) || g.rules_hash13 !== M2.replay.rulesHash13For(r)) { ST.ghost = { state: 'skipped', why: 'build/rules differ' }; return; }
+  function ghostStart(r, g, cachedRules) {
+    if (!g || g.build !== (M2.BUILD ? M2.BUILD.id : null) || g.rules_hash13 !== (cachedRules == null ? M2.replay.rulesHash13For(r) : cachedRules)) { ST.ghost = { state: 'skipped', why: 'build/rules differ' }; return; }
     try { const cur0 = M2.TYRE_CUR, run = new M2.Run(g.spec); M2.TYRE_CUR = cur0; ST.ghost = { state: 'building', run, g, i: 0, poses: null }; }
     catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; }
   }
-  function ghostStep(deadlineMs) {   // advance the ghost run a little per frame (time-sliced); inputs are fed at their logged t_eff
+  function ghostStep(deadlineMs, sliceTicks) {   // Check the existing budget after each bounded tick slice, not after 60 ticks.
     const G = ST.ghost; if (!G || G.state !== 'building') return;
     const run = G.run, ins = G.g.inputs, H = M2.TIME.h_s, t1 = typeof performance !== 'undefined' ? performance.now() + deadlineMs : null, cur0 = M2.TYRE_CUR;   // M2.TYRE_CUR is process-global: restore after stepping the ghost
     try { while (run.k < G.g.kEnd && !run.end) {
@@ -18415,8 +18451,9 @@ M2.useTyre13(this.tyre13, this.punch13);
         const rec = ins[G.i++], o = {}; for (const f of M2.replay.INPUT_FIELDS) if (rec[f] !== undefined) o[f] = rec[f]; run.handle(Object.assign(o, { t_eff_logged: rec.t_eff }), { replay: true }); }
       const nextT = G.i < ins.length ? ins[G.i].t_eff : Infinity;
       // never step past a pending input: advance to its exact time (advanceTo, as the replay path does), else a bounded chunk
-      if (nextT - run.t <= 60 * H + 1e-9) run.advanceTo(Math.min(nextT, G.g.kEnd * H));
-      else run.advanceToTick(Math.min(G.g.kEnd, run.k + 60));
+      const batch = sliceTicks || 60;
+      if (nextT - run.t <= batch * H + 1e-9) run.advanceTo(Math.min(nextT, G.g.kEnd * H));
+      else run.advanceToTick(Math.min(G.g.kEnd, run.k + batch));
       if (t1 != null && performance.now() > t1) return;
     } } catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; return; } finally { M2.TYRE_CUR = cur0; }
     // done: collect player poses for ticks in [kStart, kEnd] from the trace (every TRACE_EVERY ticks) and check the end pose
@@ -18442,11 +18479,11 @@ M2.useTyre13(this.tyre13, this.punch13);
     const TM = ST.TM, lapBefore = TM.lap;
     const done = feed(TM, snap.t, P.s, { running: snap.phase === 'RUNNING' && snap.r11.mode === 'drive', pit: !!P.pit, crash: !!P.crash, recoveries: P.recoveries || 0 });
     if (TM.lap && TM.lap.kStart == null) TM.lap.kStart = snap.k;
-    if (done) { done.kEnd = snap.k; onLap(r, done); }
+    if (done) { done.kEnd = snap.k; onLap(r, done, ctx && ctx.ghostSlice ? ST.key.parts.rules13 : null); }
     // live delta at each completed boundary
     if (TM.lap && ST.best) { const i = TM.lap.next - 2; if (i >= 0 && i !== ST.deltaAt && TM.lap.cum[i] != null && ST.best.cum[i] != null) { ST.lastDelta = +(TM.lap.cum[i] - ST.best.cum[i]).toFixed(2); ST.deltaAt = i; } }
     if (!TM.lap || TM.lap.next <= 1) { if (lapBefore !== TM.lap) { ST.lastDelta = null; ST.deltaAt = -1; } }
-    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS);   // q18.0.ghost 关：不推进幽灵车的重建
+    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS, ctx.ghostSlice ? 1 : 60);   // q18.0.ghost 关：不推进幽灵车的重建
     if (root.document) hud(snap, P);
   }
 
@@ -19276,6 +19313,43 @@ M2.useTyre13(this.tyre13, this.punch13);
 
 </script>
 <script>
+/* Q18 order 1: presentation-only accumulator and pose interpolation. No simulation writes. */
+(function (root) {
+  'use strict';
+  const M2 = root.M2;
+  function budget(t, target, h, remaining, gapMs) {
+    const debt = Math.max(0, target - t);
+    if (gapMs > 250) return { target: t, dropped: debt, alpha: 0 };
+    const ticks = Math.floor((debt + h * 1e-10) / h);
+    const dropped = Math.max(0, ticks - Math.max(0, remaining)) * h;
+    return { target: target - dropped, dropped, alpha: Math.max(0, Math.min(1, (debt - ticks * h) / h)) };
+  }
+  function poses(run) {
+    const bc = M2.CAR_BODY.body_center[0];
+    return { k: run.k, epoch: run.camEpoch, cars: run.cars.map(c => {
+      const th = c.th + (c.beta || 0);
+      return { id: c.id, x: c.x, y: c.y, th: c.th,
+        bx: c.beta ? c.x + bc * Math.cos(c.th) - bc * Math.cos(th) : c.x,
+        by: c.beta ? c.y + bc * Math.sin(c.th) - bc * Math.sin(th) : c.y,
+        bth: c.crash ? c.crash.dir + c.crash.yaw : th };
+    }) };
+  }
+  function interpolate(snap, prev, alpha) {
+    if (!prev || prev.k !== snap.k - 1 || prev.epoch !== snap.camEpoch) return snap;
+    const a = Math.max(0, Math.min(1, alpha)), wrap = x => Math.atan2(Math.sin(x), Math.cos(x));
+    return Object.assign({}, snap, { cars: snap.cars.map(c => {
+      const p = prev.cars.find(p => p.id === c.id); if (!p) return c;
+      const o = Object.assign({}, c);
+      for (const k of ['x', 'y', 'bx', 'by']) o[k] = p[k] + (c[k] - p[k]) * a;
+      for (const k of ['th', 'bth']) o[k] = p[k] + wrap(c[k] - p[k]) * a;
+      return o;
+    }) });
+  }
+  M2.q18Frame = { budget, poses, interpolate };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
 /* M2 浏览器包装层：页面流程（标题 → 模式 → 车库 → 驾驶 → 结果）、键盘/鼠标菜单、帧循环、HUD、日志导出。
  * 模拟/输入/渲染分离：
  *   输入：浏览器事件 → 换算 t_req → Run.handle（核心决定生效 tick 与是否接受）；
@@ -19340,6 +19414,41 @@ M2.useTyre13(this.tyre13, this.punch13);
   //   ?laps=1..7  短场景：完整 R12 大奖赛规则不变（spec.laps 仍是 8，R11/R12 全部开着），只把冲线判定提前到第 N 圈（spec.q18_diag_laps，写进日志，回放一致）
   //   ?diag_fault=end|log|frame|sim  故障注入，只用于验证诊断浮层与救援导出；正式地址不带它就永远不会触发
   const Q18F = M2.q18Flags.resolve(k => qs.get(k));   // Q18 四订单开关（?q18.0.frames=0 关单项；?q18=off 全关 = 基线）
+  const q18Motion = new WeakMap();
+  let q18Paints = 0;
+  function q18MotionOf(run) {
+    let f = q18Motion.get(run);
+    if (!f) {
+      f = { frameK: run.k, alpha: 0, droppedMs: 0, drops: [], prev: null, cur: null, maxPaints: 0 };
+      q18Motion.set(run, f);
+      if (Q18F['q18.1.interp']) {
+        f.cur = M2.q18Frame.poses(run);
+        run.q18PoseObserver = () => { f.prev = f.cur; f.cur = M2.q18Frame.poses(run); };
+      }
+    }
+    return f;
+  }
+  function q18Advance(run, target, now) {
+    const f = q18MotionOf(run);
+    if (Q18F['q18.1.clamp']) {
+      const b = M2.q18Frame.budget(run.t, target, H, 4 - (run.k - f.frameK), lastFrame == null ? 0 : now - lastFrame);
+      if (b.dropped > 0) {
+        const p = run.player(), prim = run.T.primAt(run.T.norm(p.s));
+        f.droppedMs += b.dropped * 1000;
+        f.drops.push({ k: run.k, lap: run.lapOf(p), segment: prim && prim.id, s: p.s, ms: b.dropped * 1000 });
+        if (run.spec.q14 && M2.q14Clock) M2.q14Clock.discard(run, b.dropped);
+        else off += b.dropped * 1000;
+      }
+      target = b.target;
+    }
+    if (run.spec.q16 === true) advanceQ16(run, target, now);
+    else run.advanceTo(run.gridFloor(target));
+    f.alpha = Math.max(0, Math.min(1, (target - run.t) / H));
+  }
+  function q18MotionOut(run) {
+    const f = run && q18Motion.get(run);
+    return f ? { droppedMs: f.droppedMs, simulation_ticks: run.k, dropped_pct: run.k ? 100 * f.droppedMs / (run.k * H * 1000) : 0, drops: f.drops.slice(), max_renders_per_raf: f.maxPaints } : null;
+  }
   const DIAG_LAPS = (() => { const v = qs.get('laps'); return R12_ON && v != null && /^[1-7]$/.test(v) ? +v : null; })();
   const DIAG_FAULT = (() => { const v = (qs.get('diag_fault') || '').toLowerCase(); return ['end', 'log', 'frame', 'sim'].includes(v) ? v : null; })();
   const q13Fields = ['standard','rivals','counter'], q13FieldNames = {standard:'标准阵容',rivals:'强敌对决',counter:'六车强敌约战 · 固定场景 31'};
@@ -20029,6 +20138,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     const full = Object.assign({ run_id: sessionId + '-' + S.runSeq, too_small_at_start: layoutInfo.tooSmall }, spec);
     S.run = Q18F['q18.0.log'] ? new M2.Run(full) : new M2.Run(full, { recording: false });   // q18.0.log 关：Run 不录日志（观测对照用）
     q18FrameReset();
+    q18MotionOf(S.run);
     if (DIAG_FAULT === 'sim') diagArmSimFault(S.run);   // 只在 ?diag_fault=sim 时
     S.seedNext = null;   // impl-9：这一场用掉了预先抽好的种子，下一场重新抽（车库里的预报随之更新）
     rlCache = null;
@@ -21218,7 +21328,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     const now = performance.now(), down = e.type === 'keydown';
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
-      checkLongFrame(now);
+      if (!Q18F['q18.1.clamp']) checkLongFrame(now);
       if(run.spec.q16===true&&run.phase==='RUNNING'){
         // J/Space asks about the situation last presented to the driver. An input
         // callback must not first catch up seconds of unpainted cars and then reject
@@ -21226,7 +21336,7 @@ M2.useTyre13(this.tyre13, this.punch13);
         // grace-distance waiver). Once a timing window exists A/D follows wall time.
         const launchAtPresentedTick=!run.q11?.window&&!run.q11?.q16?.warning&&['KeyJ','Space'].includes(logicalOf(e.code));
         const r5DirectTick=run.spec.q18_r5==='B'&&!run.q11?.window&&!run.q11?.q16?.warning&&['KeyA','ArrowLeft','KeyD','ArrowRight'].includes(logicalOf(e.code));
-        if(!launchAtPresentedTick&&!r5DirectTick)advanceQ16(run,M2.q14Clock.target(run,now),now);
+        if(!launchAtPresentedTick&&!r5DirectTick){if(Q18F['q18.1.clamp']||Q18F['q18.1.interp'])q18Advance(run,M2.q14Clock.target(run,now),now);else advanceQ16(run,M2.q14Clock.target(run,now),now);}
         M2.q14Clock.observe(run,now);
       }
       if(run.spec.q16===true&&e.repeat&&['KeyJ','Space','KeyA','KeyD','ArrowLeft','ArrowRight','KeyE'].includes(logicalOf(e.code)))return;
@@ -22059,7 +22169,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (F.windows.length > 1800) F.windows.shift();
     F.w = null;
   }
-  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice() }; }
+  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice(), motion: q18MotionOut(S.run) }; }
 
   // ---------------- 帧循环 ----------------
   let lastWall = performance.now(), lastGapT = null;
@@ -22101,9 +22211,11 @@ M2.useTyre13(this.tyre13, this.punch13);
     return { pose, snap: { cars, camEpoch: 0, passes: 0, phase: 'MENU', k: 0, t: 0 }, preview: !!pv, config_id: cfg.config_id, model: cfg.model };
   }
   function paint(c, T, snap, o) {
+    if (Q18F['q18.1.single'] && q18Paints > 0) throw new Error('q18.1.single: multiple scene renders in one rAF');
+    q18Paints++;
     if (use3d) { R3.draw(c, T, snap, o); return; }
     ctx.setTransform(canvas2d.width / CC.logical_w, 0, 0, canvas2d.height / CC.logical_h, 0, 0);
-    M2.render2d.draw(ctx, c, T, snap, { diag: o.diag, wake_viz: o.wake_viz === true });
+    M2.render2d.draw(ctx, c, T, snap, { diag: o.diag, wake_viz: o.wake_viz === true, staticLayer: Q18F['q18.1.static2d'] });
   }
   /* impl-9 走线辅助（只是显示）：只在你自己开、三维画面、G1 车、不在维修区 / 事故 / 冲线后时画。
    * 每秒按你的车的参数、当前磨损和积水重算一次速度剖面（几何按赛道缓存），颜色按你此刻的车速：绿 = 还能加速，黄 = 到线速了，红 = 该刹车了。 */
@@ -22253,20 +22365,22 @@ M2.useTyre13(this.tyre13, this.punch13);
     }
   }
   /* DIAG-04：任何一帧抛错都不再让 requestAnimationFrame 链断掉（以前一旦抛错画面就永久定格、之后什么都不响应）；错误上红框。 */
-  function frame() {
-    try { frame0(); } catch (e) { diagReport('frame', e); }
+  function frame(stamp) {
+    try { frame0(stamp); } catch (e) { diagReport('frame', e); }
     requestAnimationFrame(frame);
   }
-  function frame0() {
+  function frame0(stamp) {
+    q18Paints = 0;
     const now = performance.now(), dtWall = (now - lastWall) / 1000; lastWall = now;
+    const frameTime = Q18F['q18.1.rafClock'] && Number.isFinite(stamp) ? stamp : now;
     if (DIAG_FAULT === 'frame' && S.screen === 'drive' && S.run && diagNearLine(S.run) && !S.run._diagFrameFault) { S.run._diagFrameFault = true; throw new Error('diag_fault=frame：模拟压线瞬间渲染帧抛错一次（故障注入，仅地址栏 ?diag_fault=frame）'); }
     if (S.screen === 'tunnel') M2.tunnelUI.step(now);
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
-      const q18k0 = run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
+      const q18k0 = Q18F['q18.1.clamp'] ? q18MotionOf(run).frameK : run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
       if (lastFrame !== null) { const gap = now - lastFrame; frameStats.n++; frameStats.max_gap_ms = Math.max(frameStats.max_gap_ms, gap); if (gap > 50) frameStats.gaps_over_50ms++; }
-      if (run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
-      else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, now) : (now - off) / 1000; if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, now); checkRunEnd(); }
+      if (!Q18F['q18.1.clamp'] && run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
+      else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, frameTime) : (frameTime - off) / 1000; if(Q18F['q18.1.clamp']||Q18F['q18.1.interp'])q18Advance(run,targetSimTime,now);else if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, frameTime); checkRunEnd(); }
       if (Q18F['q18.0.frames'] && q18gap !== null && S.run === run && ACTIVE[run.phase]) q18Frame(run, q18gap, run.k - q18k0);
       lastFrame = now;
     }
@@ -22274,13 +22388,15 @@ M2.useTyre13(this.tyre13, this.punch13);
     let tag = '';
     if (S.run && (driving || S.screen === 'result')) {   // 结果页保留最后一帧的场景与镜头（不跳镜头）
       const r2 = S.run;
-      if(r2.spec.q16===true)M2.q14Clock.observe(r2,now);
+      if(r2.spec.q16===true)M2.q14Clock.observe(r2,frameTime);
       const snap = r2.snapshot(), paused = snap.phase === 'PAUSED', t0 = performance.now();
       if (r2.q11 && r2.q11.r7 && M2.q18R7) snap.r7 = M2.q18R7.snapshot(r2);   // Q18 R7 只读快照（缺省没有）
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
-      cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
+      const motion = q18MotionOf(r2), visual = Q18F['q18.1.interp'] && driving && !paused ? M2.q18Frame.interpolate(snap, motion.prev, motion.alpha) : snap;
+      q18fs.interpOn = visual !== snap;
+      cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(visual, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'] });   // R13 可比层（只读快照；纯表现）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现）
       const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
       const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
@@ -22288,14 +22404,14 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）
       const critical=!!(live0&&r2.spec.q16===true&&(r2.q11&&r2.q11.q16&&r2.q11.q16.warning||r2.q11&&r2.q11.window));
       const lens = live0&&!critical ? lensFor(r2) : null;   // impl-12（缺省关：opts 里没有 lens，与 impl-11 相同）
-      paint(cam, r2.T, snap, Object.assign({ critical, diag: S.diag, fx: view.effects, ghost, dtWall, runKey: r2.spec.run_id, raceline: live0&&!critical ? rlFor(r2, snap, now) : null }, l2View.wake_viz ? { wake_viz: true } : {}, lens ? { lens } : {}, cam.lowOn && use3d && !critical ? { low: { step: cam.vq().step, fade: (b => [0.5 * b, 1.6 * b])(cam.lowInfo ? cam.lowInfo.back : cam.vq().back) } } : {}));   // impl-12 P4b（策略视角时不加 low：与 impl-11 相同）
+      paint(cam, r2.T, visual, Object.assign({ critical, diag: S.diag, fx: view.effects, ghost, dtWall, runKey: r2.spec.run_id, raceline: live0&&!critical ? rlFor(r2, snap, now) : null }, l2View.wake_viz ? { wake_viz: true } : {}, lens ? { lens } : {}, cam.lowOn && use3d && !critical ? { low: { step: cam.vq().step, fade: (b => [0.5 * b, 1.6 * b])(cam.lowInfo ? cam.lowInfo.back : cam.vq().back) } } : {}));   // impl-12 P4b（策略视角时不加 low：与 impl-11 相同）
       // 暗角：随 车速 / 自身极速 加深（只在风格化特效 + 动感镜头时）
       { const p0 = snap.cars[0], vt = playerTop(r2), vf = vt ? p0.v / vt : 0;
         setSty('vig', 'opacity', (live0 && use3d && view.effects === 'style' && cam.settings.dynamic && cam.settings.mode !== 'overview' ? 0.85 * clamp01((vf - 0.5) / 0.5) : 0).toFixed(2)); }
       if (driving && !paused) { if (lastGapT != null) { pfPush(PF.gap, now - lastGapT); pfPush(PF.draw, performance.now() - t0); } lastGapT = now; } else lastGapT = null;
       const live = driving && !paused;
       l2Hud(r2.T, snap, !!driving);
-      labels(snap, live);
+      labels(visual, live);
       lensPanel(r2, snap, live);
       // impl-9 导播：车手开、导播开时，小地图左边显示当前机位
       { const di = cam.directorInfo, dOn = !!(live && di && di.on);
@@ -22317,6 +22433,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (isGarage() && use3d) {
         const sh = showroom(T, now);
         R3.draw({ pose: sh.pose }, T, sh.snap, { plain: true, effects: false, dtWall, runKey: 'showroom' });
+        q18Paints++;
         tag = sh.model !== 'G1' ? '<b>固定 M1 车辆</b>（配置 ' + sh.config_id + '，不接受改装）'
           : (sh.preview ? '<b class="pre">预览，尚未装上</b>　' + sh.config_id : '<b>当前的车</b>　' + sh.config_id) +
             '<br><span class="sub">外观如实反映零件：尾翼/前翼 = 空力　胎侧色带 = 轮胎（红软 黄中 白硬）　进气口 = 大涡轮　侧箱青色 = 电池　制动盘 = 制动　车尾色点 = 差速（左）、底盘（右）' +
@@ -22331,6 +22448,7 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (M2.q14Visual) M2.q14Visual.prepare(null, null, now, { live: false });
     }
     if(driving&&S.run.spec.q16===true&&M2.q14Clock.afterRender)M2.q14Clock.afterRender(S.run);
+    if (S.run) { const f = q18MotionOf(S.run); f.maxPaints = Math.max(f.maxPaints, q18Paints); f.frameK = S.run.k; }
     setHtml('carTag', tag); fitCarTag();
     { const mk = innerWidth + 'x' + innerHeight + '|' + S.screen + '|' + (tag ? 1 : 0); if (MS.win !== mk) { MS.win = mk; fitMenuL(); } }   // 窗口大小 / 屏 / 左下标签变了：左栏重排
     show('flash', now < flashUntil);

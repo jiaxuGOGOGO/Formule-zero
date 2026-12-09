@@ -70,7 +70,7 @@
       otherKeys: Object.keys(all).filter(k => k !== K.key && all[k].parts && all[k].parts.track === r.T.id).length, ghost: null, lastDelta: null, deltaAt: -1, flash: null, lapsDone: 0, pbSeg: null, lastLap: null });
     if (rec && rec.ghost) ghostStart(r, rec.ghost);
   }
-  function onLap(r, lap) {
+  function onLap(r, lap, cachedRules) {
     ST.lapsDone += 1; ST.lastLap = lap;
     if (lap.invalid) return;
     const all = store(), rec = all[ST.key.key] || { parts: ST.key.parts, best: null, segBest: new Array(ST.SG.segs.length).fill(null), laps: 0 };
@@ -79,18 +79,18 @@
     if (!rec.best || lap.time < rec.best.time) { pb = true; rec.best = { time: lap.time, cum: lap.cum.slice(), seg: lap.seg.slice(), lap: lap.n, at: Date.now() };
       // ghost record: everything the replay path needs (spec + all inputs up to lap end + build + rules); pose at kEnd for the replay check
       const P = r.player(), inputs = r.log.inputs.filter(x => x.t_eff == null || x.t_eff <= lap.kEnd * M2.TIME.h_s + 1e-9).map(x => Object.assign({}, x));
-      rec.ghost = { spec: JSON.parse(JSON.stringify(r.spec)), build: M2.BUILD ? M2.BUILD.id : null, rules_hash13: M2.replay.rulesHash13For(r), kStart: lap.kStart, kEnd: lap.kEnd, t0: lap.t0, time: lap.time, inputs, endPose: [P.x, P.y, P.th] };
-      ghostStart(r, rec.ghost); }
+      rec.ghost = { spec: JSON.parse(JSON.stringify(r.spec)), build: M2.BUILD ? M2.BUILD.id : null, rules_hash13: cachedRules == null ? M2.replay.rulesHash13For(r) : cachedRules, kStart: lap.kStart, kEnd: lap.kEnd, t0: lap.t0, time: lap.time, inputs, endPose: [P.x, P.y, P.th] };
+      ghostStart(r, rec.ghost, cachedRules); }
     all[ST.key.key] = rec; save(all); ST.best = rec.best; ST.segBest = rec.segBest.slice(); ST.pbSeg = pbSegs; ST.flash = { t: r.t, pb, n: lap.n, time: lap.time };
   }
 
   /* ---------- ghost: rebuild the best lap's run from its inputs (sliced), then read the player pose per tick ---------- */
-  function ghostStart(r, g) {
-    if (!g || g.build !== (M2.BUILD ? M2.BUILD.id : null) || g.rules_hash13 !== M2.replay.rulesHash13For(r)) { ST.ghost = { state: 'skipped', why: 'build/rules differ' }; return; }
+  function ghostStart(r, g, cachedRules) {
+    if (!g || g.build !== (M2.BUILD ? M2.BUILD.id : null) || g.rules_hash13 !== (cachedRules == null ? M2.replay.rulesHash13For(r) : cachedRules)) { ST.ghost = { state: 'skipped', why: 'build/rules differ' }; return; }
     try { const cur0 = M2.TYRE_CUR, run = new M2.Run(g.spec); M2.TYRE_CUR = cur0; ST.ghost = { state: 'building', run, g, i: 0, poses: null }; }
     catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; }
   }
-  function ghostStep(deadlineMs) {   // advance the ghost run a little per frame (time-sliced); inputs are fed at their logged t_eff
+  function ghostStep(deadlineMs, sliceTicks) {   // Check the existing budget after each bounded tick slice, not after 60 ticks.
     const G = ST.ghost; if (!G || G.state !== 'building') return;
     const run = G.run, ins = G.g.inputs, H = M2.TIME.h_s, t1 = typeof performance !== 'undefined' ? performance.now() + deadlineMs : null, cur0 = M2.TYRE_CUR;   // M2.TYRE_CUR is process-global: restore after stepping the ghost
     try { while (run.k < G.g.kEnd && !run.end) {
@@ -99,8 +99,9 @@
         const rec = ins[G.i++], o = {}; for (const f of M2.replay.INPUT_FIELDS) if (rec[f] !== undefined) o[f] = rec[f]; run.handle(Object.assign(o, { t_eff_logged: rec.t_eff }), { replay: true }); }
       const nextT = G.i < ins.length ? ins[G.i].t_eff : Infinity;
       // never step past a pending input: advance to its exact time (advanceTo, as the replay path does), else a bounded chunk
-      if (nextT - run.t <= 60 * H + 1e-9) run.advanceTo(Math.min(nextT, G.g.kEnd * H));
-      else run.advanceToTick(Math.min(G.g.kEnd, run.k + 60));
+      const batch = sliceTicks || 60;
+      if (nextT - run.t <= batch * H + 1e-9) run.advanceTo(Math.min(nextT, G.g.kEnd * H));
+      else run.advanceToTick(Math.min(G.g.kEnd, run.k + batch));
       if (t1 != null && performance.now() > t1) return;
     } } catch (e) { ST.ghost = { state: 'error', why: String(e && e.message || e) }; return; } finally { M2.TYRE_CUR = cur0; }
     // done: collect player poses for ticks in [kStart, kEnd] from the trace (every TRACE_EVERY ticks) and check the end pose
@@ -126,11 +127,11 @@
     const TM = ST.TM, lapBefore = TM.lap;
     const done = feed(TM, snap.t, P.s, { running: snap.phase === 'RUNNING' && snap.r11.mode === 'drive', pit: !!P.pit, crash: !!P.crash, recoveries: P.recoveries || 0 });
     if (TM.lap && TM.lap.kStart == null) TM.lap.kStart = snap.k;
-    if (done) { done.kEnd = snap.k; onLap(r, done); }
+    if (done) { done.kEnd = snap.k; onLap(r, done, ctx && ctx.ghostSlice ? ST.key.parts.rules13 : null); }
     // live delta at each completed boundary
     if (TM.lap && ST.best) { const i = TM.lap.next - 2; if (i >= 0 && i !== ST.deltaAt && TM.lap.cum[i] != null && ST.best.cum[i] != null) { ST.lastDelta = +(TM.lap.cum[i] - ST.best.cum[i]).toFixed(2); ST.deltaAt = i; } }
     if (!TM.lap || TM.lap.next <= 1) { if (lapBefore !== TM.lap) { ST.lastDelta = null; ST.deltaAt = -1; } }
-    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS);   // q18.0.ghost 关：不推进幽灵车的重建
+    if (ctx && ctx.live && ctx.ghost !== false) ghostStep(GHOST_MS, ctx.ghostSlice ? 1 : 60);   // q18.0.ghost 关：不推进幽灵车的重建
     if (root.document) hud(snap, P);
   }
 

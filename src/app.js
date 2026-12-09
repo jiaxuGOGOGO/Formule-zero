@@ -62,6 +62,41 @@
   //   ?laps=1..7  短场景：完整 R12 大奖赛规则不变（spec.laps 仍是 8，R11/R12 全部开着），只把冲线判定提前到第 N 圈（spec.q18_diag_laps，写进日志，回放一致）
   //   ?diag_fault=end|log|frame|sim  故障注入，只用于验证诊断浮层与救援导出；正式地址不带它就永远不会触发
   const Q18F = M2.q18Flags.resolve(k => qs.get(k));   // Q18 四订单开关（?q18.0.frames=0 关单项；?q18=off 全关 = 基线）
+  const q18Motion = new WeakMap();
+  let q18Paints = 0;
+  function q18MotionOf(run) {
+    let f = q18Motion.get(run);
+    if (!f) {
+      f = { frameK: run.k, alpha: 0, droppedMs: 0, drops: [], prev: null, cur: null, maxPaints: 0 };
+      q18Motion.set(run, f);
+      if (Q18F['q18.1.interp']) {
+        f.cur = M2.q18Frame.poses(run);
+        run.q18PoseObserver = () => { f.prev = f.cur; f.cur = M2.q18Frame.poses(run); };
+      }
+    }
+    return f;
+  }
+  function q18Advance(run, target, now) {
+    const f = q18MotionOf(run);
+    if (Q18F['q18.1.clamp']) {
+      const b = M2.q18Frame.budget(run.t, target, H, 4 - (run.k - f.frameK), lastFrame == null ? 0 : now - lastFrame);
+      if (b.dropped > 0) {
+        const p = run.player(), prim = run.T.primAt(run.T.norm(p.s));
+        f.droppedMs += b.dropped * 1000;
+        f.drops.push({ k: run.k, lap: run.lapOf(p), segment: prim && prim.id, s: p.s, ms: b.dropped * 1000 });
+        if (run.spec.q14 && M2.q14Clock) M2.q14Clock.discard(run, b.dropped);
+        else off += b.dropped * 1000;
+      }
+      target = b.target;
+    }
+    if (run.spec.q16 === true) advanceQ16(run, target, now);
+    else run.advanceTo(run.gridFloor(target));
+    f.alpha = Math.max(0, Math.min(1, (target - run.t) / H));
+  }
+  function q18MotionOut(run) {
+    const f = run && q18Motion.get(run);
+    return f ? { droppedMs: f.droppedMs, simulation_ticks: run.k, dropped_pct: run.k ? 100 * f.droppedMs / (run.k * H * 1000) : 0, drops: f.drops.slice(), max_renders_per_raf: f.maxPaints } : null;
+  }
   const DIAG_LAPS = (() => { const v = qs.get('laps'); return R12_ON && v != null && /^[1-7]$/.test(v) ? +v : null; })();
   const DIAG_FAULT = (() => { const v = (qs.get('diag_fault') || '').toLowerCase(); return ['end', 'log', 'frame', 'sim'].includes(v) ? v : null; })();
   const q13Fields = ['standard','rivals','counter'], q13FieldNames = {standard:'标准阵容',rivals:'强敌对决',counter:'六车强敌约战 · 固定场景 31'};
@@ -751,6 +786,7 @@
     const full = Object.assign({ run_id: sessionId + '-' + S.runSeq, too_small_at_start: layoutInfo.tooSmall }, spec);
     S.run = Q18F['q18.0.log'] ? new M2.Run(full) : new M2.Run(full, { recording: false });   // q18.0.log 关：Run 不录日志（观测对照用）
     q18FrameReset();
+    q18MotionOf(S.run);
     if (DIAG_FAULT === 'sim') diagArmSimFault(S.run);   // 只在 ?diag_fault=sim 时
     S.seedNext = null;   // impl-9：这一场用掉了预先抽好的种子，下一场重新抽（车库里的预报随之更新）
     rlCache = null;
@@ -1940,7 +1976,7 @@
     const now = performance.now(), down = e.type === 'keydown';
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
-      checkLongFrame(now);
+      if (!Q18F['q18.1.clamp']) checkLongFrame(now);
       if(run.spec.q16===true&&run.phase==='RUNNING'){
         // J/Space asks about the situation last presented to the driver. An input
         // callback must not first catch up seconds of unpainted cars and then reject
@@ -1948,7 +1984,7 @@
         // grace-distance waiver). Once a timing window exists A/D follows wall time.
         const launchAtPresentedTick=!run.q11?.window&&!run.q11?.q16?.warning&&['KeyJ','Space'].includes(logicalOf(e.code));
         const r5DirectTick=run.spec.q18_r5==='B'&&!run.q11?.window&&!run.q11?.q16?.warning&&['KeyA','ArrowLeft','KeyD','ArrowRight'].includes(logicalOf(e.code));
-        if(!launchAtPresentedTick&&!r5DirectTick)advanceQ16(run,M2.q14Clock.target(run,now),now);
+        if(!launchAtPresentedTick&&!r5DirectTick){if(Q18F['q18.1.clamp']||Q18F['q18.1.interp'])q18Advance(run,M2.q14Clock.target(run,now),now);else advanceQ16(run,M2.q14Clock.target(run,now),now);}
         M2.q14Clock.observe(run,now);
       }
       if(run.spec.q16===true&&e.repeat&&['KeyJ','Space','KeyA','KeyD','ArrowLeft','ArrowRight','KeyE'].includes(logicalOf(e.code)))return;
@@ -2781,7 +2817,7 @@
     if (F.windows.length > 1800) F.windows.shift();
     F.w = null;
   }
-  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice() }; }
+  function q18FramesOut() { return { every_ticks: 120, ring: 600, interp_on: q18fs.interpOn, steps_hist: Object.assign({}, q18fs.hist), windows: q18fs.windows.slice(), motion: q18MotionOut(S.run) }; }
 
   // ---------------- 帧循环 ----------------
   let lastWall = performance.now(), lastGapT = null;
@@ -2823,9 +2859,11 @@
     return { pose, snap: { cars, camEpoch: 0, passes: 0, phase: 'MENU', k: 0, t: 0 }, preview: !!pv, config_id: cfg.config_id, model: cfg.model };
   }
   function paint(c, T, snap, o) {
+    if (Q18F['q18.1.single'] && q18Paints > 0) throw new Error('q18.1.single: multiple scene renders in one rAF');
+    q18Paints++;
     if (use3d) { R3.draw(c, T, snap, o); return; }
     ctx.setTransform(canvas2d.width / CC.logical_w, 0, 0, canvas2d.height / CC.logical_h, 0, 0);
-    M2.render2d.draw(ctx, c, T, snap, { diag: o.diag, wake_viz: o.wake_viz === true });
+    M2.render2d.draw(ctx, c, T, snap, { diag: o.diag, wake_viz: o.wake_viz === true, staticLayer: Q18F['q18.1.static2d'] });
   }
   /* impl-9 走线辅助（只是显示）：只在你自己开、三维画面、G1 车、不在维修区 / 事故 / 冲线后时画。
    * 每秒按你的车的参数、当前磨损和积水重算一次速度剖面（几何按赛道缓存），颜色按你此刻的车速：绿 = 还能加速，黄 = 到线速了，红 = 该刹车了。 */
@@ -2975,20 +3013,22 @@
     }
   }
   /* DIAG-04：任何一帧抛错都不再让 requestAnimationFrame 链断掉（以前一旦抛错画面就永久定格、之后什么都不响应）；错误上红框。 */
-  function frame() {
-    try { frame0(); } catch (e) { diagReport('frame', e); }
+  function frame(stamp) {
+    try { frame0(stamp); } catch (e) { diagReport('frame', e); }
     requestAnimationFrame(frame);
   }
-  function frame0() {
+  function frame0(stamp) {
+    q18Paints = 0;
     const now = performance.now(), dtWall = (now - lastWall) / 1000; lastWall = now;
+    const frameTime = Q18F['q18.1.rafClock'] && Number.isFinite(stamp) ? stamp : now;
     if (DIAG_FAULT === 'frame' && S.screen === 'drive' && S.run && diagNearLine(S.run) && !S.run._diagFrameFault) { S.run._diagFrameFault = true; throw new Error('diag_fault=frame：模拟压线瞬间渲染帧抛错一次（故障注入，仅地址栏 ?diag_fault=frame）'); }
     if (S.screen === 'tunnel') M2.tunnelUI.step(now);
     const run = S.run;
     if (S.screen === 'drive' && run && !run.end) {
-      const q18k0 = run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
+      const q18k0 = Q18F['q18.1.clamp'] ? q18MotionOf(run).frameK : run.k, q18gap = lastFrame !== null ? now - lastFrame : null;
       if (lastFrame !== null) { const gap = now - lastFrame; frameStats.n++; frameStats.max_gap_ms = Math.max(frameStats.max_gap_ms, gap); if (gap > 50) frameStats.gaps_over_50ms++; }
-      if (run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
-      else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, now) : (now - off) / 1000; if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, now); checkRunEnd(); }
+      if (!Q18F['q18.1.clamp'] && run.spec.q16!==true && lastFrame !== null && ACTIVE[run.phase] && now - lastFrame > M2.TIME.long_frame_ms) { feed({ kind: 'long_frame', raw_ts: now, t_req: null, gap_ms: now - lastFrame }); gapDetectWall = now; frameStats.long_frames++; render(); }
+      else if (ACTIVE[run.phase]) { const targetSimTime = run.spec.q14 === true && M2.q14Clock ? M2.q14Clock.target(run, frameTime) : (frameTime - off) / 1000; if(Q18F['q18.1.clamp']||Q18F['q18.1.interp'])q18Advance(run,targetSimTime,now);else if(run.spec.q16===true)advanceQ16(run,targetSimTime,now);else run.advanceTo(run.gridFloor(targetSimTime)); if (run.spec.q14 === true && M2.q14Clock) M2.q14Clock.observe(run, frameTime); checkRunEnd(); }
       if (Q18F['q18.0.frames'] && q18gap !== null && S.run === run && ACTIVE[run.phase]) q18Frame(run, q18gap, run.k - q18k0);
       lastFrame = now;
     }
@@ -2996,13 +3036,15 @@
     let tag = '';
     if (S.run && (driving || S.screen === 'result')) {   // 结果页保留最后一帧的场景与镜头（不跳镜头）
       const r2 = S.run;
-      if(r2.spec.q16===true)M2.q14Clock.observe(r2,now);
+      if(r2.spec.q16===true)M2.q14Clock.observe(r2,frameTime);
       const snap = r2.snapshot(), paused = snap.phase === 'PAUSED', t0 = performance.now();
       if (r2.q11 && r2.q11.r7 && M2.q18R7) snap.r7 = M2.q18R7.snapshot(r2);   // Q18 R7 只读快照（缺省没有）
       if (M2.q14Visual) M2.q14Visual.prepare(r2, snap, now, { live: !!driving && !paused, tone, view, use3d });
-      cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(snap, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
+      const motion = q18MotionOf(r2), visual = Q18F['q18.1.interp'] && driving && !paused ? M2.q18Frame.interpolate(snap, motion.prev, motion.alpha) : snap;
+      q18fs.interpOn = visual !== snap;
+      cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(visual, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'] });   // R13 可比层（只读快照；纯表现）
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现）
       const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
       const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
@@ -3010,14 +3052,14 @@
       if (M2.r7Juice && M2.r7Juice.frame && snap.r7) M2.r7Juice.frame(snap, dtWall, now, { live: !!live0, tone, cam, use3d });   // Q18 R7 表现层（只读快照）
       const critical=!!(live0&&r2.spec.q16===true&&(r2.q11&&r2.q11.q16&&r2.q11.q16.warning||r2.q11&&r2.q11.window));
       const lens = live0&&!critical ? lensFor(r2) : null;   // impl-12（缺省关：opts 里没有 lens，与 impl-11 相同）
-      paint(cam, r2.T, snap, Object.assign({ critical, diag: S.diag, fx: view.effects, ghost, dtWall, runKey: r2.spec.run_id, raceline: live0&&!critical ? rlFor(r2, snap, now) : null }, l2View.wake_viz ? { wake_viz: true } : {}, lens ? { lens } : {}, cam.lowOn && use3d && !critical ? { low: { step: cam.vq().step, fade: (b => [0.5 * b, 1.6 * b])(cam.lowInfo ? cam.lowInfo.back : cam.vq().back) } } : {}));   // impl-12 P4b（策略视角时不加 low：与 impl-11 相同）
+      paint(cam, r2.T, visual, Object.assign({ critical, diag: S.diag, fx: view.effects, ghost, dtWall, runKey: r2.spec.run_id, raceline: live0&&!critical ? rlFor(r2, snap, now) : null }, l2View.wake_viz ? { wake_viz: true } : {}, lens ? { lens } : {}, cam.lowOn && use3d && !critical ? { low: { step: cam.vq().step, fade: (b => [0.5 * b, 1.6 * b])(cam.lowInfo ? cam.lowInfo.back : cam.vq().back) } } : {}));   // impl-12 P4b（策略视角时不加 low：与 impl-11 相同）
       // 暗角：随 车速 / 自身极速 加深（只在风格化特效 + 动感镜头时）
       { const p0 = snap.cars[0], vt = playerTop(r2), vf = vt ? p0.v / vt : 0;
         setSty('vig', 'opacity', (live0 && use3d && view.effects === 'style' && cam.settings.dynamic && cam.settings.mode !== 'overview' ? 0.85 * clamp01((vf - 0.5) / 0.5) : 0).toFixed(2)); }
       if (driving && !paused) { if (lastGapT != null) { pfPush(PF.gap, now - lastGapT); pfPush(PF.draw, performance.now() - t0); } lastGapT = now; } else lastGapT = null;
       const live = driving && !paused;
       l2Hud(r2.T, snap, !!driving);
-      labels(snap, live);
+      labels(visual, live);
       lensPanel(r2, snap, live);
       // impl-9 导播：车手开、导播开时，小地图左边显示当前机位
       { const di = cam.directorInfo, dOn = !!(live && di && di.on);
@@ -3039,6 +3081,7 @@
       if (isGarage() && use3d) {
         const sh = showroom(T, now);
         R3.draw({ pose: sh.pose }, T, sh.snap, { plain: true, effects: false, dtWall, runKey: 'showroom' });
+        q18Paints++;
         tag = sh.model !== 'G1' ? '<b>固定 M1 车辆</b>（配置 ' + sh.config_id + '，不接受改装）'
           : (sh.preview ? '<b class="pre">预览，尚未装上</b>　' + sh.config_id : '<b>当前的车</b>　' + sh.config_id) +
             '<br><span class="sub">外观如实反映零件：尾翼/前翼 = 空力　胎侧色带 = 轮胎（红软 黄中 白硬）　进气口 = 大涡轮　侧箱青色 = 电池　制动盘 = 制动　车尾色点 = 差速（左）、底盘（右）' +
@@ -3053,6 +3096,7 @@
       if (M2.q14Visual) M2.q14Visual.prepare(null, null, now, { live: false });
     }
     if(driving&&S.run.spec.q16===true&&M2.q14Clock.afterRender)M2.q14Clock.afterRender(S.run);
+    if (S.run) { const f = q18MotionOf(S.run); f.maxPaints = Math.max(f.maxPaints, q18Paints); f.frameK = S.run.k; }
     setHtml('carTag', tag); fitCarTag();
     { const mk = innerWidth + 'x' + innerHeight + '|' + S.screen + '|' + (tag ? 1 : 0); if (MS.win !== mk) { MS.win = mk; fitMenuL(); } }   // 窗口大小 / 屏 / 左下标签变了：左栏重排
     show('flash', now < flashUntil);

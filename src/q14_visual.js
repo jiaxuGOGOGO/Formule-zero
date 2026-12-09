@@ -23,6 +23,7 @@
     return Math.max(run.t,clock.sim);
   }
   function map(run,wall){return target(run,wall);}
+  function discard(run,seconds){if(clock&&clock.run===run)clock.sim=Math.max(run.t,clock.sim-seconds);}
   function observe(run,wall){
     if(run.spec.q16===true)return observe16(run,wall);
     if(!clock||clock.run!==run)reset(run,wall,'observe');
@@ -102,7 +103,7 @@
       clock.window=null;clock.scale=1;clock.until=0;clock.sim=run.t;clock.wall=wall;
     }else{clock.scale=slow?slow.scale:1;if(clock.sim<run.t)clock.sim=run.t;}
   }
-  M2.q14Clock=Object.freeze({reset,target,map,observe,inputDone,afterRender,triggerHighlightSlow,snapshot:()=>clock?{wall:clock.wall,sim:clock.sim,scale:clock.recover?clock.recover.from+(1-clock.recover.from)*clamp((clock.wall-clock.recover.start)/100,0,1):clock.scale,until:clock.until,reason:clock.reason,highlightSlow:clock.highlightSlow?Object.assign({},clock.highlightSlow):null,presentation:clock.presentation?Object.assign({},clock.presentation):null,episodes:clock.episodes.map(e=>Object.assign({},e))}:null});
+  M2.q14Clock=Object.freeze({reset,target,map,discard,observe,inputDone,afterRender,triggerHighlightSlow,snapshot:()=>clock?{wall:clock.wall,sim:clock.sim,scale:clock.recover?clock.recover.from+(1-clock.recover.from)*clamp((clock.wall-clock.recover.start)/100,0,1):clock.scale,until:clock.until,reason:clock.reason,highlightSlow:clock.highlightSlow?Object.assign({},clock.highlightSlow):null,presentation:clock.presentation?Object.assign({},clock.presentation):null,episodes:clock.episodes.map(e=>Object.assign({},e))}:null});
   let env=null,ref=null,cursor=0,seen=new Set(),pulse=null,boost=null,force=[],contact=null,trails=[],notices=[],newEvents=[];
   function prepare(run,snap,now,extra){
     if(isQ15(run,snap))return prepare15(run,snap,now,extra);

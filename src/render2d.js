@@ -139,11 +139,8 @@
     opts = opts || {};
     const W = M2.CAMERA.logical_w, Hh = M2.CAMERA.logical_h;
     ctx.fillStyle = COL.grass; ctx.fillRect(0, 0, W, Hh);
-    groundDots(ctx, cam, W, Hh);
-    roadPath(ctx, cam, T);
-    ctx.fillStyle = COL.road; ctx.fill('evenodd');
-    ctx.strokeStyle = COL.edge; ctx.lineWidth = Math.max(2, cam.ppu * 0.06); ctx.stroke();
-    directionMarks(ctx, cam, T);
+    if (opts.staticLayer) staticTrack(ctx, cam, T, W, Hh);
+    else staticDraw(ctx, cam, T, W, Hh);
     drawGates(ctx, cam, T, snap, opts.diag);
     if (!opts.plain && M2.q14Visual) M2.q14Visual.draw2d(ctx, cam, T, snap);
     if (opts.diag) {
@@ -172,5 +169,37 @@
   }
 
   // 车库预览：静态俯视示意
-  M2.render2d = { draw, minimap, COL };
+  function staticDraw(ctx, cam, T, w, h) {
+    groundDots(ctx, cam, w, h);
+    roadPath(ctx, cam, T);
+    ctx.fillStyle = COL.road; ctx.fill('evenodd');
+    ctx.strokeStyle = COL.edge; ctx.lineWidth = Math.max(2, cam.ppu * 0.06); ctx.stroke();
+    directionMarks(ctx, cam, T);
+  }
+  // World-aligned tiles: each tile is baked once at the actual canvas pixel density.
+  // Moving the camera only blits tiles; changing track/zoom/DPR invalidates this cache.
+  let staticCache = { key: '', tiles: new Map(), bakes: 0 };
+  function staticTrack(ctx, cam, T, w, h) {
+    const o = cam.toScreen(0, 0), px = cam.ppu * (cam.q14Center ? cam.q14Center.scale : 1), py = -px * M2.camConst.SIN_E;
+    const tr = ctx.getTransform(), dx = Math.hypot(tr.a, tr.b), dy = Math.hypot(tr.c, tr.d), size = 512, pad = 2;
+    const key = [T.id, T.hash, cam.ppu, px, py, dx, dy].join('|');
+    if (staticCache.key !== key) staticCache = { key, tiles: new Map(), bakes: 0 };
+    for (let iy = Math.floor(-o[1] / size); iy <= Math.floor((h - o[1]) / size); iy++) {
+      for (let ix = Math.floor(-o[0] / size); ix <= Math.floor((w - o[0]) / size); ix++) {
+        const id = ix + ',' + iy; let tile = staticCache.tiles.get(id);
+        if (!tile) {
+          tile = root.document.createElement('canvas');
+          tile.width = Math.ceil((size + pad * 2) * dx); tile.height = Math.ceil((size + pad * 2) * dy);
+          const g = tile.getContext('2d'); g.setTransform(dx, 0, 0, dy, 0, 0);
+          const tc = { ppu: cam.ppu, cx: (ix + .5) * size / px, cy: (iy + .5) * size / py, cyOffPx: 0,
+            toScreen: (x, y) => [x * px - ix * size + pad, y * py - iy * size + pad] };
+          g.fillStyle = COL.grass; g.fillRect(0, 0, size + pad * 2, size + pad * 2);
+          staticDraw(g, tc, T, size + pad * 2, size + pad * 2);
+          staticCache.tiles.set(id, tile); staticCache.bakes++;
+        }
+        ctx.drawImage(tile, pad * dx, pad * dy, size * dx, size * dy, o[0] + ix * size, o[1] + iy * size, size, size);
+      }
+    }
+  }
+  M2.render2d = { draw, minimap, COL, staticStats: () => ({ tiles: staticCache.tiles.size, bakes: staticCache.bakes }) };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
