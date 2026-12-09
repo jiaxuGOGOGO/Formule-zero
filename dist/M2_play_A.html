@@ -11435,17 +11435,19 @@ M2.useTyre13(this.tyre13, this.punch13);
   const lerp = (a, b, k) => a + (b - a) * k;
 
   // ---------- ARC (Active Replaceable Component) part table ----------
+  // Seven drivers: aero, steer, speed, brake, boost, brakeHeat, lampState. No others allowed.
+  // mode: 'rotate' (default, uses pivot/axis/range), 'emissive', 'vertexColor', 'lampState'.
   const ARC_PARTS = Object.freeze([
-    { name: 'RW_FLAP',       pivot: [-0.22, 0, 0.54],   axis: 'y', range: [0, 1.1],      driver: 'aero' },
-    { name: 'FW_FLAP',       pivot: [1.19, 0, 0.09],    axis: 'y', range: [0, 0.95],     driver: 'aero' },
-    { name: 'FENDER_FL',     pivot: [1.0, 0.3, 0.18],   axis: 'z', range: [-0.05, 0.05], driver: 'steer' },
-    { name: 'FENDER_FR',     pivot: [1.0, -0.3, 0.18],  axis: 'z', range: [-0.05, 0.05], driver: 'steer' },
-    { name: 'POD_LOUVER_L',  pivot: [0.5, 0.31, 0.26],  axis: 'x', range: [0, 0.3],      driver: 'speed' },
-    { name: 'POD_LOUVER_R',  pivot: [0.5, -0.31, 0.26], axis: 'x', range: [0, 0.3],      driver: 'speed' },
-    { name: 'DIFF_FLAP',     pivot: [-0.15, 0, 0.05],   axis: 'y', range: [0, 0.4],      driver: 'brake' },
-    { name: 'SPINE',         pivot: [0.1, 0, 0.32],     axis: 'y', range: [-0.02, 0.02], driver: 'yaw' },
-    { name: 'DISC_FR',       pivot: [1.0, 0.3, 0.18],   axis: 'x', range: null,           driver: 'spin' },
-    { name: 'TAIL_BAR',      pivot: [-0.28, 0, 0.21],   axis: 'z', range: [-0.1, 0.1],   driver: 'rain' },
+    { name: 'RW_FLAP',       pivot: [-0.180, 0, 0.500],   axis: 'y', range: [0, 0.35],     driver: 'aero' },
+    { name: 'FW_FLAP',       pivot: [1.190, 0, 0.050],    axis: 'y', range: [0, 0.30],     driver: 'aero' },
+    { name: 'FENDER_FL',     pivot: [1.000, 0.300, 0.280], axis: 'z', range: [-0.35, 0.35], driver: 'steer' },
+    { name: 'FENDER_FR',     pivot: [1.000, -0.300, 0.280],axis: 'z', range: [-0.35, 0.35], driver: 'steer' },
+    { name: 'POD_LOUVER_L',  pivot: [0.500, 0.330, 0.240], axis: 'x', range: [0, 0.45],     driver: 'speed' },
+    { name: 'POD_LOUVER_R',  pivot: [0.500, -0.330, 0.240],axis: 'x', range: [0, 0.45],     driver: 'speed' },
+    { name: 'DIFF_FLAP',     pivot: [-0.200, 0, 0.090],   axis: 'y', range: [0, 0.25],     driver: 'brake' },
+    { name: 'SPINE',         pivot: null,                  axis: null,range: [0.35, 1.0],   driver: 'boost',     mode: 'emissive' },
+    { name: 'DISC_FR',       pivot: null,                  axis: null,range: null,           driver: 'brakeHeat', mode: 'vertexColor', colors: [0xFF6A1A, 0xFFE08A] },
+    { name: 'TAIL_BAR',      pivot: null,                  axis: null,range: [0, 3],         driver: 'lampState', mode: 'lampState' },
   ]);
 
   // ---------- oriented-quad helpers (work on anything with quad(a, b, c, d, col, col2)) ----------
@@ -11810,14 +11812,53 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (opt.arc !== 'off') {
       const showAxes = opt.arc === 'parts';
       parts = {};
+      // shared material for all procedural ARC pieces (merge-friendly)
+      var arcMat = bm.material;   // reuse body material so GPU can batch
       for (const def of ARC_PARTS) {
         var obj;
         if (def.name === 'RW_FLAP') { obj = rwFlap; }
         else if (def.name === 'FW_FLAP') { obj = fwFlap; }
         else {
           obj = new THREE.Group();
-          obj.position.set(def.pivot[0], def.pivot[1], def.pivot[2]);
-          body.add(obj);
+          if (def.pivot) obj.position.set(def.pivot[0], def.pivot[1], def.pivot[2]);
+          // Real geometry: at least 24 triangles per piece
+          if (def.name === 'FENDER_FL' || def.name === 'FENDER_FR') {
+            // Thin curved fender plate (8 quads = 16 tri + 4 caps = 8 tri ≈ 24 tri)
+            var fg = new THREE.BoxGeometry(0.08, 0.005, 0.06, 4, 1, 1);
+            var fm = new THREE.Mesh(fg, arcMat); obj.add(fm);
+          } else if (def.name === 'POD_LOUVER_L' || def.name === 'POD_LOUVER_R') {
+            // Louver: 3 thin slats
+            for (var sl = 0; sl < 3; sl++) {
+              var sg = new THREE.BoxGeometry(0.06, 0.003, 0.03);
+              var sm = new THREE.Mesh(sg, arcMat); sm.position.z = (sl - 1) * 0.035; obj.add(sm);
+            }
+          } else if (def.name === 'DIFF_FLAP') {
+            // Small flap plate
+            var dg = new THREE.BoxGeometry(0.10, 0.004, 0.08, 2, 1, 2);
+            var dm = new THREE.Mesh(dg, arcMat); obj.add(dm);
+          } else if (def.name === 'SPINE') {
+            // Energy spine strip along the back (emissive-driven)
+            var spg = new THREE.BoxGeometry(0.30, 0.012, 0.008, 4, 1, 1);
+            var spMat = new THREE.MeshBasicMaterial({ color: CYAN });
+            var spm = new THREE.Mesh(spg, spMat); spm.position.set(0.1, 0, 0.32); obj.add(spm);
+            obj.userData.arcMat = spMat;
+          } else if (def.name === 'DISC_FR') {
+            // Placeholder — actual discs are on wheel pivots; this is a marker group
+            // We store references to the existing disc meshes for color animation
+            obj.userData.discs = wheels.map(function(w) {
+              return w.children.find(function(c) { return c.geometry && c.geometry.type === 'CylinderGeometry'; });
+            }).filter(Boolean);
+          } else if (def.name === 'TAIL_BAR') {
+            // Tail light bar — reuse lamps[0]
+            obj = lamps[0];
+            obj.userData.arcLightMat = lightMat;
+          }
+          if (def.name !== 'TAIL_BAR') {
+            // Parent assignment per contract
+            if (def.name === 'FENDER_FL') pivots[0].add(obj);
+            else if (def.name === 'FENDER_FR') pivots[1].add(obj);
+            else body.add(obj);
+          }
         }
         if (showAxes) obj.add(makeAxisHelper(THREE, 0.05));
         obj.name = def.name;
@@ -11839,25 +11880,55 @@ M2.useTyre13(this.tyre13, this.punch13);
     return f;
   }
 
-  // ---------- public: animateParts (table-driven rotation mapping) ----------
-  /* drivers = { aero: 0..1, steer: -1..1, speed: 0..1, brake: 0..1, yaw: -1..1, spin: radians, rain: 0..1 }
-   * Reads ARC_PARTS and maps each driver value to rotation[axis] on the corresponding part.
-   * range === null  → rotation = raw driver value (e.g. spin = wheel angle in radians)
-   * range === [a,b] → rotation = lerp(a, b, driver_value)   (driver_value is clamped 0..1 for unsigned, -1..1 for signed) */
+  // ---------- public: animateParts (table-driven, seven drivers) ----------
+  /* drivers = { aero: 0..1, steer: rad (±0.35), speed: m/s (0..80), brake: 0..1, boost: 0..1, brakeHeat: 0..1, lampState: 0|1|2|3 }
+   * Curves:
+   *   aero 1→0: flaps flatten (open); 0→1: flaps up (closed). range maps t directly.
+   *   speed 25→45 m/s: louvers 0→full open. Mapped: t = clamp((speed-25)/20, 0, 1).
+   *   steer: fenders 1:1 from steering angle. t = raw rad, range = [-0.35, 0.35].
+   *   brake > 0.6: diffuser depresses. t = clamp((brake-0.6)/0.4, 0, 1).
+   *   boost: spine emissive intensity lerp(0.35, 1.0, boost).
+   *   brakeHeat: disc vertex color lerp(#FF6A1A, #FFE08A, brakeHeat).
+   *   lampState: tail light 0=dark red, 1=brake red, 2=energy cyan, 3=low-energy flash. */
   function animateParts(car, drivers) {
     if (!car || !car.parts) return;
     const p = car.parts, d = drivers || {};
     for (const def of ARC_PARTS) {
-      const obj = p[def.name];
-      if (!obj) continue;
-      const v = d[def.driver];
-      if (v == null) continue;
-      if (def.range === null) {
-        obj.rotation[def.axis] = v;
+      const obj = p[def.name]; if (!obj) continue;
+      const raw = d[def.driver];
+      if (raw == null) continue;
+
+      if (def.mode === 'emissive') {
+        // SPINE: boost drives emissive intensity
+        var mat = obj.userData && obj.userData.arcMat;
+        if (mat) { var intensity = lerp(def.range[0], def.range[1], clamp(raw, 0, 1)); mat.color.setHex(CYAN); mat.opacity = intensity; }
+      } else if (def.mode === 'vertexColor') {
+        // DISC_FR: brakeHeat drives disc color
+        var discs = obj.userData && obj.userData.discs;
+        if (discs) {
+          var t = clamp(raw, 0, 1);
+          var r1 = 0xFF, g1 = 0x6A, b1 = 0x1A, r2 = 0xFF, g2 = 0xE0, b2 = 0x8A;
+          var cr = Math.round(r1 + (r2 - r1) * t), cg = Math.round(g1 + (g2 - g1) * t), cb = Math.round(b1 + (b2 - b1) * t);
+          var hx = (cr << 16) | (cg << 8) | cb;
+          for (var di = 0; di < discs.length; di++) if (discs[di] && discs[di].material) discs[di].material.color.setHex(raw > 0.01 ? hx : 0x8d939c);
+        }
+      } else if (def.mode === 'lampState') {
+        // TAIL_BAR: lampState 0=dark red, 1=brake red, 2=energy cyan, 3=low-energy flash
+        var lm = obj.userData && obj.userData.arcLightMat;
+        if (lm) {
+          var state = Math.round(clamp(raw, 0, 3));
+          if (state === 0) lm.color.setHex(0x5a1010);
+          else if (state === 1) lm.color.setHex(0xff2020);
+          else if (state === 2) lm.color.setHex(0x35d7e6);
+          else lm.color.setHex(Math.random() > 0.5 ? 0xff2020 : 0x5a1010);   // flash
+        }
       } else {
-        var t = v;
-        if (def.range[0] < 0) t = clamp(t, -1, 1) * 0.5 + 0.5;   // signed drivers: -1..1 → 0..1
-        else t = clamp(t, 0, 1);
+        // Rotation-driven parts
+        var t;
+        if (def.driver === 'speed') t = clamp((raw - 25) / 20, 0, 1);           // 25→45 m/s → 0→1
+        else if (def.driver === 'brake') t = clamp((raw - 0.6) / 0.4, 0, 1);    // >0.6 to depress
+        else if (def.driver === 'steer') t = clamp(raw / 0.35, -1, 1) * 0.5 + 0.5; // ±0.35 rad → 0..1
+        else t = clamp(raw, 0, 1);                                               // aero: 0..1 direct
         obj.rotation[def.axis] = lerp(def.range[0], def.range[1], t);
       }
     }
@@ -13580,7 +13651,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"3faa332cdf1a","built_at_utc":"2026-12-09T08:47:14Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"9b28d924e7a5","built_at_utc":"2026-12-09T08:57:39Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
