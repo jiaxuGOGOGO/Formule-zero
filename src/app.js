@@ -3044,8 +3044,8 @@
       q18fs.interpOn = visual !== snap;
       cam.ersKey = !!(r2.Hs && r2.Hs.ShiftLeft); cam.update(visual, r2.T, dtWall, r2.spec.run_id);   // impl-12 P4b：电推键按住（只用于电推脉冲的触发）
       const live0 = driving && !paused;
-      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on') M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现）
-      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
+      if (M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && Q18F['q18.s1.cmp']) M2.r13Cmp.frame(r2, snap, { live: !!live0, ghost: Q18F['q18.0.ghost'], ghostSlice: Q18F['q18.1.ghostSlice'] });   // R13 可比层（只读快照；纯表现；q18.s1.cmp 开关）
+      const ghost13 = M2.r13Cmp && r2.spec.q18_cmp13 === 'on' && Q18F['q18.s1.cmp'] && live0 && Q18F['q18.0.ghost'] ? M2.r13Cmp.ghostPose(r2, snap) : null;
       const ghost = !Q18F['q18.0.ghost'] ? null : ghost13 || (live0 && view.ghost && ins && ins.on && snap.mode === 'practice' && snap.phase === 'RUNNING' ? ins.ghost(snap.curLapT) : null) || (live0 ? fbGhostPose(r2, snap) : null);   // impl-13：影子车（缺省关，null 与上一版相同）
       if (!r2.spec.q15 && M2.q12Feedback) M2.q12Feedback.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d });
       if (M2.q14UI) M2.q14UI.tick(r2, snap, now, { live: !!live0, cam, tone, view, use3d, sprintReady: q12SprintReady(r2, snap), keys: Object.fromEntries(Object.keys(S.binds).map(k => [k, codeName(S.binds[k])])) });
