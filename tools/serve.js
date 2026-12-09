@@ -10,7 +10,7 @@ const PORT = 8080;
 const srv = http.createServer((req, res) => {
   let url = decodeURIComponent(req.url.split('?')[0]);
   if (url === '/') url = '/index.html';
-  const fp = path.join(__dirname, url);
+  const fp = path.join(__dirname, '..', url);
   const ext = path.extname(fp).slice(1);
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); res.end('Not found: ' + url); return; }
