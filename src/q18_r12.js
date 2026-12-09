@@ -112,7 +112,7 @@
     const mu = c.mu > 0 ? c.mu : P.grip, lim = v > 1 ? Math.min(dmax, Math.atan(P.wheelbase * 0.98 * mu / (v * v))) : dmax;
     wantD = clamp(wantD, -lim, lim);
     if (c.beta) wantD = clamp(wantD - M2.SLIDE.steer_couple * c.beta, -dmax, dmax);
-    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; self-mode / finished -> legacy autopilot pedals
+    const N12 = NEW12(r), L12 = L12of(r), coast = PED13(r) === 'coast' && (!r.q18f || r.q18f['q18.s2.coast'] !== false) && S.mode === 'drive' && !c.finished;   // R13: coast only for the driving, unfinished player; q18.s2.coast=false -> legacy auto pedals
     if (N12) { if (S.ol > 0) wantD *= 1 - L12.steerCut * S.ol * (L12.steerRampS > 0 ? clamp((S.olT || 0) / L12.steerRampS, 0, 1) : 1); }   // EXP-07A understeer; R13 soft: the cut ramps in over steerRampS after onset
     else if (S.lock > 0) wantD *= 0.35;
     const rate = dmax / P.t_build_s * (Sk ? D.steerS : 1);
