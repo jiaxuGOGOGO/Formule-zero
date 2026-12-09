@@ -13482,7 +13482,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"388760525b7c","built_at_utc":"2026-12-09T07:53:54Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"dd97f23c9fc6","built_at_utc":"2026-12-09T07:57:49Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -21510,6 +21510,10 @@ M2.useTyre13(this.tyre13, this.punch13);
     fitR();
     while (scr === 'garage' && !paused && d.right && rCompact < 2 && pr.scrollHeight > pr.clientHeight + 1) { rCompact += 1; setHtml('pR', d.right()); pr.style.fontSize = ''; fitR(); }
     setHtml('crumb', { title: '', mode: '标题 › 模式', garage: '标题 › 模式 › 车库', tunnel: '标题 › 模式 › 车库 › 风洞', settings: '设置', keys: '设置 › 按键设置', help: '操作说明', result: '模式 › 车库 › 驾驶 › 结果', ended: '' }[scr] || (paused ? '驾驶 › 暂停' : ''));
+    // Mouse click support for menu items
+    for (const btn of $('pL').querySelectorAll('button.mi[data-i]')) {
+      btn.onclick = function() { const i = +this.getAttribute('data-i'); S.focus[curFocusKey()] = i; activate(i, 'enter'); };
+    }
   }
   function pauseRight(run) {
     const p = run.snapshot().cars.find(c => c.isPlayer), extra = rule14Html(p, true);
@@ -21590,7 +21594,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     if (S.capture) {   // 按键设置：捕获下一个按键
       if (e.repeat) return;
       if (e.code === 'Escape') S.capture = null;
-      else if (BIND_FORBIDDEN.test(e.code)) sev('bind_rejected', { code: e.code });
+      else if (BIND_FORBIDDEN.test(e.code)) { sev('bind_rejected', { code: e.code }); popMsg(codeName(e.code) + ' 不可绑定（系统保留键）', 'warn', '', 2000); }
       else { setBind(S.capture, e.code); S.capture = null; }
       render(); return;
     }

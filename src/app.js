@@ -1949,6 +1949,10 @@
     fitR();
     while (scr === 'garage' && !paused && d.right && rCompact < 2 && pr.scrollHeight > pr.clientHeight + 1) { rCompact += 1; setHtml('pR', d.right()); pr.style.fontSize = ''; fitR(); }
     setHtml('crumb', { title: '', mode: '标题 › 模式', garage: '标题 › 模式 › 车库', tunnel: '标题 › 模式 › 车库 › 风洞', settings: '设置', keys: '设置 › 按键设置', help: '操作说明', result: '模式 › 车库 › 驾驶 › 结果', ended: '' }[scr] || (paused ? '驾驶 › 暂停' : ''));
+    // Mouse click support for menu items
+    for (const btn of $('pL').querySelectorAll('button.mi[data-i]')) {
+      btn.onclick = function() { const i = +this.getAttribute('data-i'); S.focus[curFocusKey()] = i; activate(i, 'enter'); };
+    }
   }
   function pauseRight(run) {
     const p = run.snapshot().cars.find(c => c.isPlayer), extra = rule14Html(p, true);
@@ -2029,7 +2033,7 @@
     if (S.capture) {   // 按键设置：捕获下一个按键
       if (e.repeat) return;
       if (e.code === 'Escape') S.capture = null;
-      else if (BIND_FORBIDDEN.test(e.code)) sev('bind_rejected', { code: e.code });
+      else if (BIND_FORBIDDEN.test(e.code)) { sev('bind_rejected', { code: e.code }); popMsg(codeName(e.code) + ' 不可绑定（系统保留键）', 'warn', '', 2000); }
       else { setBind(S.capture, e.code); S.capture = null; }
       render(); return;
     }
