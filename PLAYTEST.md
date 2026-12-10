@@ -50,3 +50,4 @@ npx serve . -l 8080
 - **build.id 变更**：`9b28d924e7a5` → `e6ef8a5ed609`（接线 `?arc=` 开关 + 存储 parts 引用） → `2146c8b7a721`（修复 E 键 player 模式不触发 pulse） → `e3de9afc1f4d`（接线 animateParts 7 驱动量 + SPINE emissiveIntensity + HUD ARC/build 标签 + 断言门扩展）。旧最好圈会被隔离一次。
 - **steer / FENDER 翼子板**：正常驾驶中 FENDER 只有约 ±4° 的摆动（对应 delta ≈ ±0.07 rad），因为前轮转角被 R12 steering assist（sa.cap）根据抓地力和弯速动态限幅。这不是 bug——合约 range ±0.35 rad（±20°）对应的是物理极限转角（delta_max ≈ 0.464 rad），只有极低速（< 3 m/s）停车打满方向时才接近。映射曲线 `clamp(delta / 0.35)` 是正确的，不打算放大。
 - **合并后观察（不阻塞合并）**：① 同会话 `?arc=parts` vs `?arc=off` 对照（确认件可见差异是纯视觉）；② animateParts 每帧调用是否有性能退化（draw_ms）。停止条件：在一次真实会话里看不出差异就结案，不再追。
+- **当前状态**：主线 r13-feel 合并完成（`7cbcbb0`→`待提交`），build.id `e3de9afc1f4d`，待实机验收。
