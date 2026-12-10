@@ -43,6 +43,18 @@ npx serve . -l 8080
 ```
 然后打开 `http://localhost:8080/dist/M2_play.html?laps=3`
 
+## negctl（负控制 3/3）
+
+防止"页面录、页面比"自证。三条均在 HEAD=ccfea63 源码基础上执行，改动不 commit，跑完立刻 `git checkout` 恢复。
+
+| # | 改动 | 文件:行 | 改前 → 改后 | 命令 | 期望 | 实际 | 通过 |
+|---|------|---------|-------------|------|------|------|------|
+| 1 | 纯视觉：尾灯熄灭色 | `src/render3d.js:780` | `0x5a1010` → `0x5a1011` | `node tools/build.js && node qa/regress.cjs` | golden_hash PASS（simHash 不变） | `PASS — all 7 checkpoints match` | Yes |
+| 2 | 物理常量：轮胎抓地 | `src/config.js:55` | `grip: 10.0` → `grip: 10.1` | `node tools/build.js && node qa/regress.cjs` | golden_hash FAIL（simHash 变） | `FAIL at tick_600: expected 3163664862 got 1163060956` | Yes |
+| 3 | golden 篡改 | `golden/page-golden.json:6` | `tick_600: 3163664862` → `3163664863` | `node qa/regress.cjs` | FAIL **at tick_600**（精确到该检查点） | `FAIL at tick_600: expected 3163664863 got 3163664862` | Yes |
+
+结论：simHash 只覆盖物理状态（x,y,th,delta,v,s,lat,out,en.E,pedal,passes,lap），视觉改动不影响；golden 单值篡改能在对应检查点精确报红。negctl=3/3。
+
 ## 已知事项
 - **最好圈隔离**：每次构建（build.id 变更）后，之前的最好圈记录会被隔离（不显示、不排名）。这是 r13_cmp 的设计行为——不同构建的成绩不可比。首次跑完一圈后会建立新的最好圈基线。
 - **?arc=parts**：地址栏加此参数可看到十个可动件的枢轴坐标轴（红=x 绿=y 蓝=z），用于核对挂点。

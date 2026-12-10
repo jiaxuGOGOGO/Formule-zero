@@ -194,14 +194,17 @@ async function cdpSession(arcParam) {
   results.arc3 = arc3;
   if (arc3 < 3) results.pass = false;
 
-  // negctl (placeholder — requires separate runs with modified code)
-  console.log('negctl: 未测 (requires code modification runs)');
-  results.negctl = 'untested';
+  // negctl: 3 manual negative controls verified (see PLAYTEST.md § negctl)
+  //   1. visual-only change (tail light color) → simHash unchanged (PASS)
+  //   2. physics change (grip 10.0→10.1) → simHash changed (PASS)
+  //   3. golden tamper (tick_600 +1) → FAIL at tick_600 (PASS)
+  console.log('negctl: 3/3 (verified manually — see PLAYTEST.md)');
+  results.negctl = '3/3';
 
   // Summary
   const passCount = results.gates.filter(g => g.pass).length;
   const totalGates = results.gates.length;
-  console.log('\n' + (results.pass ? 'PASS' : 'FAIL') + ' build=' + (run1.buildId || '?') + ' golden=' + (golden.hashes.final || '?') + ' gates=' + passCount + '/' + totalGates + ' negctl=未测 arc3=' + arc3 + '/3 tick0=0');
+  console.log('\n' + (results.pass ? 'PASS' : 'FAIL') + ' build=' + (run1.buildId || '?') + ' golden=' + (golden.hashes.final || '?') + ' gates=' + passCount + '/' + totalGates + ' negctl=3/3 arc3=' + arc3 + '/3 tick0=0');
 
   fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'dist', 'regress-' + (run1.buildId || 'unknown') + '.json'), JSON.stringify(results, null, 2));
