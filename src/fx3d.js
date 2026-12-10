@@ -17,7 +17,11 @@
 (function (root) {
   'use strict';
   const M2 = root.M2;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+  // Seeded PRNG for deterministic FX (mulberry32)
+  let _fxSeed = 0x12345678;
+  const fxRandom = () => { _fxSeed |= 0; _fxSeed = _fxSeed + 0x6D2B79F5 | 0; let t = Math.imul(_fxSeed ^ _fxSeed >>> 15, 1 | _fxSeed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const rnd = (a, b) => a + fxRandom() * (b - a);
   const C = M2.FX3D = (M2.deepFreeze || (o => o))({
     levels: ['style', 'simple', 'off'], default_level: 'style',
     particles: 480, streaks: 380, trail_points: 26, trail_step: 0.36, max_cars: 6, skid_quads: 900,
@@ -226,22 +230,22 @@
           S.lastRear = rw;
           const rk = c.spin ? 1 : Math.max(clamp((ab - 0.07) / 0.3, 0, 1), spinW ? clamp(((c.ur || 0) - 1.06) / 0.4, 0.25, 0.8) : 0);
           if (rk > 0 && v > 0.8) { S.acc.rsmoke = (S.acc.rsmoke || 0) + Math.max(ds, 0.6 * dt * 8); let n = 0; const step = 0.9 - 0.5 * rk;
-            while (S.acc.rsmoke > step && n++ < 3) { S.acc.rsmoke -= step; const w = rw[Math.random() < 0.5 ? 0 : 1], tc = style ? (TINT[{ T1: 0xe5322b, T0: 0xe6c21f, T2: 0xf2f2f2 }[c.tyre] || L.tyreBand] || [1, 1, 1]) : [0.86, 0.86, 0.88];
+            while (S.acc.rsmoke > step && n++ < 3) { S.acc.rsmoke -= step; const w = rw[fxRandom() < 0.5 ? 0 : 1], tc = style ? (TINT[{ T1: 0xe5322b, T0: 0xe6c21f, T2: 0xf2f2f2 }[c.tyre] || L.tyreBand] || [1, 1, 1]) : [0.86, 0.86, 0.88];
               emit({ x: w[0], y: w[1], z: 0.25, vx: -Math.cos(c.th) * v * 0.18 + rnd(-0.8, 0.8), vy: -Math.sin(c.th) * v * 0.18 + rnd(-0.8, 0.8), vz: rnd(0.4, 1.0), life: rnd(0.6, 1.0), s0: 0.6 + 0.5 * rk, s1: 1.5 + 1.4 * rk, r: tc[0], g: tc[1], b: tc[2], a: (style ? 0.9 : 0.5) * A, frame: style ? 1 : 0, hold: 0.45 }); fx.count.smoke++; } }
           else S.acc.rsmoke = 0;
           if ((slip > 0.06 || lockOn) && v > 1) { S.acc.smoke += ds; let n = 0;
-            while (S.acc.smoke > (lockOn ? 0.3 : 0.55) && n++ < 3) { S.acc.smoke -= lockOn ? 0.3 : 0.55; const w = fw[Math.random() < 0.5 ? 0 : 1], k = lockOn ? 1 : clamp(slip, 0, 1), tc = style ? (TINT[{ T1: 0xe5322b, T0: 0xe6c21f, T2: 0xf2f2f2 }[c.tyre] || L.tyreBand] || [1, 1, 1]) : [0.86, 0.86, 0.88];
+            while (S.acc.smoke > (lockOn ? 0.3 : 0.55) && n++ < 3) { S.acc.smoke -= lockOn ? 0.3 : 0.55; const w = fw[fxRandom() < 0.5 ? 0 : 1], k = lockOn ? 1 : clamp(slip, 0, 1), tc = style ? (TINT[{ T1: 0xe5322b, T0: 0xe6c21f, T2: 0xf2f2f2 }[c.tyre] || L.tyreBand] || [1, 1, 1]) : [0.86, 0.86, 0.88];
               emit({ x: w[0], y: w[1], z: 0.3, vx: -co * v * 0.12 + rnd(-0.6, 0.6), vy: -sn * v * 0.12 + rnd(-0.6, 0.6), vz: rnd(0.5, 1.1), life: rnd(0.5, 0.85), s0: 0.55 + 0.4 * k, s1: 1.3 + 1.0 * k, r: tc[0], g: tc[1], b: tc[2], a: (style ? 0.92 : 0.5) * A, frame: style ? 1 : 0, hold: 0.45 }); fx.count.smoke++; } }
           else S.acc.smoke = 0;
           // ---- 草地尘团 ----
           if (c.out > 0 && v > 1) { S.acc.dust += ds; let n = 0;
-            while (S.acc.dust > 0.8 - 0.1 * c.out && n++ < 3) { S.acc.dust -= 0.8 - 0.1 * c.out; const w = rw[Math.random() < 0.5 ? 0 : 1];
+            while (S.acc.dust > 0.8 - 0.1 * c.out && n++ < 3) { S.acc.dust -= 0.8 - 0.1 * c.out; const w = rw[fxRandom() < 0.5 ? 0 : 1];
               emit({ x: w[0], y: w[1], z: 0.25, vx: -co * v * 0.15 + rnd(-0.7, 0.7), vy: -sn * v * 0.15 + rnd(-0.7, 0.7), vz: rnd(0.4, 0.9), life: rnd(0.6, 0.95), s0: 0.6, s1: style ? 1.9 : 1.3, r: 0.72, g: 0.58, b: 0.38, a: (style ? 0.9 : 0.55) * A, frame: style ? 1 : 0, hold: 0.4 }); fx.count.dust++; } }
           // ---- impl-9 雨天：后轮水雾（积水越深、车速越快越浓；跟在后面的车会被它挡住视线） ----
           const wl = snap.weather ? (c.wloc != null ? c.wloc : snap.weather.W) : 0;
           // 浏览器检查（impl9_09）：原密度（每 0.45 单位一团、不透明度 0.55）在 14 单位/秒时叠成一整块白，盖住自己的车和路面 → 改成稀一点、薄一点的雾（仍能挡住紧跟的后车视线）
           if (wl > 0.25 && v > 6 && !c.pit) { S.acc.spray = (S.acc.spray || 0) + ds * clamp((wl - 0.25) / 0.5, 0, 1) * clamp((v - 6) / 8, 0.2, 1); let n = 0;
-            while (S.acc.spray > 0.9 && n++ < 2) { S.acc.spray -= 0.9; const w = rw[Math.random() < 0.5 ? 0 : 1], k = clamp(v / 18, 0, 1);
+            while (S.acc.spray > 0.9 && n++ < 2) { S.acc.spray -= 0.9; const w = rw[fxRandom() < 0.5 ? 0 : 1], k = clamp(v / 18, 0, 1);
               emit({ x: w[0], y: w[1], z: 0.2, vx: co * v * 0.55 + rnd(-0.8, 0.8), vy: sn * v * 0.55 + rnd(-0.8, 0.8), vz: rnd(0.3, 0.9), life: rnd(0.35, 0.6), s0: 0.45 + 0.3 * k, s1: (style ? 1.7 : 1.3) + 0.9 * k,
                      r: 0.86, g: 0.89, b: 0.93, a: (style ? 0.26 : 0.2) * A, frame: style ? 1 : 0, hold: 0.25, drag: 0.94 }); fx.count.spray++; } }
           else S.acc.spray = 0;
@@ -273,7 +277,7 @@
           } else S.fl.visible = false;
           // ---- 传动：转速上限回火 ----
           if (cut > C.rev_cut_min) { S.pop += dt * lerp(C.pop_rate[0], C.pop_rate[1], clamp(cut, 0, 1));
-            if (S.pop >= 1) { S.pop = 0; S.flash = 0.09; const e = W(-0.36, Math.random() < 0.5 ? 0.09 : -0.09);
+            if (S.pop >= 1) { S.pop = 0; S.flash = 0.09; const e = W(-0.36, fxRandom() < 0.5 ? 0.09 : -0.09);
               emit({ x: e[0], y: e[1], z: 0.22, life: 0.17, s0: 2.3, s1: 0.8, r: 1, g: 0.85, b: 0.45, a: 0.95 * A, frame: 0, add: 0.7 });
               for (let k = 0; k < 6; k++) emit({ x: e[0], y: e[1], z: 0.22, vx: -co * rnd(2, 6) + rnd(-2, 2), vy: -sn * rnd(2, 6) + rnd(-2, 2), vz: rnd(0.3, 1.4), life: rnd(0.2, 0.38), s0: 0.36, s1: 0.1, r: 1, g: 0.7, b: 0.25, a: A, frame: 0, add: 0.8 });
               fx.count.pop++; if (c.isPlayer) fx.out.pop++; } }
@@ -320,7 +324,7 @@
               streak(p.x + co * u - sn * l, p.y + sn * u + co * l, rnd(0.35, 0.95), co, sn, (1.2 + 1.8 * draft) * (strong ? 1.35 : 1), strong ? 0.14 : 0.06, 0.45, 0.92, 1, strong ? Math.min(0.95, 0.5 + 0.5 * draft) : 0.3 + 0.5 * draft, 0.6, strong ? 0.65 : 0.4, 0.28, 0.3);
               if (strong && NS) wakeSlots.set((si + NS - 1) % NS, 0.3 + 0.5 * draft); fx.count.draft++; } }
           if (sp > 0.02) { fx.speedAcc = (fx.speedAcc || 0) + ds * sp; let n = 0;
-            while (fx.speedAcc > 0.8 && n++ < 3) { fx.speedAcc -= 0.8; const u = rnd(4, 11), l = (Math.random() < 0.5 ? -1 : 1) * rnd(1.5, 4.6);
+            while (fx.speedAcc > 0.8 && n++ < 3) { fx.speedAcc -= 0.8; const u = rnd(4, 11), l = (fxRandom() < 0.5 ? -1 : 1) * rnd(1.5, 4.6);
               streak(p.x + co * u - sn * l, p.y + sn * u + co * l, rnd(0.08, 0.5), co, sn, 1.0 + 2.6 * sp, 0.045, 1, 1, 1, 0.14 + 0.3 * sp, 0.5, 0, 0.3, 0.3); fx.count.speed++; } }
           // Q18 R9.5 (snap.r7.r8.r9 only, presentation): a committed late-braker (move 'dive' / player divebomb) braking hard
           // throws titanium sparks from the floor (short bright additive streaks + embers behind the car); a car leaving a corner

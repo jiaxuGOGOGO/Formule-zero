@@ -1,5 +1,5 @@
 /* M2 car3d — presentation-only procedural FIA-2026-style Formula 1 car (active aero) for render3d.js.
- * Never reads or writes simulation state. No external assets, no textures, no randomness.
+ * Never reads or writes simulation state. No external assets, no textures.
  * Car-local axes: x forward, y left, z up. Rear axle x = 0, front axle x = 1. Ground z = 0, nothing below z = 0.03.
  * Static bodywork = ONE merged vertex-colour mesh (built with render3d's GB). Separate meshes only for:
  *   rear-wing upper flap (rwFlap), front-wing flap (fwFlap), rain lights (lamps), wheels (+ their band / brake disc children).
@@ -524,7 +524,7 @@
           if (state === 0) lm.color.setHex(0x5a1010);
           else if (state === 1) lm.color.setHex(0xff2020);
           else if (state === 2) lm.color.setHex(0x35d7e6);
-          else lm.color.setHex(Math.random() > 0.5 ? 0xff2020 : 0x5a1010);   // flash
+          else { var phase = (typeof raw === 'number' && raw > 3) ? raw : 3; lm.color.setHex(Math.floor(phase * 4) % 2 === 0 ? 0xff2020 : 0x5a1010); }   // deterministic flash driven by fractional lampState (3.xxx = tick phase)
         }
       } else {
         // Rotation-driven parts

@@ -27,6 +27,7 @@
                rl: null, rlShown: 0, wet: null, rain: null, wxKey: null, cloud: 0 };   // impl-9：走线色带、湿路覆盖层、雨丝、天色
 
   function mulberry(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  const rainRng = mulberry(0x52A10042);   // deterministic rain streak PRNG
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -586,10 +587,10 @@
     const R = st.rain, u = R.userData, d = u.d, a = R.geometry.attributes.position.array;
     const h = Math.max(14, P.dist * 0.95), top = clamp(P.pz * 0.7, 6, 30), cx = P.tx, cy = P.ty, vz = 30, wx = 3, wy = -1.5, len = 0.045, W2 = 2 * h;
     const wrap = (q, c0) => c0 + (((q - c0 + h) % W2) + W2) % W2 - h;
-    if (!u.init) { for (let i = 0; i < N; i++) { d[i * 3] = cx + (Math.random() * 2 - 1) * h; d[i * 3 + 1] = cy + (Math.random() * 2 - 1) * h; d[i * 3 + 2] = Math.random() * top; } u.init = true; }
+    if (!u.init) { for (let i = 0; i < N; i++) { d[i * 3] = cx + (rainRng() * 2 - 1) * h; d[i * 3 + 1] = cy + (rainRng() * 2 - 1) * h; d[i * 3 + 2] = rainRng() * top; } u.init = true; }
     const n = Math.round(N * clamp(rain, 0, 1));
     for (let i = 0; i < n; i++) { let x = d[i * 3] + wx * dt, y = d[i * 3 + 1] + wy * dt, z = d[i * 3 + 2] - vz * dt;
-      if (z < 0 || z > top + 1) { z = z < 0 ? z + top : Math.random() * top; x = cx + (Math.random() * 2 - 1) * h; y = cy + (Math.random() * 2 - 1) * h; }
+      if (z < 0 || z > top + 1) { z = z < 0 ? z + top : rainRng() * top; x = cx + (rainRng() * 2 - 1) * h; y = cy + (rainRng() * 2 - 1) * h; }
       x = wrap(x, cx); y = wrap(y, cy); d[i * 3] = x; d[i * 3 + 1] = y; d[i * 3 + 2] = z;
       a[i * 6] = x; a[i * 6 + 1] = y; a[i * 6 + 2] = z; a[i * 6 + 3] = x - wx * len; a[i * 6 + 4] = y - wy * len; a[i * 6 + 5] = z + vz * len; }
     R.geometry.attributes.position.needsUpdate = true; R.geometry.setDrawRange(0, n * 2); R.material.opacity = 0.22 + 0.3 * rain; R.visible = true;
@@ -788,7 +789,8 @@
         const V = snap.r11, en = c.en || {};
         const boostVal = (c.isPlayer && V && V.pulse > 0) ? 1 : (en.q18Boost ? 1 : 0);
         const brakeVal = (c.pedal === 'brake' || (c.ctrl && c.ctrl.pedal === 'brake')) ? Math.max(0.6, 1) : 0;
-        const lampVal = braking ? 1 : (c.otOn > 0 || (c.isPlayer && V && V.pulse > 0) ? 2 : (en.E != null && en.E < 0.05 * (en.cap || 1) ? 3 : 0));
+        const lampBase = braking ? 1 : (c.otOn > 0 || (c.isPlayer && V && V.pulse > 0) ? 2 : (en.E != null && en.E < 0.05 * (en.cap || 1) ? 3 : 0));
+        const lampVal = lampBase === 3 ? 3 + ((snap.k || 0) % 7) / 7 : lampBase;   // flash: fractional part encodes tick-based phase for deterministic flicker
         M2.car3d.animateParts(o, {
           aero: o.flapOpen || 0,
           steer: c.delta || 0,

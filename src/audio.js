@@ -138,7 +138,7 @@
     /* 过门 / 完成一圈提示 */
     tick(lap) { this._blip('sine', lap ? FX.tick_f_lap : FX.tick_f_gate, lap ? FX.tick_f_lap : FX.tick_f_gate, FX.tick_gain, FX.tick_tau); }
     /* 转速上限回火 */
-    pop() { this._blip('square', FX.pop_f0 * (0.85 + 0.3 * Math.random()), FX.pop_f1, FX.pop_gain, FX.pop_tau); }
+    pop() { const _s = (this._popSeed = ((this._popSeed || 0x9E3779B9) + 0x6D2B79F5) | 0); const _r = ((Math.imul(_s ^ _s >>> 15, 1 | _s) + Math.imul((_s ^ _s >>> 7), 61 | _s) ^ _s) >>> 0) / 4294967296; this._blip('square', FX.pop_f0 * (0.85 + 0.3 * _r), FX.pop_f1, FX.pop_gain, FX.pop_tau); }
     /* 完成一次计入的超越 */
     chime() { if (!this.ctx || !this.enabled) return; this._blip('triangle', FX.chime_f[0], FX.chime_f[0], FX.chime_gain, FX.chime_tau);
       const self = this; setTimeout(() => self._blip('triangle', FX.chime_f[1], FX.chime_f[1], FX.chime_gain, FX.chime_tau), FX.chime_gap_s * 1000); }

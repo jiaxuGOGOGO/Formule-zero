@@ -56,9 +56,10 @@
     const slice = () => {   // 主线程切片：每次最多 6 ms 墙钟，剩下的留给画面
       ctl.mode = 'slice';
       let sh; try { sh = new Shadow(spec, { trace: wantTrace }); } catch (e) { ctl.err = String(e && e.message || e); return; }
+      const STEPS_PER_SLICE = 720;   // deterministic: ~6 ms worth at typical speed, replaces Date.now budget
       const tick = () => {
-        if (ctl.stopped) return; const t1 = Date.now();
-        try { while (!sh.end && Date.now() - t1 < 6) { for (const r of sh.advance(250)) { ctl.laps.push(r); if (onLap) onLap(r); } } } catch (e) { ctl.err = String(e && e.message || e); return; }
+        if (ctl.stopped) return; let steps = 0;
+        try { while (!sh.end && steps < STEPS_PER_SLICE) { for (const r of sh.advance(250)) { ctl.laps.push(r); if (onLap) onLap(r); } steps++; } } catch (e) { ctl.err = String(e && e.message || e); return; }
         if (sh.end) { for (const r of sh.advance(0)) { ctl.laps.push(r); if (onLap) onLap(r); } if (sh.trace) ctl.trace = sh.trace; fin(sh.result()); } else setTimeout(tick, 8);
       };
       setTimeout(tick, 0);
