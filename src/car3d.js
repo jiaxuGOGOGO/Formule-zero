@@ -424,11 +424,18 @@
             var fg = new THREE.BoxGeometry(0.08, 0.005, 0.06, 4, 1, 1);
             var fm = new THREE.Mesh(fg, arcMat); obj.add(fm);
           } else if (def.name === 'POD_LOUVER_L' || def.name === 'POD_LOUVER_R') {
-            // Louver: 3 thin slats
+            // Louver: 3 thin slats merged into one mesh (saves 2 draw calls per car)
+            var lGB = new GB();
             for (var sl = 0; sl < 3; sl++) {
-              var sg = new THREE.BoxGeometry(0.06, 0.003, 0.03);
-              var sm = new THREE.Mesh(sg, arcMat); sm.position.z = (sl - 1) * 0.035; obj.add(sm);
+              var oz = (sl - 1) * 0.035, hx = 0.03, hy = 0.0015, hz = 0.015;
+              lGB.quad([hx,hy,oz+hz],[-hx,hy,oz+hz],[-hx,hy,oz-hz],[hx,hy,oz-hz], CARBON);
+              lGB.quad([-hx,-hy,oz+hz],[hx,-hy,oz+hz],[hx,-hy,oz-hz],[-hx,-hy,oz-hz], CARBON);
+              lGB.quad([hx,-hy,oz-hz],[hx,hy,oz-hz],[-hx,hy,oz-hz],[-hx,-hy,oz-hz], CARBON);
+              lGB.quad([hx,hy,oz+hz],[-hx,hy,oz+hz],[-hx,-hy,oz+hz],[hx,-hy,oz+hz], CARBON);
+              lGB.quad([hx,hy,oz-hz],[hx,hy,oz+hz],[hx,-hy,oz+hz],[hx,-hy,oz-hz], CARBON);
+              lGB.quad([-hx,hy,oz+hz],[-hx,hy,oz-hz],[-hx,-hy,oz-hz],[-hx,-hy,oz+hz], CARBON);
             }
+            var lm = lGB.mesh({ cast: true }); obj.add(lm);
           } else if (def.name === 'DIFF_FLAP') {
             // Small flap plate
             var dg = new THREE.BoxGeometry(0.10, 0.004, 0.08, 2, 1, 2);

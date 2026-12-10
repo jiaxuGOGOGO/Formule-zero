@@ -57,3 +57,11 @@ if (/<script src=/.test(rep)) throw new Error('inline failed (replay)');
 fs.writeFileSync(path.join(ROOT, 'dist', 'M2_replay.html'), rep);
 fs.writeFileSync(path.join(ROOT, 'dist', 'M2_replay_A.html'), rep);
 console.log('build', build.id, 'playB bytes', Buffer.byteLength(playB), 'playA bytes', Buffer.byteLength(playA), 'replay bytes', Buffer.byteLength(rep));
+
+// ARC contract assertion: must pass or build fails
+const arcAssert = path.join(ROOT, 'qa', 'q18_arc_assert.cjs');
+if (fs.existsSync(arcAssert)) {
+  const { execSync } = require('child_process');
+  try { execSync('node ' + JSON.stringify(arcAssert), { stdio: 'inherit', cwd: ROOT }); }
+  catch (e) { console.error('ARC contract assertion FAILED — build aborted'); process.exit(1); }
+}

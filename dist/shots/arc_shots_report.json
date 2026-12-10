@@ -1,0 +1,47 @@
+{
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "modes": {
+    "default_6cars": {
+      "file": "default_6cars.png",
+      "arc": null,
+      "draw_calls": 179,
+      "triangles": 237922,
+      "meshes": 226,
+      "quality": "high",
+      "shadow_map": 2048,
+      "file_size": 637483
+    },
+    "arc_parts": {
+      "file": "arc_parts.png",
+      "arc": "parts",
+      "draw_calls": 361,
+      "triangles": 238018,
+      "meshes": 406,
+      "quality": "high",
+      "shadow_map": 2048,
+      "file_size": 636673
+    },
+    "arc_off": {
+      "file": "arc_off.png",
+      "arc": "off",
+      "draw_calls": 143,
+      "triangles": 236650,
+      "meshes": 190,
+      "quality": "high",
+      "shadow_map": 2048,
+      "file_size": 636370
+    }
+  },
+  "errors": [],
+  "pass": true,
+  "hashes": {
+    "default": "7452bcfdd0ff8616",
+    "parts": "5964c4b82c00438e",
+    "off": "2af23edf1e792840"
+  },
+  "distinct": {
+    "default_vs_off": true,
+    "parts_vs_off": true,
+    "parts_vs_default": true
+  }
+}

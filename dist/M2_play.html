@@ -11828,11 +11828,18 @@ M2.useTyre13(this.tyre13, this.punch13);
             var fg = new THREE.BoxGeometry(0.08, 0.005, 0.06, 4, 1, 1);
             var fm = new THREE.Mesh(fg, arcMat); obj.add(fm);
           } else if (def.name === 'POD_LOUVER_L' || def.name === 'POD_LOUVER_R') {
-            // Louver: 3 thin slats
+            // Louver: 3 thin slats merged into one mesh (saves 2 draw calls per car)
+            var lGB = new GB();
             for (var sl = 0; sl < 3; sl++) {
-              var sg = new THREE.BoxGeometry(0.06, 0.003, 0.03);
-              var sm = new THREE.Mesh(sg, arcMat); sm.position.z = (sl - 1) * 0.035; obj.add(sm);
+              var oz = (sl - 1) * 0.035, hx = 0.03, hy = 0.0015, hz = 0.015;
+              lGB.quad([hx,hy,oz+hz],[-hx,hy,oz+hz],[-hx,hy,oz-hz],[hx,hy,oz-hz], CARBON);
+              lGB.quad([-hx,-hy,oz+hz],[hx,-hy,oz+hz],[hx,-hy,oz-hz],[-hx,-hy,oz-hz], CARBON);
+              lGB.quad([hx,-hy,oz-hz],[hx,hy,oz-hz],[-hx,hy,oz-hz],[-hx,-hy,oz-hz], CARBON);
+              lGB.quad([hx,hy,oz+hz],[-hx,hy,oz+hz],[-hx,-hy,oz+hz],[hx,-hy,oz+hz], CARBON);
+              lGB.quad([hx,hy,oz-hz],[hx,hy,oz+hz],[hx,-hy,oz+hz],[hx,-hy,oz-hz], CARBON);
+              lGB.quad([-hx,hy,oz+hz],[-hx,hy,oz-hz],[-hx,-hy,oz-hz],[-hx,-hy,oz+hz], CARBON);
             }
+            var lm = lGB.mesh({ cast: true }); obj.add(lm);
           } else if (def.name === 'DIFF_FLAP') {
             // Small flap plate
             var dg = new THREE.BoxGeometry(0.10, 0.004, 0.08, 2, 1, 2);
@@ -12417,14 +12424,14 @@ M2.useTyre13(this.tyre13, this.punch13);
   /* Q18 R12 (M2.CAR3D_ON): FIA 2026 active-aero car from src/car3d.js. Same object shape as buildCar; rwFlap / fwFlap are driven by M2.car3d.setAero. */
   function buildCar12(hex, isPlayer, configId, plain) {
     const L = lookOf(configId), g = new THREE.Group();
-    const m = M2.car3d.build(THREE, GB, { hex, isPlayer: !!isPlayer, L, wheels: CAR.wheels, colors: { glass: COL.glass, wheel: COL.wheel, hub: COL.hub } });
+    const m = M2.car3d.build(THREE, GB, { hex, isPlayer: !!isPlayer, L, wheels: CAR.wheels, colors: { glass: COL.glass, wheel: COL.wheel, hub: COL.hub }, arc: M2.ARC_MODE || undefined });
     g.add(m.body); for (const pv of m.wheelPivots) g.add(pv);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.25), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }));
     blob.position.set(0.5, 0, 0.046); blob.renderOrder = 4; g.add(blob);
     let pRing = null;
     if (isPlayer && !plain) { const ring = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.24, 40), new THREE.MeshBasicMaterial({ color: 0xffe14d, transparent: true, opacity: 0.85, depthWrite: false })); ring.position.set(0.5, 0, 0.05); ring.renderOrder = 5; g.add(ring); pRing = ring; }
     const o = { g, body: m.body, wheels: m.wheels, pivots: m.pivots, lamps: m.lamps, lightMat: m.lightMat, discMat: m.discMat, bandM: m.bandM, glow: L.glow, roll: 0, pitch: 0, spin: 0, look: L, ring: pRing, ring8: false,
-      flap: null, rwFlap: m.rwFlap, fwFlap: m.fwFlap, flapOpen: 0, car12: true, isPlayer: !!isPlayer && !plain, g12: null };
+      flap: null, rwFlap: m.rwFlap, fwFlap: m.fwFlap, flapOpen: 0, car12: true, isPlayer: !!isPlayer && !plain, g12: null, parts: m.parts || null };
     if (st.fx) st.fx.attachCar(o, L, hex);
     return o;
   }
@@ -13652,7 +13659,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"9b28d924e7a5","built_at_utc":"2026-12-09T08:57:39Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"e6ef8a5ed609","built_at_utc":"2026-12-10T00:50:58Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -19784,6 +19791,7 @@ M2.useTyre13(this.tyre13, this.punch13);
     OL13 = R12_ON ? (R13Q('ol13') === 'old' ? 'old' : 'soft') : null, CMP13 = R12_ON ? (R13Q('cmp13') === 'off' ? 'off' : 'on') : null;   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
   M2.PROX12 = R12_ON && (qs.get('prox12') || '').toLowerCase() !== 'off';   // EXP-09: rear-end cue (presentation only, never in the spec / log; page-level flag, kept across restarts); ?prox12=off -> off
   M2.CAR3D_ON = R12_ON;   // Q18 R12: F1 2026 car model (presentation only; ?r12=off / ?r11=off / ?r7=off keep the original box car)
+  M2.ARC_MODE = R12_ON ? (qs.get('arc') || '').toLowerCase() || null : null;   // ?arc=parts → 枢轴指示器; ?arc=off → 不建 ARC 件; null → 默认建件不显示指示器
   // Q18 R11 track: default loopGP under R11; ?track=loopB|loopGP explicit; ?r7=off / ?r11=off always loopB
   const TRACK_Q = (qs.get('track') || '').trim(), GP12 = R12_ON && M2.Q18R12 ? M2.Q18R12.gpTracks : [],
     TRACK11 = R11_ON ? (TRACK_Q === 'loopB' ? 'loopB' : TRACK_Q === 'loopGP' ? 'loopGP' : GP12.includes(TRACK_Q) ? TRACK_Q : (R12_ON && M2.Q18R12 ? M2.Q18R12.defaultTrack : 'loopGP')) : 'loopB';   // Q18 R12: ?track=gpSpielberg|gpMonza|gpSilverstone|gpInterlagos|loopGP|loopB

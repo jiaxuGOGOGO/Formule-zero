@@ -53,6 +53,7 @@
     OL13 = R12_ON ? (R13Q('ol13') === 'old' ? 'old' : 'soft') : null, CMP13 = R12_ON ? (R13Q('cmp13') === 'off' ? 'off' : 'on') : null;   // EXP-07A: ?lock12=old -> 6857 lock-up (1.5 s forced brake) + old screech cue; default = progressive understeer + early risk cue
   M2.PROX12 = R12_ON && (qs.get('prox12') || '').toLowerCase() !== 'off';   // EXP-09: rear-end cue (presentation only, never in the spec / log; page-level flag, kept across restarts); ?prox12=off -> off
   M2.CAR3D_ON = R12_ON;   // Q18 R12: F1 2026 car model (presentation only; ?r12=off / ?r11=off / ?r7=off keep the original box car)
+  M2.ARC_MODE = R12_ON ? (qs.get('arc') || '').toLowerCase() || null : null;   // ?arc=parts → 枢轴指示器; ?arc=off → 不建 ARC 件; null → 默认建件不显示指示器
   // Q18 R11 track: default loopGP under R11; ?track=loopB|loopGP explicit; ?r7=off / ?r11=off always loopB
   const TRACK_Q = (qs.get('track') || '').trim(), GP12 = R12_ON && M2.Q18R12 ? M2.Q18R12.gpTracks : [],
     TRACK11 = R11_ON ? (TRACK_Q === 'loopB' ? 'loopB' : TRACK_Q === 'loopGP' ? 'loopGP' : GP12.includes(TRACK_Q) ? TRACK_Q : (R12_ON && M2.Q18R12 ? M2.Q18R12.defaultTrack : 'loopGP')) : 'loopB';   // Q18 R12: ?track=gpSpielberg|gpMonza|gpSilverstone|gpInterlagos|loopGP|loopB

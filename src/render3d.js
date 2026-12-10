@@ -441,14 +441,14 @@
   /* Q18 R12 (M2.CAR3D_ON): FIA 2026 active-aero car from src/car3d.js. Same object shape as buildCar; rwFlap / fwFlap are driven by M2.car3d.setAero. */
   function buildCar12(hex, isPlayer, configId, plain) {
     const L = lookOf(configId), g = new THREE.Group();
-    const m = M2.car3d.build(THREE, GB, { hex, isPlayer: !!isPlayer, L, wheels: CAR.wheels, colors: { glass: COL.glass, wheel: COL.wheel, hub: COL.hub } });
+    const m = M2.car3d.build(THREE, GB, { hex, isPlayer: !!isPlayer, L, wheels: CAR.wheels, colors: { glass: COL.glass, wheel: COL.wheel, hub: COL.hub }, arc: M2.ARC_MODE || undefined });
     g.add(m.body); for (const pv of m.wheelPivots) g.add(pv);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.05, 1.25), new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -10 }));
     blob.position.set(0.5, 0, 0.046); blob.renderOrder = 4; g.add(blob);
     let pRing = null;
     if (isPlayer && !plain) { const ring = new THREE.Mesh(new THREE.RingGeometry(1.08, 1.24, 40), new THREE.MeshBasicMaterial({ color: 0xffe14d, transparent: true, opacity: 0.85, depthWrite: false })); ring.position.set(0.5, 0, 0.05); ring.renderOrder = 5; g.add(ring); pRing = ring; }
     const o = { g, body: m.body, wheels: m.wheels, pivots: m.pivots, lamps: m.lamps, lightMat: m.lightMat, discMat: m.discMat, bandM: m.bandM, glow: L.glow, roll: 0, pitch: 0, spin: 0, look: L, ring: pRing, ring8: false,
-      flap: null, rwFlap: m.rwFlap, fwFlap: m.fwFlap, flapOpen: 0, car12: true, isPlayer: !!isPlayer && !plain, g12: null };
+      flap: null, rwFlap: m.rwFlap, fwFlap: m.fwFlap, flapOpen: 0, car12: true, isPlayer: !!isPlayer && !plain, g12: null, parts: m.parts || null };
     if (st.fx) st.fx.attachCar(o, L, hex);
     return o;
   }

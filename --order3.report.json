@@ -1,0 +1,67 @@
+{
+  "build": "7ec1674b0e8b",
+  "format": "m2-session/15",
+  "replay": true,
+  "maxAbs": 0,
+  "ticks": 3960,
+  "aBrake": 50,
+  "aBad": 0,
+  "sourceErrors": 0,
+  "maxTickSpeedJump": 0.08277688816390594,
+  "changes": [
+    {
+      "k": 721,
+      "pilot": "driver",
+      "takeover": false,
+      "why": "requested"
+    },
+    {
+      "k": 951,
+      "pilot": "driver",
+      "takeover": true,
+      "why": "shift"
+    },
+    {
+      "k": 981,
+      "pilot": "driver",
+      "takeover": false,
+      "why": "shift_release"
+    },
+    {
+      "k": 1797,
+      "pilot": "player",
+      "takeover": false,
+      "why": "safe_handover"
+    }
+  ],
+  "brake": {
+    "player": 69,
+    "rescue": 0,
+    "driver": 270,
+    "auto": 0,
+    "sum": 339,
+    "pedal2_ticks": 339,
+    "ok": true
+  },
+  "input": {
+    "steerStart": null,
+    "steerDir": 0,
+    "steerTier": 0,
+    "brakeStart": null,
+    "brakeTier": 0,
+    "rescueLap": null,
+    "rescueCount": 0,
+    "rescueCapped": false,
+    "steerHistogram": {
+      "1": 21,
+      "0.45": 36,
+      "0.72": 43
+    },
+    "brakeHistogram": {
+      "1": 19,
+      "0.55": 50
+    }
+  },
+  "brakeBuildTicks": 1,
+  "brakeBuildSeconds": 0.008333333333333333
+}
