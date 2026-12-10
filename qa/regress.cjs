@@ -177,11 +177,14 @@ async function cdpSession(arcParam) {
     const key = async (code, down) => { if (!VK[code]) return; await cdp('Input.dispatchKeyEvent', { type: down ? 'keyDown' : 'keyUp', code, key: VK[code][1], windowsVirtualKeyCode: VK[code][0], nativeVirtualKeyCode: VK[code][0] }); };
     await cdp('Runtime.enable'); await cdp('Page.enable');
 
+    // Set viewport BEFORE navigation to prevent resize race (sim.js:893 auto-pauses
+    // if window < 1024×576; a late resize after startRun can pause COUNTDOWN).
+    await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
+
     const pageBase = 'file:///' + path.join(ROOT, 'dist', 'M2_play.html').split(path.sep).join('/').replace(/^\//, '');
     const url = pageBase + '?laps=3&regress=1' + (arcParam ? '&arc=' + arcParam : '');
     await cdp('Page.navigate', { url });
     for (let i = 0; i < 120; i++) { if (await ev('!!(window.__q18 && window.__q18.stepTicks)')) break; await sleep(300); }
-    await cdp('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 
     // Navigate to race: press Enter until drive screen, without stepping sim
     for (let i = 0; i < 100; i++) {
@@ -191,8 +194,16 @@ async function cdpSession(arcParam) {
       await sleep(200);
     }
 
-    // Now step: Unpause → COUNTDOWN → RUNNING (all ticks counted deterministically)
-    await key('Space', true); await sleep(20); await key('Space', false);
+    // Step COUNTDOWN → RUNNING (tick-based, ~360 ticks for 3s countdown).
+    // Fix: do NOT blindly press Space. In R12 drive mode, Space in ACTIVE
+    // state pauses (sim.js:3730), deadlocking stepTicks (partCalls=8600).
+    // Only press Space if already PAUSED (from viewport resize race).
+    const phaseBeforeStep = await ev('__m2.S.run && __m2.S.run.phase');
+    if (phaseBeforeStep === 'PAUSED') {
+      await key('Space', true); await sleep(20); await key('Space', false);
+      await sleep(100);
+    }
+    // Step ticks until RUNNING; COUNTDOWN→RUNNING at k>=kGo (~360 ticks)
     for (let i = 0; i < 5000; i++) {
       const r = await ev('JSON.stringify(__q18.stepTicks(1))');
       const p = JSON.parse(r);
