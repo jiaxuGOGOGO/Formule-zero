@@ -1,0 +1,14 @@
+# Force LF for text files in qa/, golden/, dist/ to prevent CRLF-induced false diffs
+qa/*.cjs text eol=lf
+qa/*.js text eol=lf
+golden/*.json text eol=lf
+golden/*.jsonl text eol=lf
+dist/*.html text eol=lf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.json text eol=lf
+*.md text eol=lf
+*.js text eol=lf
