@@ -3165,20 +3165,20 @@
                   r5: () => (S.run && M2.Q18R5 ? M2.Q18R5.snapshot(S.run) : null),
                   r5Variant: R5_VARIANT };
   // ?regress=1: deterministic step mode — stop rAF, expose stepTicks/simHash
+  // Tick origin = 0 at first RUNNING phase (not page load). See v3.5 §項一.10e.
   if (REGRESS) {
-    let _regressTick = 0, _simHashChain = 0, _partCalls = 0;
+    let _rawTick = 0, _goldenTick = 0, _simHashChain = 0, _partCalls = 0, _running = false;
     const _hashUpdate = () => {
-      const run = S.run; if (!run) return;
+      const run = S.run; if (!run || !_running) return;
       let h = _simHashChain;
-      // FNV-1a-like chain: mix tick + per-car (x,y,th,delta,v,s,lat,out,E,pedal) quantised to 10dp
-      h = (h ^ _regressTick) * 0x01000193 >>> 0;
+      // FNV-1a-like chain: mix golden tick + per-car state quantised to 10dp
+      h = (h ^ _goldenTick) * 0x01000193 >>> 0;
       for (const c of run.cars) {
         const vals = [c.x, c.y, c.th, c.delta, c.v, c.s, c.lat, c.out, c.en ? c.en.E : 0];
         for (const v of vals) { const q = Math.round(v * 1e10); h = (h ^ (q & 0xFFFF)) * 0x01000193 >>> 0; h = (h ^ (q >>> 16)) * 0x01000193 >>> 0; }
         const p = c.pedal || (c.ctrl ? c.ctrl.pedal : '') || '';
         for (let i = 0; i < p.length; i++) h = (h ^ p.charCodeAt(i)) * 0x01000193 >>> 0;
       }
-      // mix lap count and passes
       const P = run.player();
       if (P) { h = (h ^ (P.passes || 0)) * 0x01000193 >>> 0; h = (h ^ (P.lap || 0)) * 0x01000193 >>> 0; }
       _simHashChain = h >>> 0;
@@ -3186,26 +3186,28 @@
     const stepTicks = (n) => {
       const run = S.run; if (!run) return { error: 'no run' };
       for (let i = 0; i < n; i++) {
-        _regressTick++;
-        // Advance sim by exactly one tick using tick-derived time (no wall clock)
-        const targetTime = _regressTick * H;
+        _rawTick++;
+        const targetTime = _rawTick * H;
         if (run.phase === 'READY' || run.phase === 'COUNTDOWN' || run.phase === 'RUNNING') {
           run.advanceTo(run.gridFloor(targetTime));
         }
-        _hashUpdate();
+        // Tick origin: start counting golden ticks only once RUNNING
+        if (!_running && run.phase === 'RUNNING') { _running = true; _goldenTick = 0; _simHashChain = 0; }
+        if (_running) { _goldenTick++; _hashUpdate(); }
       }
-      // Force one render frame (no rAF, direct call)
       try { frame0(0); } catch (e) { /* render errors don't break regress */ }
       _partCalls++;
-      return { tick: _regressTick, simHash: _simHashChain, phase: run.phase, k: run.k };
+      return { tick: _goldenTick, rawTick: _rawTick, simHash: _simHashChain, phase: run.phase, k: run.k, running: _running };
     };
     window.__q18 = {
       stepTicks,
       get simHash() { return _simHashChain; },
       get buildId() { return M2.BUILD ? M2.BUILD.id : null; },
       get partCalls() { return _partCalls; },
-      get frameCount() { return _regressTick; },
-      get tick() { return _regressTick; }
+      get frameCount() { return _goldenTick; },
+      get tick() { return _goldenTick; },
+      get rawTick() { return _rawTick; },
+      get running() { return _running; }
     };
   }
   window.addEventListener('pagehide', () => M2.tunnelUI.dispose());
