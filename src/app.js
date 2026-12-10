@@ -11,6 +11,7 @@
   const $ = id => document.getElementById(id);
   const canvas = $('c'), canvas2d = $('c2d'), stage = $('stage');
   const qs = new URLSearchParams(location.search);
+  const REGRESS_MODE = /[?&]regress=1/.test(location.search);
   const R5_VARIANT = (() => {
     const qv = (qs.get('r5') || '').toUpperCase();
     if (qv === 'A' || qv === 'B') return qv;
@@ -2057,12 +2058,14 @@
   window.addEventListener('keydown', onKeySafe, true);
   window.addEventListener('keyup', onKeySafe, true);
   const simple = kind => e => { if (S.screen === 'drive' && S.run && !S.run.end) { const ts = e && e.timeStamp ? e.timeStamp : performance.now(); feed({ kind, raw_ts: ts, t_req: mappedTime(ts) }); render(); } };
-  window.addEventListener('blur', simple('blur'));
-  window.addEventListener('focus', simple('focus'));
-  document.addEventListener('visibilitychange', e => simple(document.hidden ? 'hidden' : 'visible')(e));
+  if (!REGRESS_MODE) {
+    window.addEventListener('blur', simple('blur'));
+    window.addEventListener('focus', simple('focus'));
+    document.addEventListener('visibilitychange', e => simple(document.hidden ? 'hidden' : 'visible')(e));
+  }
   window.addEventListener('resize', e => {
     const L = layout();
-    if (S.screen === 'drive' && S.run && !S.run.end) { feed({ kind: 'resize', raw_ts: e.timeStamp, t_req: mappedTime(e.timeStamp), w: L.window[0], h: L.window[1], too_small: L.tooSmall }); viewRecord('resize'); }
+    if (!REGRESS_MODE && S.screen === 'drive' && S.run && !S.run.end) { feed({ kind: 'resize', raw_ts: e.timeStamp, t_req: mappedTime(e.timeStamp), w: L.window[0], h: L.window[1], too_small: L.tooSmall }); viewRecord('resize'); }
     render();
   });
 

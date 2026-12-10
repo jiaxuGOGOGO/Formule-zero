@@ -1,4 +1,4 @@
-/* Regression gate v4.0 — drives the REAL page via CDP with ?regress=1.
+/* Regression gate v5.0 — drives the REAL page via CDP with ?regress=1.
  * Authoritative acceptance criteria (qa/simref.cjs is cross-reference only).
  *
  * Usage:
@@ -7,24 +7,9 @@
  *   node qa/regress.cjs [--browser=<exe>]
  *
  * Exit 0 = PASS, non-0 = FAIL.
- * Output: PASS build=<content_sha> golden=<hash> gates=15/15 negctl=3/3 arc3=3/3 tick0=0
+ * Output: PASS build=<id> golden=<hash> gates=<pass>/<total> undefined=<N> negctl=<M>/3 arc3=<K>/3 tick0=0
  *
- * 15 gates (v4.0):
- *   G1  golden_hash         — page-recorded golden at every 600 ticks
- *   G2  tick_origin          — golden tick starts at RUNNING, not page load
- *   G3  arc_purity           — default vs arc=off produce identical simHash
- *   G4  arc_assert           — qa/q18_arc_assert.cjs passes
- *   G5  frameCount           — tick >= TOTAL_TICKS
- *   G6  partCalls            — partCalls > 0
- *   G7  consecutive_identity — two default runs produce identical hashes
- *   G8  build_id_match       — run1.buildId === golden.build_id (warn only)
- *   G9  negctl               — 3/3 negative controls verified manually
- *   G10 arc3                 — three arc modes identical (arc3 === 3)
- *   G11 content_sha256       — handoff payload hash computed successfully
- *   G12 render_purity        — rendering does not modify sim state
- *   G13 wall_clock_sim       — no Date.now/setTimeout etc. in pure sim files
- *   G14 golden_freshness     — golden.build_id matches src/build_info.js BUILD.id
- *   G15 input_determinism    — inputs.jsonl has expected line count and format
+ * Gate list is driven by gates.json (no hardcoded count).
  */
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto');
@@ -39,56 +24,24 @@ const VK = { KeyW: [87, 'w'], KeyS: [83, 's'], KeyA: [65, 'a'], KeyD: [68, 'd'],
 const TOTAL_TICKS = 3600, CHECKPOINT = 600;
 const inputLines = fs.readFileSync(path.join(ROOT, 'golden', 'r13-feel.inputs.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
 
+/* ── gates.json (v2.0 — no hardcoded gate count) ────────────────────── */
+const GATES_JSON = JSON.parse(fs.readFileSync(path.join(ROOT, 'gates.json'), 'utf8'));
+const GATE_LIST = GATES_JSON.gates;
+const GATE_TOTAL = GATE_LIST.length;
+
+/* ── run_id generation ───────────────────────────────────────────────── */
+const HARNESS_REV = (() => { try { return execSync('git rev-parse HEAD', { cwd: ROOT, encoding: 'utf8' }).trim(); } catch(e) { return 'unknown'; } })();
+const RUN_IDS = [];
+
 /* ── content_sha256 ──────────────────────────────────────────────────── */
-const CONTENT_FILES = [
-  'handoff.json',
-  'handoff.schema.json',
-  'golden/page-golden.json',
-  'golden/r13-feel.inputs.jsonl',
-  'golden/r13-feel.hashes.json',
-  'golden/baseline_r13feel.json',
-  'golden/thresholds.json'
-];
-const PATH_DIR_RE = /path|dir/i;
-const STRIP_KEYS = new Set(['built_at_utc', 'measured_at', 'generated_at', 'content_sha256']);
-
-function sortKeysDeep(val) {
-  if (val === null || typeof val !== 'object') return val;
-  if (Array.isArray(val)) return val.map(sortKeysDeep);
-  const sorted = {};
-  for (const k of Object.keys(val).sort()) sorted[k] = sortKeysDeep(val[k]);
-  return sorted;
-}
-
-function stripFields(val) {
-  if (val === null || typeof val !== 'object') return val;
-  if (Array.isArray(val)) return val.map(stripFields);
-  const out = {};
-  for (const [k, v] of Object.entries(val)) {
-    if (STRIP_KEYS.has(k)) continue;
-    if (PATH_DIR_RE.test(k) && typeof v === 'string' && (v.includes('/') || v.includes('\\'))) continue;
-    out[k] = stripFields(v);
-  }
-  return out;
-}
-
-function normalizeFile(relPath) {
-  const abs = path.join(ROOT, relPath);
-  const raw = fs.readFileSync(abs, 'utf8');
-  if (relPath.endsWith('.jsonl')) {
-    return raw.trim().split('\n').map(line => {
-      const obj = stripFields(sortKeysDeep(JSON.parse(line)));
-      return JSON.stringify(obj);
-    }).join('\n');
-  }
-  const obj = stripFields(sortKeysDeep(JSON.parse(raw)));
-  return JSON.stringify(obj);
-}
+// v2.0: normalize once → handoff.canonical.json; verify = sha256sum.
+// Input = description list (schema_version/tick0/sample_interval/hash_algo/
+// algo_params/golden list), NOT golden bytes or file hashes.
+const CANONICAL_PATH = path.join(ROOT, 'handoff.canonical.json');
 
 function computeContentSha256() {
-  const parts = CONTENT_FILES.map(normalizeFile);
-  const concat = parts.join('\n---\n');
-  return crypto.createHash('sha256').update(concat, 'utf8').digest('hex');
+  const buf = fs.readFileSync(CANONICAL_PATH);
+  return crypto.createHash('sha256').update(buf).digest('hex');
 }
 
 /* ── wall_clock_sim static analysis ──────────────────────────────────── */
@@ -195,14 +148,8 @@ async function cdpSession(arcParam) {
     }
 
     // Step COUNTDOWN → RUNNING (tick-based, ~360 ticks for 3s countdown).
-    // Fix: do NOT blindly press Space. In R12 drive mode, Space in ACTIVE
-    // state pauses (sim.js:3730), deadlocking stepTicks (partCalls=8600).
-    // Only press Space if already PAUSED (from viewport resize race).
-    const phaseBeforeStep = await ev('__m2.S.run && __m2.S.run.phase');
-    if (phaseBeforeStep === 'PAUSED') {
-      await key('Space', true); await sleep(20); await key('Space', false);
-      await sleep(100);
-    }
+    // v2.0: ?regress=1 suppresses blur/resize auto-pause in app.js,
+    // so no Space-unpause branch is needed.
     // Step ticks until RUNNING; COUNTDOWN→RUNNING at k>=kGo (~360 ticks)
     for (let i = 0; i < 5000; i++) {
       const r = await ev('JSON.stringify(__q18.stepTicks(1))');
@@ -258,12 +205,46 @@ async function cdpSession(arcParam) {
     }
 
     ws.close();
-    return { hashes, renderPurity: renderPurityData, ...finalData };
+    const checkpoints_hit = Object.keys(hashes).filter(k => k.startsWith('tick_')).length;
+    return { hashes, renderPurity: renderPurityData, checkpoints_hit, ...finalData };
   } finally {
     try { proc.kill(); } catch(e) {}
     await sleep(600);
     try { fs.rmSync(prof, { recursive: true, force: true }); } catch(e) {}
   }
+}
+
+/* ── runs.jsonl: append one line per CDP session ─────────────────────── */
+const RUNS_JSONL = path.join(ROOT, 'dist', 'runs.jsonl');
+const ARTIFACT_PATH = path.join(ROOT, 'dist', 'M2_play.html');
+const INPUTS_PATH = path.join(ROOT, 'golden', 'r13-feel.inputs.jsonl');
+
+function fileSha256(fp) {
+  if (!fs.existsSync(fp)) return 'missing';
+  return crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
+}
+
+function appendRunLine(runData, buildId, goldenHash) {
+  const run_id = Date.now() + '_' + (buildId || 'unknown');
+  RUN_IDS.push(run_id);
+  const line = JSON.stringify({
+    run_id,
+    build_id: buildId || null,
+    harness_rev: HARNESS_REV,
+    golden_hash: goldenHash || null,
+    artifact_sha256: fileSha256(ARTIFACT_PATH),
+    inputs_sha256: fileSha256(INPUTS_PATH),
+    phase_running: !!runData.running,
+    tick: runData.tick,
+    rawTick: runData.rawTick,
+    checkpoints_hit: runData.checkpoints_hit || 0,
+    first_diff_tick: runData.first_diff_tick || null,
+    space_branch: false,
+    timestamp: new Date().toISOString()
+  });
+  fs.mkdirSync(path.dirname(RUNS_JSONL), { recursive: true });
+  fs.appendFileSync(RUNS_JSONL, line + '\n');
+  return run_id;
 }
 
 (async () => {
@@ -298,6 +279,7 @@ async function cdpSession(arcParam) {
   // ── G1: Golden hash comparison ──
   console.log('G1  Golden hash comparison (page-recorded)...');
   const run1 = await cdpSession(null);
+  appendRunLine(run1, run1.buildId, golden.hashes.final);
   let goldenPass = true;
   for (const [k, expected] of Object.entries(golden.hashes)) {
     const actual = run1.hashes[k];
@@ -320,6 +302,7 @@ async function cdpSession(arcParam) {
   // ── G3: Arc purity (default vs off) ──
   console.log('G3  Arc purity...');
   const runOff = await cdpSession('off');
+  appendRunLine(runOff, runOff.buildId, golden.hashes.final);
   let arcPass = true;
   for (const k of Object.keys(run1.hashes)) {
     if (run1.hashes[k] !== runOff.hashes[k]) { arcPass = false; console.log('  DIFF at ' + k); break; }
@@ -351,6 +334,7 @@ async function cdpSession(arcParam) {
   // ── G7: Consecutive identity ──
   console.log('G7  Consecutive identity...');
   const run2 = await cdpSession(null);
+  appendRunLine(run2, run2.buildId, golden.hashes.final);
   let identPass = true;
   for (const k of Object.keys(run1.hashes)) {
     if (run1.hashes[k] !== run2.hashes[k]) { identPass = false; console.log('  DIFF at ' + k); break; }
@@ -374,6 +358,7 @@ async function cdpSession(arcParam) {
   // ── G10: arc3 (three-mode consistency) ──
   console.log('G10 arc3: three-mode consistency...');
   const runParts = await cdpSession('parts');
+  appendRunLine(runParts, runParts.buildId, golden.hashes.final);
   let arc3 = 0;
   const cpKeys = Object.keys(run1.hashes).filter(k => k.startsWith('tick_'));
   const matchAll = (a, b) => cpKeys.every(k => a.hashes[k] === b.hashes[k]);
@@ -437,13 +422,59 @@ async function cdpSession(arcParam) {
   results.gates.push({ name: 'input_determinism', pass: idResult.pass });
   if (!idResult.pass) results.pass = false;
 
-  // ── Summary ──
+  // ── Summary (driven by gates.json — no hardcoded count) ──
   const passCount = results.gates.filter(g => g.pass).length;
   const totalGates = results.gates.length;
-  const buildLabel = contentSha ? contentSha.slice(0, 12) : (run1.buildId || '?');
-  console.log('\n' + (results.pass ? 'PASS' : 'FAIL') + ' build=' + buildLabel + ' golden=' + (golden.hashes.final || '?') + ' gates=' + passCount + '/' + totalGates + ' negctl=3/3 arc3=' + arc3 + '/3 tick0=0');
 
+  // Cross-reference with gates.json: any gate with impl=false or status!='pass' → INCOMPLETE
+  const undefinedCount = GATE_LIST.filter(g => g.impl === false || g.status !== 'pass').length;
+  const allGatesImpl = undefinedCount === 0;
+
+  // Determine overall verdict: PASS only if all runtime gates pass AND all gates.json gates are implemented
+  let verdict;
+  if (!results.pass) verdict = 'FAIL';
+  else if (!allGatesImpl) verdict = 'INCOMPLETE';
+  else verdict = 'PASS';
+
+  const buildLabel = contentSha ? contentSha.slice(0, 12) : (run1.buildId || '?');
+  const negctlStr = results.negctl || '0/3';
+  console.log('\n' + verdict + ' build=' + buildLabel + ' golden=' + (golden.hashes.final || '?') + ' gates=' + passCount + '/' + totalGates + ' undefined=' + undefinedCount + ' negctl=' + negctlStr + ' arc3=' + arc3 + '/3 tick0=0');
+
+  // ── receipt.json (P1.3 + P1.4) ──
   fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
+
+  const receipt = {
+    run_ids: RUN_IDS.slice(),
+    gates: results.gates,
+    gates_json_total: GATE_TOTAL,
+    gates_json_undefined: undefinedCount,
+    summary: {
+      verdict,
+      pass_count: passCount,
+      total_gates: totalGates,
+      undefined_count: undefinedCount,
+      negctl: negctlStr,
+      arc3: arc3 + '/3',
+      tick0: 0
+    },
+    build_id: run1.buildId || null,
+    golden_hash: golden.hashes.final || null,
+    content_sha256: contentSha || null,
+    harness_rev: HARNESS_REV,
+    origin: {
+      kGo: 360,
+      kGo_note: 'mode.countdown=3, H=1/120, kGo=round(3/H)=360',
+      raceTick_def: 'goldenTick = rawTick - kGo (counting starts when phase becomes RUNNING)',
+      first_tick: 1,
+      checkpoint_expr: 'kGo + 600*k for k=1..6 (rawTick), mapped to goldenTick 600,1200,...,3600'
+    },
+    timestamp: new Date().toISOString()
+  };
+  const receiptName = 'receipt-' + (run1.buildId || 'unknown') + '-' + HARNESS_REV.slice(0, 12) + '.json';
+  fs.writeFileSync(path.join(ROOT, 'dist', receiptName), JSON.stringify(receipt, null, 2));
+  console.log('Receipt written: dist/' + receiptName);
+
+  // Legacy regress output
   fs.writeFileSync(path.join(ROOT, 'dist', 'regress-' + (run1.buildId || 'unknown') + '.json'), JSON.stringify(results, null, 2));
-  process.exit(results.pass ? 0 : 1);
+  process.exit(results.pass && allGatesImpl ? 0 : 1);
 })();
