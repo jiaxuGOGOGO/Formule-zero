@@ -3135,7 +3135,8 @@
   SCREENS.result.back=()=>S.lastResult&&S.lastResult.spec&&S.lastResult.spec.q16===true?go('title'):oldResultBack();
   render();
   bcBoot();   // EXP-05：检查上一局是否停在冲线 / 结算 / 导出中途（有则角落提示，可导出黑匣子）
-  requestAnimationFrame(frame);
+  const REGRESS = qs.get('regress') === '1';
+  if (!REGRESS) requestAnimationFrame(frame);
 
   // 测试与研究者接口（只读；驾驶输入只来自真实键盘事件）
   window.__m2 = { S, cam, tone, view, buildLog, exportLog, fb13: () => (fbSh && fbSh.ctl ? { mode: fbSh.ctl.mode, err: fbSh.ctl.err ? String(fbSh.ctl.err) : null, ready_ms: fbSh.ctl.ready_ms != null ? fbSh.ctl.ready_ms : null, laps: fbSh.ctl.laps.length, done: !!fbSh.ctl.res, trace: fbSh.ctl.trace ? Math.floor(fbSh.ctl.trace.length / 4) : 0, n: fbSh.n, same: fbSh.run === S.run } : null), peek: () => (S.run ? S.run.snapshot() : null), ghostPose: () => (S.run ? fbGhostPose(S.run, S.run.snapshot()) : null), screen: () => S.screen, frameStats, q18Flags: () => Object.assign({}, Q18F), q18Frames: () => q18FramesOut(), layout: () => layoutInfo,
@@ -3163,5 +3164,49 @@
                   tunnelViz: { ready: vizReady, state: vizState, apply: vizApply, html: tunnelVizHtml, status: M2.tunnelUI.status, trial: () => !!tunnelTrial }, l2: () => Object.assign({}, l2View), wx2: () => M2.wx2, pp, seedNow: () => seedNext(),
                   r5: () => (S.run && M2.Q18R5 ? M2.Q18R5.snapshot(S.run) : null),
                   r5Variant: R5_VARIANT };
+  // ?regress=1: deterministic step mode — stop rAF, expose stepTicks/simHash
+  if (REGRESS) {
+    let _regressTick = 0, _simHashChain = 0, _partCalls = 0;
+    const _hashUpdate = () => {
+      const run = S.run; if (!run) return;
+      let h = _simHashChain;
+      // FNV-1a-like chain: mix tick + per-car (x,y,th,delta,v,s,lat,out,E,pedal) quantised to 10dp
+      h = (h ^ _regressTick) * 0x01000193 >>> 0;
+      for (const c of run.cars) {
+        const vals = [c.x, c.y, c.th, c.delta, c.v, c.s, c.lat, c.out, c.en ? c.en.E : 0];
+        for (const v of vals) { const q = Math.round(v * 1e10); h = (h ^ (q & 0xFFFF)) * 0x01000193 >>> 0; h = (h ^ (q >>> 16)) * 0x01000193 >>> 0; }
+        const p = c.pedal || (c.ctrl ? c.ctrl.pedal : '') || '';
+        for (let i = 0; i < p.length; i++) h = (h ^ p.charCodeAt(i)) * 0x01000193 >>> 0;
+      }
+      // mix lap count and passes
+      const P = run.player();
+      if (P) { h = (h ^ (P.passes || 0)) * 0x01000193 >>> 0; h = (h ^ (P.lap || 0)) * 0x01000193 >>> 0; }
+      _simHashChain = h >>> 0;
+    };
+    const stepTicks = (n) => {
+      const run = S.run; if (!run) return { error: 'no run' };
+      for (let i = 0; i < n; i++) {
+        _regressTick++;
+        // Advance sim by exactly one tick using tick-derived time (no wall clock)
+        const targetTime = _regressTick * H;
+        if (run.phase === 'READY' || run.phase === 'COUNTDOWN' || run.phase === 'RUNNING') {
+          run.advanceTo(run.gridFloor(targetTime));
+        }
+        _hashUpdate();
+      }
+      // Force one render frame (no rAF, direct call)
+      try { frame0(0); } catch (e) { /* render errors don't break regress */ }
+      _partCalls++;
+      return { tick: _regressTick, simHash: _simHashChain, phase: run.phase, k: run.k };
+    };
+    window.__q18 = {
+      stepTicks,
+      get simHash() { return _simHashChain; },
+      get buildId() { return M2.BUILD ? M2.BUILD.id : null; },
+      get partCalls() { return _partCalls; },
+      get frameCount() { return _regressTick; },
+      get tick() { return _regressTick; }
+    };
+  }
   window.addEventListener('pagehide', () => M2.tunnelUI.dispose());
 })();

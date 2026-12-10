@@ -1,0 +1,18 @@
+{
+  "gates": [
+    {
+      "name": "arc_purity",
+      "pass": true
+    },
+    {
+      "name": "arc_assert",
+      "pass": true
+    },
+    {
+      "name": "consecutive_identity",
+      "pass": true
+    }
+  ],
+  "pass": true,
+  "arc3": 3
+}
