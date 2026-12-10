@@ -1,6 +1,6 @@
 {
   "metres_per_unit": 2.8333,
-  "derivation": "kmhK=10.2 (M2_play.html:1180 / config.js:814, display only) → 1 u/s = 10.2 km/h → 10.2/3.6 = 2.8333 m/unit",
+  "derivation": "Speed scale: kmhK=10.2 is a source-code fact (M2_play.html:1180 / config.js:814, display only), verifiable in one line: 1 u/s = 10.2 km/h. Length scale: metres_per_unit = 10.2/3.6 = 2.8333 is a convention (same numerical value adopted for length), not a source-code quantity.",
   "page_kmhK": 10.2,
   "page_kmhK_location": "M2_play.html:1180 (inlined from config.js:814), used at M2_play.html:22008 (app.js:2245). Annotation: display only.",
   "retired_scales": [
