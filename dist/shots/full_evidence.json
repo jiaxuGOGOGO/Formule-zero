@@ -1,0 +1,549 @@
+{
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "errors": [],
+  "pass": true,
+  "state_steer": {
+    "raw": {
+      "aero": 1,
+      "steer_delta": -0.00042744488170193013,
+      "speed": 26.28210168415683,
+      "brake": 0,
+      "boost": 0,
+      "brakeHeat": 0,
+      "lampState": 0
+    },
+    "mapped": {
+      "RW_FW_FLAP_aero": 1,
+      "FENDER_rot_z_rad": -0.00042744488170193273,
+      "FENDER_rot_z_deg": -0.02,
+      "POD_LOUVER_rot_x_rad": 0.0288,
+      "POD_LOUVER_rot_x_deg": 1.65,
+      "DIFF_FLAP_rot_y_rad": 0,
+      "DIFF_FLAP_rot_y_deg": 0,
+      "SPINE_emissiveI": 0.35,
+      "DISC_color": "cold",
+      "TAIL_lamp": 0
+    },
+    "info": {
+      "draw_calls": 54,
+      "triangles": 217612,
+      "meshes": 226,
+      "arc_mode": "default",
+      "v": 26.28,
+      "delta": -0.00043,
+      "pedal": "throttle",
+      "phase": "RUNNING",
+      "build": "e3de9afc1f4d",
+      "dmax": 0.4636476090008061
+    }
+  },
+  "state_brake": {
+    "raw": {
+      "aero": 0,
+      "steer_delta": 0.000011220848968929422,
+      "speed": 11.651909140912467,
+      "brake": 1,
+      "boost": 0,
+      "brakeHeat": 0.8,
+      "lampState": 1
+    },
+    "mapped": {
+      "RW_FW_FLAP_aero": 0,
+      "FENDER_rot_z_rad": 0.000011220848968929165,
+      "FENDER_rot_z_deg": 0,
+      "POD_LOUVER_rot_x_rad": 0,
+      "POD_LOUVER_rot_x_deg": 0,
+      "DIFF_FLAP_rot_y_rad": 0.25,
+      "DIFF_FLAP_rot_y_deg": 14.32,
+      "SPINE_emissiveI": 0.35,
+      "DISC_color": "hot",
+      "TAIL_lamp": 1
+    },
+    "info": {
+      "draw_calls": 54,
+      "triangles": 217612,
+      "meshes": 226,
+      "arc_mode": "default",
+      "v": 11.65,
+      "delta": 0.00001,
+      "pedal": "brake",
+      "phase": "RUNNING",
+      "build": "e3de9afc1f4d",
+      "dmax": 0.4636476090008061
+    }
+  },
+  "state_highspeed": {
+    "raw": {
+      "aero": 1,
+      "steer_delta": -8.83732477402324e-8,
+      "speed": 31.358130368800825,
+      "brake": 0,
+      "boost": 0,
+      "brakeHeat": 0,
+      "lampState": 0
+    },
+    "mapped": {
+      "RW_FW_FLAP_aero": 1,
+      "FENDER_rot_z_rad": -8.837324777521971e-8,
+      "FENDER_rot_z_deg": 0,
+      "POD_LOUVER_rot_x_rad": 0.1431,
+      "POD_LOUVER_rot_x_deg": 8.2,
+      "DIFF_FLAP_rot_y_rad": 0,
+      "DIFF_FLAP_rot_y_deg": 0,
+      "SPINE_emissiveI": 0.35,
+      "DISC_color": "cold",
+      "TAIL_lamp": 0
+    },
+    "info": {
+      "draw_calls": 56,
+      "triangles": 217616,
+      "meshes": 226,
+      "arc_mode": "default",
+      "v": 31.36,
+      "delta": 0,
+      "pedal": "throttle",
+      "phase": "RUNNING",
+      "build": "e3de9afc1f4d",
+      "dmax": 0.4636476090008061
+    }
+  },
+  "state_e_pulse": {
+    "raw": {
+      "aero": 1,
+      "steer_delta": -9.314399552163018e-11,
+      "speed": 29.273643202447563,
+      "brake": 0,
+      "boost": 1,
+      "brakeHeat": 0,
+      "lampState": 2
+    },
+    "mapped": {
+      "RW_FW_FLAP_aero": 1,
+      "FENDER_rot_z_rad": -9.314399251891814e-11,
+      "FENDER_rot_z_deg": 0,
+      "POD_LOUVER_rot_x_rad": 0.0962,
+      "POD_LOUVER_rot_x_deg": 5.51,
+      "DIFF_FLAP_rot_y_rad": 0,
+      "DIFF_FLAP_rot_y_deg": 0,
+      "SPINE_emissiveI": 1,
+      "DISC_color": "cold",
+      "TAIL_lamp": 2
+    },
+    "info": {
+      "draw_calls": 63,
+      "triangles": 217774,
+      "meshes": 226,
+      "arc_mode": "default",
+      "v": 29.27,
+      "delta": 0,
+      "pedal": "throttle",
+      "phase": "RUNNING",
+      "build": "e3de9afc1f4d",
+      "dmax": 0.4636476090008061
+    }
+  },
+  "steerSweep": [
+    {
+      "t": 0,
+      "delta": 0.00553,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.32
+    },
+    {
+      "t": 300,
+      "delta": 0.01546,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.89
+    },
+    {
+      "t": 600,
+      "delta": 0.00157,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.09
+    },
+    {
+      "t": 900,
+      "delta": -0.00769,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.44
+    },
+    {
+      "t": 1200,
+      "delta": -0.00706,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.4
+    },
+    {
+      "t": 1500,
+      "delta": -0.00386,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.22
+    },
+    {
+      "t": 1800,
+      "delta": -0.00143,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.08
+    },
+    {
+      "t": 2100,
+      "delta": -0.00013,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.01
+    },
+    {
+      "t": 2400,
+      "delta": 0.00027,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.02
+    },
+    {
+      "t": 2700,
+      "delta": 0.00026,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.01
+    },
+    {
+      "t": 3000,
+      "delta": 0.00014,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.01
+    },
+    {
+      "t": 3300,
+      "delta": 0.00005,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 3600,
+      "delta": 0,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 3900,
+      "delta": -0.00001,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 4200,
+      "delta": -0.00001,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 4500,
+      "delta": 0.00819,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.47
+    },
+    {
+      "t": 4800,
+      "delta": 0.02609,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.49
+    },
+    {
+      "t": 5100,
+      "delta": 0.02456,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.41
+    },
+    {
+      "t": 5400,
+      "delta": 0.04244,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 2.43
+    },
+    {
+      "t": 5700,
+      "delta": 0.06905,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 3.96
+    },
+    {
+      "t": 6000,
+      "delta": 0.04366,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 2.5
+    },
+    {
+      "t": 6300,
+      "delta": 0.02286,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.31
+    },
+    {
+      "t": 6600,
+      "delta": -0.0085,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.49
+    },
+    {
+      "t": 6900,
+      "delta": -0.02706,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.55
+    },
+    {
+      "t": 7200,
+      "delta": -0.02762,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.58
+    },
+    {
+      "t": 7500,
+      "delta": -0.0177,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.01
+    },
+    {
+      "t": 7800,
+      "delta": -0.00776,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.44
+    },
+    {
+      "t": 8100,
+      "delta": -0.00181,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.1
+    },
+    {
+      "t": 8400,
+      "delta": 0.00052,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.03
+    },
+    {
+      "t": 8700,
+      "delta": 0.00097,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.06
+    },
+    {
+      "t": 3000,
+      "delta": -0.01011,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.58
+    },
+    {
+      "t": 3300,
+      "delta": -0.01039,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.6
+    },
+    {
+      "t": 3600,
+      "delta": 0.00404,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.23
+    },
+    {
+      "t": 3900,
+      "delta": 0.00928,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.53
+    },
+    {
+      "t": 4200,
+      "delta": 0.01105,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.63
+    },
+    {
+      "t": 4500,
+      "delta": 0.0297,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.7
+    },
+    {
+      "t": 4800,
+      "delta": 0.01953,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.12
+    },
+    {
+      "t": 5100,
+      "delta": 0.03255,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.86
+    },
+    {
+      "t": 5400,
+      "delta": 0.05951,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 3.41
+    },
+    {
+      "t": 5700,
+      "delta": 0.04159,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 2.38
+    },
+    {
+      "t": 6000,
+      "delta": 0.02672,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 1.53
+    },
+    {
+      "t": 6300,
+      "delta": 0.00655,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.38
+    },
+    {
+      "t": 6600,
+      "delta": -0.00047,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.03
+    },
+    {
+      "t": 6900,
+      "delta": -0.00568,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.33
+    },
+    {
+      "t": 7200,
+      "delta": -0.00757,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.43
+    },
+    {
+      "t": 7500,
+      "delta": -0.00603,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.35
+    },
+    {
+      "t": 7800,
+      "delta": -0.00357,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.2
+    },
+    {
+      "t": 8100,
+      "delta": -0.00147,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.08
+    },
+    {
+      "t": 8400,
+      "delta": -0.00034,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.02
+    },
+    {
+      "t": 8700,
+      "delta": 0.00011,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.01
+    },
+    {
+      "t": 9000,
+      "delta": 0.0002,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.01
+    },
+    {
+      "t": 9300,
+      "delta": 0.00013,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0.01
+    },
+    {
+      "t": 9600,
+      "delta": 0.00006,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 9900,
+      "delta": 0.00001,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 10200,
+      "delta": 0,
+      "dmax": 0.4636476090008061,
+      "fender_deg": 0
+    },
+    {
+      "t": 10500,
+      "delta": -0.00128,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.07
+    },
+    {
+      "t": 10800,
+      "delta": -0.02262,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.3
+    },
+    {
+      "t": 11100,
+      "delta": -0.02711,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.55
+    },
+    {
+      "t": 11400,
+      "delta": -0.01994,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -1.14
+    },
+    {
+      "t": 11700,
+      "delta": -0.00761,
+      "dmax": 0.4636476090008061,
+      "fender_deg": -0.44
+    }
+  ],
+  "steerRange": {
+    "minDelta": -0.02762,
+    "maxDelta": 0.06905,
+    "minFender": -1.58,
+    "maxFender": 3.96,
+    "dmax": 0.4636476090008061
+  },
+  "physicsHash": {
+    "match": false,
+    "ticks": 600,
+    "firstDiff": {
+      "tick": 0,
+      "parts": "30.1831170612,-0.0008639274,-0.0047178619,-0.0257582005,21.9742918933,30.6831114966,-0.0032228496,0.0000000000,277.5112933333",
+      "off": "30.1831181782,-0.0008639380,-0.0047178907,-0.0257582005,21.9744259417,30.6831126136,-0.0032228746,0.0000000000,277.5112933333"
+    }
+  },
+  "perf": {
+    "frames": 899,
+    "seconds": 15,
+    "fps": 59.9,
+    "draw_ms_p95": 2,
+    "draw_ms_avg": 1.57,
+    "draw_ms_max": 4.5
+  },
+  "dc_default": {
+    "draw_calls": 132,
+    "triangles": 230042,
+    "meshes": 226,
+    "arc_mode": "default"
+  },
+  "dc_parts": {
+    "draw_calls": 253,
+    "triangles": 231710,
+    "meshes": 406,
+    "arc_mode": "parts"
+  },
+  "dc_off": {
+    "draw_calls": 109,
+    "triangles": 230862,
+    "meshes": 190,
+    "arc_mode": "off"
+  }
+}
