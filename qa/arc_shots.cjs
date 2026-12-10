@@ -208,7 +208,22 @@ const MODES = [
   }
 
   fs.writeFileSync(path.join(SHOTS_DIR, 'arc_shots_report.json'), JSON.stringify(report, null, 2));
-  console.log('\n=== Report saved to dist/shots/arc_shots_report.json ===');
+  // Also write a human-readable report.txt
+  const lines = ['ARC 三模式 draw_calls / triangles 报告', ''];
+  if (report.modes) {
+    for (const [name, m] of Object.entries(report.modes)) {
+      lines.push(name + ':  draw_calls=' + m.draw_calls + '  triangles=' + m.triangles + '  meshes=' + m.meshes + '  quality=' + m.quality);
+    }
+  }
+  if (report.hashes) {
+    lines.push('', 'SHA-256 (前16位):', '  default: ' + report.hashes.default, '  parts: ' + report.hashes.parts, '  off: ' + report.hashes.off);
+  }
+  if (report.distinct) {
+    lines.push('', '截图差异:', '  default≠off: ' + report.distinct.default_vs_off, '  parts≠off: ' + report.distinct.parts_vs_off, '  parts≠default: ' + report.distinct.parts_vs_default);
+  }
+  lines.push('', report.pass ? 'PASS' : 'FAIL');
+  fs.writeFileSync(path.join(SHOTS_DIR, 'report.txt'), lines.join('\n'));
+  console.log('\n=== Reports saved to dist/shots/ ===');
   console.log(report.pass ? 'PASS' : 'FAIL');
   process.exit(report.pass ? 0 : 1);
 })();

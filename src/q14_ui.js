@@ -616,8 +616,11 @@
   const r5=r5Var?((M2.q14Visual&&M2.q14Visual.frameR5?M2.q14Visual.frameR5(run,snap):null)||(M2.Q18R5&&M2.Q18R5.snapshot?M2.Q18R5.snapshot(run):null)):null;
   $('q14Overlay').classList.toggle('q18-r5-a',r5Var==='A');
   $('q14Overlay').classList.toggle('q18-r5-b',r5Var==='B');
-  if(r5Var==='B')text('q14Controls','A/← 赛道左 · D/→ 赛道右 · 不按保线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘');
-  else if(r5Var==='A')text('q14Controls','[方案A对照] J/空格 开窗 · A/D 选线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘');
+  { const arcTag = M2.ARC_MODE === 'parts' ? ' · [ARC:parts]' : M2.ARC_MODE === 'off' ? ' · [ARC:off]' : '';
+    const buildTag = M2.BUILD ? ' · build ' + M2.BUILD.id.slice(0, 8) : '';
+    if(r5Var==='B')text('q14Controls','A/← 赛道左 · D/→ 赛道右 · 不按保线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
+    else if(r5Var==='A')text('q14Controls','[方案A对照] J/空格 开窗 · A/D 选线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
+  }
   env={run,snap,now,extra,authority,r5};
   const p=snap.cars[0],q11=run.q11||{},q=q11.q16||{},w=q11.window,open=!!(w&&w.q14&&run.t>=w.openT&&run.t<w.closeT),ready=q.ready||{},lights=ready.lights||ready;
   for(const [id,v]of [['q16Near',lights.near??lights.range],['q16Energy',lights.energy],['q16Gap',lights.gap??lights.road]]){$(id).dataset.on=String(v===true);$(id).setAttribute('aria-label',$(id).textContent+' '+(v===true?'亮':'灭'));}

@@ -441,9 +441,9 @@
             var dg = new THREE.BoxGeometry(0.10, 0.004, 0.08, 2, 1, 2);
             var dm = new THREE.Mesh(dg, arcMat); obj.add(dm);
           } else if (def.name === 'SPINE') {
-            // Energy spine strip along the back (emissive-driven)
+            // Energy spine strip along the back — contract: emissiveIntensity lerp(0.35, 1.0, boost)
             var spg = new THREE.BoxGeometry(0.30, 0.012, 0.008, 4, 1, 1);
-            var spMat = new THREE.MeshBasicMaterial({ color: CYAN });
+            var spMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: CYAN, emissiveIntensity: 0.35, toneMapped: false });
             var spm = new THREE.Mesh(spg, spMat); spm.position.set(0.1, 0, 0.32); obj.add(spm);
             obj.userData.arcMat = spMat;
           } else if (def.name === 'DISC_FR') {
@@ -503,9 +503,9 @@
       if (raw == null) continue;
 
       if (def.mode === 'emissive') {
-        // SPINE: boost drives emissive intensity
+        // SPINE: boost drives emissiveIntensity (contract range 0.35–1.0)
         var mat = obj.userData && obj.userData.arcMat;
-        if (mat) { var intensity = lerp(def.range[0], def.range[1], clamp(raw, 0, 1)); mat.color.setHex(CYAN); mat.opacity = intensity; }
+        if (mat) { mat.emissiveIntensity = lerp(def.range[0], def.range[1], clamp(raw, 0, 1)); }
       } else if (def.mode === 'vertexColor') {
         // DISC_FR: brakeHeat drives disc color
         var discs = obj.userData && obj.userData.discs;

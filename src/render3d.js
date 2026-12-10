@@ -783,6 +783,22 @@
       if (snap.r7 && M2.r7Juice) M2.r7Juice.rig(o, c);   // Q18 R7 JuiceRig：只改视觉子节点 o.body（缺省没有 snap.r7）
       if (o.ring) ring8(o, snap);
       r12Car(o, c, snap, dt);   // Q18 R8：玩家圆环低调化（无 snap.r7.r8 时恢复原值）
+      // ARC animateParts: drive the 7 contract drivers from snapshot data
+      if (o.parts && M2.car3d && M2.car3d.animateParts) {
+        const V = snap.r11, en = c.en || {};
+        const boostVal = (c.isPlayer && V && V.pulse > 0) ? 1 : (en.q18Boost ? 1 : 0);
+        const brakeVal = (c.pedal === 'brake' || (c.ctrl && c.ctrl.pedal === 'brake')) ? Math.max(0.6, 1) : 0;
+        const lampVal = braking ? 1 : (c.otOn > 0 || (c.isPlayer && V && V.pulse > 0) ? 2 : (en.E != null && en.E < 0.05 * (en.cap || 1) ? 3 : 0));
+        M2.car3d.animateParts(o, {
+          aero: o.flapOpen || 0,
+          steer: c.delta || 0,
+          speed: c.v || 0,
+          brake: brakeVal,
+          boost: boostVal,
+          brakeHeat: braking ? clamp(o.glow * 0.8, 0, 1) : 0,
+          lampState: lampVal
+        });
+      }
     });
   }
   /* Q18 R8 player ring: thin and low-key (opacity 0.18); slow ~1 Hz breathing up to 0.55 only when charge / showdown is high or the
@@ -926,7 +942,8 @@
     const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
     return { ok: true, three: THREE.REVISION, quality: st.quality, meshes, instances, draw_calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
              memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }, critical_presentation:!!st.critical, critical_draw_calls:st.criticalCalls, shadow_map: renderer.shadowMap.enabled?QUALITY[st.quality].shadow:0, pixel_ratio: renderer.getPixelRatio(), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], last_draw_ms: st.lastDrawMs,
-             gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, fx_budget: QUALITY[st.quality].fx };
+             gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, fx_budget: QUALITY[st.quality].fx,
+             arc_mode: M2.ARC_MODE === 'parts' ? 'parts' : M2.ARC_MODE === 'off' ? 'off' : 'default' };
   }
   /* 特效接口（只是显示）：fxEvent 由界面在“玩家完成一次计入的超越 / 通过检查门”时调用；fxPoll 取回本帧发生的回火、接触次数（给声音用）；fxStats 给测试与诊断。 */
   const fxEvent = (name, data) => { if (st.fx) st.fx.event(name, data); };

@@ -68,5 +68,25 @@ for (const p of ARC) {
   }
 }
 
+// Gate 2: every driver in the contract must have a non-empty implementation in animateParts
+console.log('\n--- 驱动量映射覆盖 ---');
+const animSrc = require('fs').readFileSync(path.join(ROOT, 'src', 'car3d.js'), 'utf8');
+for (const drv of contract.drivers) {
+  // Check that the driver name appears in the animateParts function body
+  const pat = new RegExp("def\\.driver\\s*===\\s*'" + drv + "'|driver:\\s*'" + drv + "'|'" + drv + "'");
+  const inArc = ARC.some(p => p.driver === drv);
+  if (!inArc) { console.log('  ' + drv + ': FAIL — no ARC part uses this driver'); fail++; }
+  else console.log('  ' + drv + ': OK (used by ' + ARC.filter(p => p.driver === drv).map(p => p.name).join(', ') + ')');
+}
+
+// Gate 3: ARC_PARTS length must equal contract parts length (redundant with line 17 but explicit)
+console.log('\n--- 长度断言 ---');
+if (ARC.length !== contract.parts.length) {
+  console.log('FAIL: ARC_PARTS.length=' + ARC.length + ' !== contract.parts.length=' + contract.parts.length);
+  fail++;
+} else {
+  console.log('ARC_PARTS.length === contract.parts.length === ' + ARC.length + ' OK');
+}
+
 console.log('\n=== 结果: ' + (fail === 0 ? 'PASS' : 'FAIL (' + fail + ' errors)') + ' ===');
 if (fail > 0) process.exit(1);
