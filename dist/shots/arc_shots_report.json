@@ -4,12 +4,12 @@
     "default_6cars": {
       "file": "default_6cars.png",
       "arc": null,
-      "draw_calls": 179,
-      "triangles": 237922,
+      "draw_calls": 165,
+      "triangles": 236666,
       "meshes": 226,
       "quality": "high",
       "shadow_map": 2048,
-      "file_size": 637483
+      "file_size": 627275
     },
     "arc_parts": {
       "file": "arc_parts.png",
@@ -19,25 +19,25 @@
       "meshes": 406,
       "quality": "high",
       "shadow_map": 2048,
-      "file_size": 636673
+      "file_size": 638764
     },
     "arc_off": {
       "file": "arc_off.png",
       "arc": "off",
-      "draw_calls": 143,
-      "triangles": 236650,
+      "draw_calls": 145,
+      "triangles": 236746,
       "meshes": 190,
       "quality": "high",
       "shadow_map": 2048,
-      "file_size": 636370
+      "file_size": 638013
     }
   },
   "errors": [],
   "pass": true,
   "hashes": {
-    "default": "7452bcfdd0ff8616",
-    "parts": "5964c4b82c00438e",
-    "off": "2af23edf1e792840"
+    "default": "1f723fa9868aa041",
+    "parts": "5a7271c2bfe1f512",
+    "off": "0ab5c5af8be71d8b"
   },
   "distinct": {
     "default_vs_off": true,

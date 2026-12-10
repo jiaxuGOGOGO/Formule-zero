@@ -11851,9 +11851,9 @@ M2.useTyre13(this.tyre13, this.punch13);
             var dg = new THREE.BoxGeometry(0.10, 0.004, 0.08, 2, 1, 2);
             var dm = new THREE.Mesh(dg, arcMat); obj.add(dm);
           } else if (def.name === 'SPINE') {
-            // Energy spine strip along the back (emissive-driven)
+            // Energy spine strip along the back — contract: emissiveIntensity lerp(0.35, 1.0, boost)
             var spg = new THREE.BoxGeometry(0.30, 0.012, 0.008, 4, 1, 1);
-            var spMat = new THREE.MeshBasicMaterial({ color: CYAN });
+            var spMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: CYAN, emissiveIntensity: 0.35, toneMapped: false });
             var spm = new THREE.Mesh(spg, spMat); spm.position.set(0.1, 0, 0.32); obj.add(spm);
             obj.userData.arcMat = spMat;
           } else if (def.name === 'DISC_FR') {
@@ -11913,9 +11913,9 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (raw == null) continue;
 
       if (def.mode === 'emissive') {
-        // SPINE: boost drives emissive intensity
+        // SPINE: boost drives emissiveIntensity (contract range 0.35–1.0)
         var mat = obj.userData && obj.userData.arcMat;
-        if (mat) { var intensity = lerp(def.range[0], def.range[1], clamp(raw, 0, 1)); mat.color.setHex(CYAN); mat.opacity = intensity; }
+        if (mat) { mat.emissiveIntensity = lerp(def.range[0], def.range[1], clamp(raw, 0, 1)); }
       } else if (def.mode === 'vertexColor') {
         // DISC_FR: brakeHeat drives disc color
         var discs = obj.userData && obj.userData.discs;
@@ -12772,6 +12772,22 @@ M2.useTyre13(this.tyre13, this.punch13);
       if (snap.r7 && M2.r7Juice) M2.r7Juice.rig(o, c);   // Q18 R7 JuiceRig：只改视觉子节点 o.body（缺省没有 snap.r7）
       if (o.ring) ring8(o, snap);
       r12Car(o, c, snap, dt);   // Q18 R8：玩家圆环低调化（无 snap.r7.r8 时恢复原值）
+      // ARC animateParts: drive the 7 contract drivers from snapshot data
+      if (o.parts && M2.car3d && M2.car3d.animateParts) {
+        const V = snap.r11, en = c.en || {};
+        const boostVal = (c.isPlayer && V && V.pulse > 0) ? 1 : (en.q18Boost ? 1 : 0);
+        const brakeVal = (c.pedal === 'brake' || (c.ctrl && c.ctrl.pedal === 'brake')) ? Math.max(0.6, 1) : 0;
+        const lampVal = braking ? 1 : (c.otOn > 0 || (c.isPlayer && V && V.pulse > 0) ? 2 : (en.E != null && en.E < 0.05 * (en.cap || 1) ? 3 : 0));
+        M2.car3d.animateParts(o, {
+          aero: o.flapOpen || 0,
+          steer: c.delta || 0,
+          speed: c.v || 0,
+          brake: brakeVal,
+          boost: boostVal,
+          brakeHeat: braking ? clamp(o.glow * 0.8, 0, 1) : 0,
+          lampState: lampVal
+        });
+      }
     });
   }
   /* Q18 R8 player ring: thin and low-key (opacity 0.18); slow ~1 Hz breathing up to 0.55 only when charge / showdown is high or the
@@ -12915,7 +12931,8 @@ M2.useTyre13(this.tyre13, this.punch13);
     const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info');
     return { ok: true, three: THREE.REVISION, quality: st.quality, meshes, instances, draw_calls: renderer.info.render.calls, triangles: renderer.info.render.triangles,
              memory: { geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }, critical_presentation:!!st.critical, critical_draw_calls:st.criticalCalls, shadow_map: renderer.shadowMap.enabled?QUALITY[st.quality].shadow:0, pixel_ratio: renderer.getPixelRatio(), buffer: [gl.drawingBufferWidth, gl.drawingBufferHeight], last_draw_ms: st.lastDrawMs,
-             gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, fx_budget: QUALITY[st.quality].fx };
+             gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : null, webgl2: typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext, fx_budget: QUALITY[st.quality].fx,
+             arc_mode: M2.ARC_MODE === 'parts' ? 'parts' : M2.ARC_MODE === 'off' ? 'off' : 'default' };
   }
   /* 特效接口（只是显示）：fxEvent 由界面在“玩家完成一次计入的超越 / 通过检查门”时调用；fxPoll 取回本帧发生的回火、接触次数（给声音用）；fxStats 给测试与诊断。 */
   const fxEvent = (name, data) => { if (st.fx) st.fx.event(name, data); };
@@ -13665,7 +13682,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"2146c8b7a721","built_at_utc":"2026-12-10T01:48:07Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"e3de9afc1f4d","built_at_utc":"2026-12-10T01:58:01Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>
@@ -19566,8 +19583,11 @@ M2.useTyre13(this.tyre13, this.punch13);
   const r5=r5Var?((M2.q14Visual&&M2.q14Visual.frameR5?M2.q14Visual.frameR5(run,snap):null)||(M2.Q18R5&&M2.Q18R5.snapshot?M2.Q18R5.snapshot(run):null)):null;
   $('q14Overlay').classList.toggle('q18-r5-a',r5Var==='A');
   $('q14Overlay').classList.toggle('q18-r5-b',r5Var==='B');
-  if(r5Var==='B')text('q14Controls','A/← 赛道左 · D/→ 赛道右 · 不按保线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘');
-  else if(r5Var==='A')text('q14Controls','[方案A对照] J/空格 开窗 · A/D 选线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘');
+  { const arcTag = M2.ARC_MODE === 'parts' ? ' · [ARC:parts]' : M2.ARC_MODE === 'off' ? ' · [ARC:off]' : '';
+    const buildTag = M2.BUILD ? ' · build ' + M2.BUILD.id.slice(0, 8) : '';
+    if(r5Var==='B')text('q14Controls','A/← 赛道左 · D/→ 赛道右 · 不按保线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
+    else if(r5Var==='A')text('q14Controls','[方案A对照] J/空格 开窗 · A/D 选线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
+  }
   env={run,snap,now,extra,authority,r5};
   const p=snap.cars[0],q11=run.q11||{},q=q11.q16||{},w=q11.window,open=!!(w&&w.q14&&run.t>=w.openT&&run.t<w.closeT),ready=q.ready||{},lights=ready.lights||ready;
   for(const [id,v]of [['q16Near',lights.near??lights.range],['q16Energy',lights.energy],['q16Gap',lights.gap??lights.road]]){$(id).dataset.on=String(v===true);$(id).setAttribute('aria-label',$(id).textContent+' '+(v===true?'亮':'灭'));}

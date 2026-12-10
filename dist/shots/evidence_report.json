@@ -1,0 +1,209 @@
+{
+  "E1_driver": {
+    "pulseN": 0,
+    "denyN": 0,
+    "lastE": null,
+    "v_final": 28.196,
+    "E_final": 0.4994,
+    "E_used": 0.0006,
+    "q18Mode_pilot": null,
+    "burstCount": null,
+    "burstReady": null
+  },
+  "E1_player": {
+    "pulseN": 1,
+    "denyN": 0,
+    "lastE": {
+      "k": 636,
+      "kind": "on"
+    },
+    "v_final": 33.812,
+    "E_final": 0.1019,
+    "E_used": 0.3981,
+    "q18Mode_pilot": null,
+    "burstCount": null,
+    "burstReady": null
+  },
+  "E2_player_multitap": {
+    "taps": [
+      {
+        "n": 0,
+        "pulseN": 1,
+        "latched": true,
+        "E": 0.592,
+        "lastE": "on"
+      },
+      {
+        "n": 1,
+        "pulseN": 2,
+        "latched": true,
+        "E": 0.194,
+        "lastE": "on"
+      },
+      {
+        "n": 2,
+        "pulseN": 3,
+        "latched": true,
+        "E": 0.007,
+        "lastE": "on"
+      },
+      {
+        "n": 3,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      },
+      {
+        "n": 4,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      },
+      {
+        "n": 5,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      }
+    ],
+    "total_pulseN": 3,
+    "final_E": 0.007
+  },
+  "E5": [
+    {
+      "scenario": "straight_full_speed",
+      "v": 31.5,
+      "delta": 0,
+      "pedal": "throttle",
+      "aero_flapOpen": 1,
+      "boost_pulse": 0,
+      "en_E_pct": 0.5,
+      "en_boostOn": false,
+      "drivers": {
+        "aero": 0,
+        "steer": 0,
+        "speed": 31.5,
+        "brake": 0,
+        "boost": 0,
+        "brakeHeat": 0,
+        "lampState": 0
+      }
+    },
+    {
+      "scenario": "braking",
+      "v": 21.5,
+      "delta": 0,
+      "pedal": "brake",
+      "aero_flapOpen": 0,
+      "drivers": {
+        "aero": 0,
+        "steer": 0,
+        "speed": 21.5,
+        "brake": 1,
+        "boost": 0,
+        "brakeHeat": 0.8,
+        "lampState": 1
+      }
+    },
+    {
+      "scenario": "turning_left",
+      "v": 24.8,
+      "delta": -0.0033,
+      "pedal": "throttle",
+      "drivers": {
+        "aero": 0,
+        "steer": -0.0033,
+        "speed": 24.8,
+        "brake": 0,
+        "boost": 0,
+        "brakeHeat": 0,
+        "lampState": 0
+      }
+    },
+    {
+      "scenario": "E_pulse_active",
+      "v": 26.6,
+      "delta": 0.0002,
+      "pedal": "throttle",
+      "pulse": true,
+      "en_boostOn": true,
+      "en_E_pct": 0.409,
+      "drivers": {
+        "aero": 0,
+        "steer": 0.0002,
+        "speed": 26.6,
+        "brake": 0,
+        "boost": 1,
+        "brakeHeat": 0,
+        "lampState": 2
+      }
+    }
+  ],
+  "E8": {
+    "a_samples": 1800,
+    "b_samples": 1800,
+    "c_samples": 1800,
+    "a_final": {
+      "v": 18.5966,
+      "s": 714.43,
+      "E": 0.5,
+      "pulseN": 0
+    },
+    "b_final": {
+      "v": 20.0557,
+      "s": 746.59,
+      "E": 0.9596,
+      "pulseN": 0
+    },
+    "c_final": {
+      "v": 19.4181,
+      "s": 717.68,
+      "E": 0.1019,
+      "pulseN": 1
+    },
+    "diffAB": {
+      "count": 1499,
+      "firstDiff": {
+        "idx": 301,
+        "k": 999,
+        "a_v": 31.6653,
+        "b_v": 31.6591,
+        "a_E": 0.5,
+        "b_E": 0.5
+      }
+    },
+    "diffAC": {
+      "count": 1498,
+      "firstDiff": {
+        "idx": 302,
+        "k": 1001,
+        "a_v": 31.6739,
+        "c_v": 31.6991,
+        "a_E": 0.5,
+        "c_E": 0.4973
+      }
+    }
+  },
+  "E9_current": {
+    "v_final": 16.851,
+    "s_final": 754.2,
+    "E_final": 0.9709
+  },
+  "E10": {
+    "boost_value": false,
+    "boostOn": false,
+    "boostLeft": 0,
+    "coolLeft": 0,
+    "coolDur": 6,
+    "pulseN": 1,
+    "pulseUntil": 7.8,
+    "t_now": 10.383,
+    "pulse_ended": true,
+    "E_pct": 0.1019,
+    "input_count": 3,
+    "event_count": 72
+  }
+}

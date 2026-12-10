@@ -1,0 +1,220 @@
+{
+  "E1_player": {
+    "pulseN": 1,
+    "lastE": {
+      "k": 636,
+      "kind": "on"
+    },
+    "v": 33.806,
+    "E_used": 0.3981,
+    "pilot": "player",
+    "burstCount": 0,
+    "burstReady": 0
+  },
+  "E1_driver": {
+    "pulseN": 1,
+    "lastE": {
+      "k": 648,
+      "kind": "on"
+    },
+    "v": 33.861,
+    "E_used": 0.3994,
+    "pilot": "driver",
+    "burstCount": 1,
+    "burstReady": 2088
+  },
+  "E2": {
+    "taps": [
+      {
+        "n": 0,
+        "pulseN": 1,
+        "latched": true,
+        "E": 0.592,
+        "lastE": "on"
+      },
+      {
+        "n": 1,
+        "pulseN": 2,
+        "latched": true,
+        "E": 0.194,
+        "lastE": "on"
+      },
+      {
+        "n": 2,
+        "pulseN": 3,
+        "latched": true,
+        "E": 0.007,
+        "lastE": "on"
+      },
+      {
+        "n": 3,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      },
+      {
+        "n": 4,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      },
+      {
+        "n": 5,
+        "pulseN": 3,
+        "latched": false,
+        "E": 0.007,
+        "lastE": "deny"
+      }
+    ],
+    "total": 3
+  },
+  "E5": [
+    {
+      "label": "straight_full_throttle",
+      "v": 31.5,
+      "delta": 0,
+      "pedal": "throttle",
+      "aero": 1,
+      "steer": 0,
+      "speed": 31.5,
+      "brake": 0,
+      "boost": 0,
+      "brakeHeat": 0,
+      "lampState": 0,
+      "driven": {
+        "FENDER": "steer→rotation.z",
+        "POD_LOUVER": "speed→rotation.x",
+        "DIFF_FLAP": "brake→rotation.y",
+        "SPINE": "boost→opacity",
+        "DISC": "brakeHeat→color",
+        "TAIL": "lampState→color"
+      }
+    },
+    {
+      "label": "heavy_braking",
+      "v": 22.2,
+      "delta": 0,
+      "pedal": "brake",
+      "aero": 0,
+      "steer": 0,
+      "speed": 22.2,
+      "brake": 1,
+      "boost": 0,
+      "brakeHeat": 0.8,
+      "lampState": 1,
+      "driven": {
+        "FENDER": "steer→rotation.z",
+        "POD_LOUVER": "speed→rotation.x",
+        "DIFF_FLAP": "brake→rotation.y",
+        "SPINE": "boost→opacity",
+        "DISC": "brakeHeat→color",
+        "TAIL": "lampState→color"
+      }
+    },
+    {
+      "label": "turning_left",
+      "v": 25.2,
+      "delta": -0.0039,
+      "pedal": "throttle",
+      "aero": 1,
+      "steer": -0.0039,
+      "speed": 25.2,
+      "brake": 0,
+      "boost": 0,
+      "brakeHeat": 0,
+      "lampState": 0,
+      "driven": {
+        "FENDER": "steer→rotation.z",
+        "POD_LOUVER": "speed→rotation.x",
+        "DIFF_FLAP": "brake→rotation.y",
+        "SPINE": "boost→opacity",
+        "DISC": "brakeHeat→color",
+        "TAIL": "lampState→color"
+      }
+    },
+    {
+      "label": "E_pulse_active",
+      "v": 26.6,
+      "delta": 0.0002,
+      "pedal": "throttle",
+      "aero": 1,
+      "steer": 0.0002,
+      "speed": 26.6,
+      "brake": 0,
+      "boost": 1,
+      "brakeHeat": 0,
+      "lampState": 2,
+      "driven": {
+        "FENDER": "steer→rotation.z",
+        "POD_LOUVER": "speed→rotation.x",
+        "DIFF_FLAP": "brake→rotation.y",
+        "SPINE": "boost→opacity",
+        "DISC": "brakeHeat→color",
+        "TAIL": "lampState→color"
+      }
+    }
+  ],
+  "E8": {
+    "a": {
+      "v": 18.5578,
+      "s": 714.27,
+      "E": 0.5,
+      "pulseN": 0
+    },
+    "b": {
+      "v": 18.5578,
+      "s": 714.27,
+      "E": 0.5,
+      "pulseN": 0
+    },
+    "c": {
+      "v": 19.3818,
+      "s": 717.53,
+      "E": 0.102,
+      "pulseN": 1
+    },
+    "diff_ab": {
+      "count": 72,
+      "first": {
+        "idx": 1060,
+        "k": 2517,
+        "xv": 21.5486,
+        "yv": 21.5485,
+        "xE": 0.5,
+        "yE": 0.5
+      }
+    },
+    "diff_ac": {
+      "count": 1499,
+      "first": {
+        "idx": 301,
+        "k": 999,
+        "xv": 31.6579,
+        "yv": 31.6705,
+        "xE": 0.5,
+        "yE": 0.4987
+      }
+    }
+  },
+  "E9": {
+    "v": 22.752,
+    "s": 735.2,
+    "E": 0.5,
+    "note": "Need to compare with baseline commit c414f7d to determine if delta is new or pre-existing"
+  },
+  "E10": {
+    "boost": false,
+    "boostOn": false,
+    "boostLeft": 0,
+    "coolLeft": 0,
+    "pulseN": 1,
+    "pulseUntil": 7.8,
+    "t": 10.383,
+    "pulse_ended": true,
+    "E_pct": 0.102,
+    "inputs": 3,
+    "events": 66
+  }
+}
