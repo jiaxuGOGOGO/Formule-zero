@@ -617,7 +617,7 @@
   $('q14Overlay').classList.toggle('q18-r5-a',r5Var==='A');
   $('q14Overlay').classList.toggle('q18-r5-b',r5Var==='B');
   { const arcTag = M2.ARC_MODE === 'parts' ? ' · [ARC:parts]' : M2.ARC_MODE === 'off' ? ' · [ARC:off]' : '';
-    const buildTag = M2.BUILD ? ' · build ' + M2.BUILD.id.slice(0, 8) : '';
+    const buildTag = M2.BUILD ? ' · ' + (M2.BUILD.source_rev || M2.BUILD.id.slice(0, 7)) : '';
     if(r5Var==='B')text('q14Controls','A/← 赛道左 · D/→ 赛道右 · 不按保线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
     else if(r5Var==='A')text('q14Controls','[方案A对照] J/空格 开窗 · A/D 选线 · E 电推 · ↑↓ 节奏 · 1/2/3 换胎 · V 视角 · H 简化 · F10 复盘' + arcTag + buildTag);
   }

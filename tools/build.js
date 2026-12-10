@@ -20,7 +20,10 @@ try {
   const meta = prior && JSON.parse(prior[1]);
   if (meta && meta.id === id && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(meta.built_at_utc)) builtUTC = meta.built_at_utc;
 } catch (_) { /* initial clone without a previous generated build */ }
-const build = { id, built_at_utc: builtUTC, files: FILES.concat(['index.html', 'tools/replay.html']) };
+// source_rev: last commit that touched src/ (归因用，解决 "提交 dist 后 HEAD 又变")
+let source_rev = '';
+try { source_rev = require('child_process').execSync('git log -1 --format=%h -- src/', { cwd: ROOT }).toString().trim(); } catch (_) {}
+const build = { id, built_at_utc: builtUTC, source_rev: source_rev || id.slice(0, 7), files: FILES.concat(['index.html', 'tools/replay.html']) };
 fs.writeFileSync(path.join(ROOT, 'src', 'build_info.js'),
   "/* 由 tools/build.js 生成：源码摘要（不含本文件）。 */\n(function (root) { root.M2.BUILD = " + JSON.stringify(build) + "; })(typeof globalThis !== 'undefined' ? globalThis : this);\n");
 fs.mkdirSync(path.join(ROOT, 'dist'), { recursive: true });
