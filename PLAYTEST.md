@@ -112,5 +112,5 @@ npx serve . -l 8080
 - **合并后观察（不阻塞合并）**：① 同会话 `?arc=parts` vs `?arc=off` 对照（确认件可见差异是纯视觉）；② animateParts 每帧调用是否有性能退化（draw_ms）。停止条件：在一次真实会话里看不出差异就结案，不再追。
 - **build.id 变更**：→ `5a2cf03ed1d4`（钉随机源 + 回归骨架 + 手感基线 + 视觉三态 + 闭环验证 + handoff.json）。
 - **封版**：tag `html-closed/5a2cf03ed1d4`，6 条判据全过。regress 6/6、feel 7/7、loop 5/5、visual 4帧、handoff + schema。
-- **七值重测标尺说明**：物理代码一行没动，变的只是标尺——页面唯一的 km/h 通路是 `kmhK=10.2`（`config.js:814`，display only），对应 `metres_per_unit=10.2/3.6=2.8333`。旧标尺 3.733 下 100 km/h = 7.44 u/s，新标尺 2.8333 下 100 km/h = 9.804 u/s，所以 t_0_100 从 1.008 s 变为 1.292 s。其余六值同理。详见 `constants.json`。
-- **v_corner_max 标记 unmeasured**：259.65 km/h 是二分法搜索区间 [80,260] 的上界端点，车在该弯根本没到抓地极限，二分只会一直返回上界。不许再扩 bracket——真要这个数得换测法，那是下一轮。`baseline_r13feel.json` 与 `thresholds.json` 均标 `role=observed`。
+- **七值重测标尺说明**：物理代码一行没动，变的只是标尺。100 km/h 在页面尺下是 9.804 u/s（`kmhK=10.2`，`config.js:814`，display only，`metres_per_unit=10.2/3.6=2.8333`）。t_0_100 现为 1.292 s（1.008 s 出自 Node 替身轮，不同源，只留档、不作对照）。其余六值同理。详见 `constants.json`。
+- **v_corner_max 标记 unmeasured**：二分法搜索区间 [80,200]，车在该弯根本没到抓地极限，二分只会一直返回上界（converged=false）。floor: —（本测法作废）。不许再扩 bracket——真要这个数得换测法，那是下一轮。`baseline_r13feel.json` 与 `thresholds.json` 均标 `role=observed`。

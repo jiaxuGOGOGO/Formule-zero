@@ -2,11 +2,12 @@
   "schema_version": "1.0.0",
   "generated_from": "Q18_R12_workV2 r13-feel",
   "build_id": "efb7fc39de66",
-  "content_sha256": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
+  "content_sha256": "7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3",
+  "content_sha256_v1": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
 
   "world": {
-    "unit_scale": "1 unit = car_length / 1.5 ≈ 3.733 m (F1 2026 car length 5.6 m)",
-    "unit_to_meters": 3.733,
+    "unit_scale": "1 unit = 10.2/3.6 m = 2.8333 m (from page kmhK=10.2, display-only speed constant)",
+    "unit_to_meters": 2.8333,
     "up_axis": "Z",
     "forward_axis": "X",
     "handedness": "right",
@@ -53,7 +54,7 @@
     {
       "name": "speed",
       "semantic": "longitudinal speed",
-      "unit": "units/s (1 u/s ≈ 13.44 km/h)",
+      "unit": "units/s (1 u/s = 10.2 km/h)",
       "range": [0, 21],
       "note": "v_rev = 21 u/s ≈ 282 km/h. POD_LOUVER mapping: clamp((v-25)/20, 0, 1) but note 25 u/s threshold ≈ 336 km/h which is above v_rev — this means louvers only open at extreme speeds or with E boost. Normal high speed ≈ 31 u/s opens louvers moderately.",
       "sampling": "every render frame; value = c.v from snapshot"
@@ -123,9 +124,9 @@
   },
 
   "world_constants": {
-    "unit_to_meters": 3.733,
+    "unit_to_meters": 2.8333,
     "car_length_units": 1.5,
-    "car_length_meters": 5.6,
+    "car_length_meters": 4.25,
     "up_axis": "+Z",
     "forward_axis": "+X",
     "left_axis": "+Y",

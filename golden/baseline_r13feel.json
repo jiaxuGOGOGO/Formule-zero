@@ -22,7 +22,10 @@
       "unit": "km/h",
       "scenario": "S3_fixed_corner",
       "role": "observed",
-      "note": "259.65 is the bracket endpoint of bisection [80,260]; indistinguishable from >=260. Must re-measure with wider bracket or different method before this value can become a gate."
+      "note": "Method inapplicable: bisection bracket [80,200] returns upper bound on every iteration. converged=false.",
+      "grid_edge": "80 + 511 * 120 / 512",
+      "bracket": [80, 200],
+      "converged": false
     },
     "t_turnin90": {
       "value": 182.83,

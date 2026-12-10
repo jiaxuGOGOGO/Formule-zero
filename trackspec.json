@@ -51,7 +51,7 @@
   "s1_note": "Source comments label lengths in 'metres' but the values are in engine units. Actual metres = units × 2.8333. Example: comment says track total 707.8; actual metres = 2005.5. Unity must build at 2.8333× scale, not from comment values. This is logged under A-12.",
   "v_corner_max_role": {
     "current_role": "observed",
-    "reason": "199.77 km/h is the bracket endpoint of bisection [80,200]; indistinguishable from ≥200. Must re-measure with bracket [80,260] before role can become gate. See A-10.",
+    "reason": "199.77 km/h is the bracket endpoint of bisection [80,200]; indistinguishable from ≥200. Method inapplicable — need different method, not wider bracket. See A-10.",
     "conditions_for_gate": {
       "sim_track_hash_eq_golden": "required",
       "geometry_version_eq_golden": "required",

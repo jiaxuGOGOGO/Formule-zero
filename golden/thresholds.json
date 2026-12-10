@@ -29,8 +29,10 @@
       "band": 1,
       "unit": "km/h",
       "role": "observed",
-      "note": "Bracket endpoint hit; value indistinguishable from upper bound. Do not expand bracket — need different method. See trackspec.json v_corner_max_role.",
-      "procedure": "bisect_iters=9, sub_tick_interp=true"
+      "note": "Method inapplicable: bisection returns upper bound on every iteration. Need different method.",
+      "procedure": "bisect_iters=9, sub_tick_interp=true",
+      "bracket": [80, 200],
+      "converged": false
     },
     "t_turnin90": {
       "floor": 182.83,
