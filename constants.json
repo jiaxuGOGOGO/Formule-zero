@@ -1,0 +1,14 @@
+{
+  "metres_per_unit": 2.833,
+  "derivation": "kmhK=10.2 (config.js:814, display only) → 1 u/s = 10.2 km/h → 10.2/3.6 = 2.833 m/unit",
+  "page_kmhK": 10.2,
+  "page_kmhK_location": "src/config.js:814, used at src/app.js:2245 (display only)",
+  "handoff_import_scale": 3.4,
+  "handoff_import_derivation": "FIA 2026 Technical Regulations C2.3.3: wheelbase ≤ 3400 mm; sim wheelbase = 1.0 unit → 1 unit = 3.4 m",
+  "retired_scale": {
+    "value": 3.733,
+    "derivation": "5.6 m car length / 1.5 unit car length — no regulatory basis, retired",
+    "status": "retired"
+  },
+  "note": "page display scale (2.833) ≠ handoff import scale (3.4). Reason: display coefficient is not physical dimension. Unity builds car at 3.4; converts page readouts via 2.833. Seven feel values are labelled 'source=page_scale'."
+}

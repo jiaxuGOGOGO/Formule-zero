@@ -1,0 +1,29 @@
+{
+  "gates": [
+    {
+      "name": "golden_hash",
+      "pass": true
+    },
+    {
+      "name": "parts_off_identity",
+      "pass": true
+    },
+    {
+      "name": "assertion_gates",
+      "pass": true
+    },
+    {
+      "name": "e_pulse",
+      "pass": true
+    },
+    {
+      "name": "build_id",
+      "pass": true
+    },
+    {
+      "name": "consecutive_identity",
+      "pass": true
+    }
+  ],
+  "pass": true
+}
