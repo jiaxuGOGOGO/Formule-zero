@@ -19,9 +19,9 @@ const Q = JSON.parse(/Q11_QUICK_SPEC = (\{.*?\});/.exec(appSrc)[1]);
 const q18f = M2.q18Flags.simSpec(M2.q18Flags.resolve(() => null));
 const INIT = process.argv.includes('--init');
 
-// Unit conversion: 1 unit ≈ 3.73 m; 1 unit/s ≈ 13.44 km/h
-const U2M = 3.733; // meters per unit (car length 1.5 units = 5.6 m → 5.6/1.5)
-const U2KMH = U2M * 3.6; // km/h per unit/s
+// Unit conversion: sole ruler metres_per_unit = 2.8333 (from kmhK=10.2, A-01)
+const U2M = 2.8333; // meters per unit (10.2 / 3.6 = 2.8333; speed scale is source-code fact, length is convention)
+const U2KMH = U2M * 3.6; // km/h per unit/s = 10.2 (matches page display)
 
 function mkSpec() {
   let spec = Object.assign({}, Q, {
@@ -119,7 +119,7 @@ function measure() {
     if (!t2) { results.v_corner_max = { value: null, error: 'no T2 bend' }; }
     else {
       const sBend = t2.s0;
-      let lo = 80 / U2KMH, hi = 200 / U2KMH; // 80-200 km/h bracket
+      let lo = 80 / U2KMH, hi = 260 / U2KMH; // 80-260 km/h bracket (A-10: expanded from 80-200)
       for (let iter = 0; iter < 9; iter++) {
         const mid = (lo + hi) / 2;
         const { r, P } = setup();
