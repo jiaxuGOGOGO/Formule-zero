@@ -1,0 +1,45 @@
+{
+  "build_id": "5a2cf03ed1d4",
+  "measured_at": "2026-12-10T04:17:42.541Z",
+  "values": {
+    "t_0_100": {
+      "value": 1.008,
+      "unit": "s",
+      "scenario": "S1_standing_start"
+    },
+    "t_400m": {
+      "value": 5.95,
+      "unit": "s",
+      "scenario": "S1_standing_start"
+    },
+    "d_100_0": {
+      "value": 18.6,
+      "unit": "m",
+      "scenario": "S2_full_brake"
+    },
+    "v_corner_max": {
+      "value": 199.77,
+      "unit": "km/h",
+      "scenario": "S3_fixed_corner",
+      "procedure": "bisect_iters=9, bracket=[80,200] km/h"
+    },
+    "t_turnin90": {
+      "value": 234.56,
+      "unit": "ticks",
+      "scenario": "S3_fixed_corner",
+      "procedure": "sub_tick_interp=true, 0.9×steady_state"
+    },
+    "dv_E_1p2s": {
+      "value": 24.519,
+      "unit": "km/h",
+      "scenario": "S4_single_E",
+      "v_with_E": 378.65,
+      "v_without_E": 354.13
+    },
+    "a_off": {
+      "value": 6.7863,
+      "unit": "m/s²",
+      "scenario": "S5_coast_200kmh"
+    }
+  }
+}

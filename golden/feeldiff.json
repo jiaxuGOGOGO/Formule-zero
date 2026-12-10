@@ -1,0 +1,69 @@
+{
+  "build_id": "5a2cf03ed1d4",
+  "pass": true,
+  "gates": [
+    {
+      "gate": "t_0_100",
+      "pass": true,
+      "measured": 1.008,
+      "floor": 1.008,
+      "band": 0.1,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "t_400m",
+      "pass": true,
+      "measured": 5.95,
+      "floor": 5.95,
+      "band": 0.1,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "d_100_0",
+      "pass": true,
+      "measured": 18.6,
+      "floor": 18.6,
+      "band": 0.4,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "v_corner_max",
+      "pass": true,
+      "measured": 199.77,
+      "floor": 199.77,
+      "band": 1,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "t_turnin90",
+      "pass": true,
+      "measured": 234.56,
+      "floor": 234.56,
+      "band": 1,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "dv_E_1p2s",
+      "pass": true,
+      "measured": 24.519,
+      "floor": 24.519,
+      "band": 0.1,
+      "diff": 0,
+      "nonzeroOk": true
+    },
+    {
+      "gate": "a_off",
+      "pass": true,
+      "measured": 6.7863,
+      "floor": 6.7863,
+      "band": 0.04,
+      "diff": 0,
+      "nonzeroOk": true
+    }
+  ]
+}
