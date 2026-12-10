@@ -18,10 +18,11 @@
       "scenario": "S2_full_brake"
     },
     "v_corner_max": {
-      "value": 259.65,
+      "value": "unmeasured",
       "unit": "km/h",
       "scenario": "S3_fixed_corner",
-      "procedure": "bisect_iters=9, bracket=[80,200] km/h"
+      "role": "observed",
+      "note": "259.65 is the bracket endpoint of bisection [80,260]; indistinguishable from >=260. Must re-measure with wider bracket or different method before this value can become a gate."
     },
     "t_turnin90": {
       "value": 182.83,

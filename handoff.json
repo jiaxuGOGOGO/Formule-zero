@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "generated_from": "Q18_R12_workV2 r13-feel",
-  "build_id": "5a2cf03ed1d4",
+  "build_id": "efb7fc39de66",
+  "content_sha256": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
 
   "world": {
     "unit_scale": "1 unit = car_length / 1.5 ≈ 3.733 m (F1 2026 car length 5.6 m)",
