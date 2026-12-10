@@ -6252,11 +6252,17 @@ M2.useTyre13(this.tyre13, this.punch13);
       s.pace = (s.pace + (code === 'ArrowUp' ? 1 : 2)) % 3;
       M2.q18R11.setPace(r, s.pace + 1); r._ev('q18_pace', { k: r.k, pace: s.pace });
     }
-    if (code === 'KeyE' && s.pilot === 'driver') {
-      const lap = r.lapOf(r.player()); if (lap !== s.burstLap) { s.burstLap = lap; s.burstCount = 0; }
-      if (r.k < s.burstReady || s.burstCount >= 2) { r._ev('q18_burst_denied',{k:r.k,lap}); return ['discarded','burst_cooldown_or_lap_cap']; }
-      const before = r.r11.pulseN; M2.q18R12.eTap(r,r.r11);
-      if (r.r11.pulseN > before) { s.burstCount++; s.burstReady = r.k + 1440; }
+    if (code === 'KeyE') {
+      if (s.pilot === 'driver') {
+        const lap = r.lapOf(r.player()); if (lap !== s.burstLap) { s.burstLap = lap; s.burstCount = 0; }
+        if (r.k < s.burstReady || s.burstCount >= 2) { r._ev('q18_burst_denied',{k:r.k,lap}); return ['discarded','burst_cooldown_or_lap_cap']; }
+        const before = r.r11.pulseN; M2.q18R12.eTap(r,r.r11);
+        if (r.r11.pulseN > before) { s.burstCount++; s.burstReady = r.k + 1440; }
+      } else {
+        // Player 有意不受 driver 的 2次/圈 + 12s 冷却约束：eTap 自带电量门
+        // （eMinFrac=15% 地板、每次耗 ~35–40%、满电至多 3 连），这是设计不对称，不是待修的 bug。
+        if (r.r11 && r.r11.r12) M2.q18R12.eTap(r, r.r11);
+      }
     }
     return ['accepted','q18_mode_key'];
   }
@@ -12644,7 +12650,7 @@ M2.useTyre13(this.tyre13, this.punch13);
 </script>
 <script>
 /* 由 tools/build.js 生成：源码摘要（不含本文件）。 */
-(function (root) { root.M2.BUILD = {"id":"e6ef8a5ed609","built_at_utc":"2026-12-10T00:50:58Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
+(function (root) { root.M2.BUILD = {"id":"2146c8b7a721","built_at_utc":"2026-12-10T01:48:07Z","files":["vendor/three.min.js","src/config.js","src/q17_tune.js","src/q13_tyres.js","src/q13_pit.js","src/q14_balance.js","src/track.js","src/sim.js","src/arbiter.js","src/q18_modes.js","src/q18_inputs.js","src/weather2.js","src/ai.js","src/shadow13.js","src/raceline.js","src/replay.js","src/camera.js","src/wind_viz.js","src/q14_visual.js","src/render2d.js","src/insight.js","src/fx3d.js","src/r7_juice.js","src/car3d.js","src/render3d.js","src/audio.js","src/ui_panels.js","src/tunnel_setup.js","src/tunnel_engine.js","src/tunnel_ui.js","src/compact_hud_q8.js","src/q11_duel.js","src/q18_r7.js","src/q18_r11.js","src/q18_r12.js","src/r13_cmp.js","src/q12_strategy.js","src/q14_ui.js","src/q18_frame.js","src/app.js","src/q12_feedback.js","src/q13_hud.js","index.html","tools/replay.html"]}; })(typeof globalThis !== 'undefined' ? globalThis : this);
 
 </script>
 <script>

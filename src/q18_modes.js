@@ -33,11 +33,17 @@
       s.pace = (s.pace + (code === 'ArrowUp' ? 1 : 2)) % 3;
       M2.q18R11.setPace(r, s.pace + 1); r._ev('q18_pace', { k: r.k, pace: s.pace });
     }
-    if (code === 'KeyE' && s.pilot === 'driver') {
-      const lap = r.lapOf(r.player()); if (lap !== s.burstLap) { s.burstLap = lap; s.burstCount = 0; }
-      if (r.k < s.burstReady || s.burstCount >= 2) { r._ev('q18_burst_denied',{k:r.k,lap}); return ['discarded','burst_cooldown_or_lap_cap']; }
-      const before = r.r11.pulseN; M2.q18R12.eTap(r,r.r11);
-      if (r.r11.pulseN > before) { s.burstCount++; s.burstReady = r.k + 1440; }
+    if (code === 'KeyE') {
+      if (s.pilot === 'driver') {
+        const lap = r.lapOf(r.player()); if (lap !== s.burstLap) { s.burstLap = lap; s.burstCount = 0; }
+        if (r.k < s.burstReady || s.burstCount >= 2) { r._ev('q18_burst_denied',{k:r.k,lap}); return ['discarded','burst_cooldown_or_lap_cap']; }
+        const before = r.r11.pulseN; M2.q18R12.eTap(r,r.r11);
+        if (r.r11.pulseN > before) { s.burstCount++; s.burstReady = r.k + 1440; }
+      } else {
+        // Player 有意不受 driver 的 2次/圈 + 12s 冷却约束：eTap 自带电量门
+        // （eMinFrac=15% 地板、每次耗 ~35–40%、满电至多 3 连），这是设计不对称，不是待修的 bug。
+        if (r.r11 && r.r11.r12) M2.q18R12.eTap(r, r.r11);
+      }
     }
     return ['accepted','q18_mode_key'];
   }
