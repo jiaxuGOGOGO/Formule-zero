@@ -19,8 +19,9 @@
 4. 25 physics tuning constants (D-class in handoff ↔ code reconciliation): grip=10.0, drag_k=0.012, downforce_k=0.012, accel_max=6.0, power=75.0, brake_max=7.0, decel_coast=0.8, roll=0.3, v_rev=21.0, rev_fade=1.5, t_build_s=0.15, WR=0.18, AERO.tau=0.07, xOpenS=0.35, xCloseS=0.12, etc. — documented as code-only, not yet in handoff
 
 ## 阶段一结论（2026-12-11）
-- 参数表：91 项手感/物理参数已逐条列出（全部活在 src/config.js + src/car3d.js，唯一真源）；Q18 乘子链生效值由 node 运行时导出（power=261, accel_max=8.7, v_rev=36, drag_k=0.003672000000000001, downforce_k=0.030675）
-- 资产规格：RW_FLAP 方块 FBX 要求已发出（20 面以内、轴心在 Unity 坐标 (0.000, 0.556, -0.168) pivot_measured、命名 RW_FLAP、1:1 导出不换算、导入后车长须正好 1.5 Unity 单位），待美术回复
+- 参数表：91 项手感/物理参数已逐条列出（全部活在 src/config.js + src/car3d.js，唯一真源）；Q18 乘子链生效值由 node 运行时导出：power=261 (75×1.45×2.40×1.0), accel_max=8.7 (6.0×1.45), v_rev=36 (21+3+12+0), drag_k=0.003672000000000001 (0.012×0.80×0.45×0.85), downforce_k=0.030675 (0.012×1.50×1.15=0.0207, 再向 0.034 插值 0.75 → 0.0207+(0.034−0.0207)×0.75)
+- 资产规格：RW_FLAP 方块 FBX 要求已发出（20 面以内、轴心在 declared pivot Unity 坐标 (0.000, 0.500, -0.180) 待补 measured、命名 RW_FLAP、1:1 导出不换算、验收量 RW_FLAP 自身包围盒与 handoff 比），待美术回复
+- pivot_measured (0, 0.556, -0.168) 无法复现来源，已退回 declared (0, 0.5, -0.18)；pivot_measured 待美术交付 FBX 后实测补入 handoff
 
 ## TODO
 - C:/ 绝对路径：html/qa/ 下 14 处 Chrome/Edge 浏览器查找路径（arc_fake_glb.cjs, arc_full_evidence.cjs, arc_shots.cjs, r10_shots.cjs, r11_shots.cjs, r121_shots.cjs, r12_shots.cjs, r12_shots2.cjs, r7_browser.cjs, r8_shots.cjs, regress.cjs, 及 dist/shots/full_evidence.json）
