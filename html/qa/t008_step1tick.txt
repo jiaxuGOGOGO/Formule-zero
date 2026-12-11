@@ -1,0 +1,23 @@
+=== T-008 StepTickProbe ===
+         x: maxDiff=0.000000E+000 @i= -1 fails=0
+         y: maxDiff=0.000000E+000 @i= -1 fails=0
+        th: maxDiff=0.000000E+000 @i= -1 fails=0
+     delta: maxDiff=0.000000E+000 @i= -1 fails=0
+         v: maxDiff=0.000000E+000 @i= -1 fails=0
+       out: maxDiff=0.000000E+000 @i= -1 fails=0
+      kerb: maxDiff=0.000000E+000 @i= -1 fails=0
+     draft: maxDiff=0.000000E+000 @i= -1 fails=0
+      wear: maxDiff=0.000000E+000 @i= -1 fails=0
+     boost: maxDiff=0.000000E+000 @i= -1 fails=0
+       ers: maxDiff=0.000000E+000 @i= -1 fails=0
+    deploy: maxDiff=0.000000E+000 @i= -1 fails=0
+      beta: maxDiff=2.775558E-017 @i= 68 fails=0
+      spin: maxDiff=0.000000E+000 @i= -1 fails=0
+        ur: maxDiff=2.220446E-016 @i=  0 fails=0
+      aLat: maxDiff=0.000000E+000 @i= -1 fails=0
+      aLon: maxDiff=0.000000E+000 @i= -1 fails=0
+      slip: maxDiff=1.776357E-015 @i=181 fails=0
+        mu: maxDiff=0.000000E+000 @i= -1 fails=0
+   gripUse: maxDiff=2.220446E-016 @i= 24 fails=0
+TOTAL: 200 cases × 20 fields = 4000 checks, fails=0
+VERDICT: ALL ≤ 1e-12
