@@ -5,6 +5,17 @@ q13Tyre: tempC_init=61.6464124574055 totalM=762.342957515117 wearMul=1.05 perLap
 Energy: power_k=0.85 E_init=277.5 cap=555 dW=0 hK=1 lapCap=1000000000000
 Flags: q11Physics=True r12DraftK=1.4 r7HarvK=0.97 r9Taper(plateauW=0.72,cliffW=0.75)
 
+
+--- T-013 TICK 8 ENTRY (C# side, 17 digits) ---
+tempC:      61.413224720973147
+thermalK:   0.93206612360486574
+wearGripK:  0.999999996531925
+gripK:      0.93206612037239045
+wear:       5.7801250085710856E-08
+v:          0.062215717944229185
+grip*gripK: 9.3206612037239047
+df*v2:      0.00011873665378201467
+mu:         9.3207799403776868
 --- FIRST DIVERGENCE ---
 tick=8 field=x
   TRUE:  15.001532401844509

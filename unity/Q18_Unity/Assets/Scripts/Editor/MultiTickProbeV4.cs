@@ -777,6 +777,30 @@ public static class MultiTickProbeV4
             if (tick < entryList.Count)
                 c.r11Launch = GetD(entryList[tick], "r11Launch");
 
+            // T-013 diagnostic: dump tick 8 entry values before carStepG1
+            if (tick == 8)
+            {
+                var q = c.q13;
+                double thermalK_diag = q.tempC < 75 ? Math.Max(0.86, Math.Min(1.0, 1.0 - (75.0 - q.tempC) * 0.005))
+                    : q.tempC > 105 ? Math.Max(0.78, Math.Min(1.0, 1.0 - (q.tempC - 105.0) * 0.007)) : 1.0;
+                double w = c.wear;
+                double wgk = w <= 0.72 ? 1.0 - 0.06 * w
+                    : w <= 0.75 ? (1.0 - 0.06 * 0.72) - 0.03 * (w - 0.72) / (0.75 - 0.72)
+                    : (1.0 - 0.06 * 0.72 - 0.03) - 0.36 * Math.Pow((w - 0.75) / (1.0 - 0.75), 1.1);
+                double gk = thermalK_diag * wgk;
+                sb.AppendLine();
+                sb.AppendLine("--- T-013 TICK 8 ENTRY (C# side, 17 digits) ---");
+                sb.AppendLine($"tempC:      {q.tempC:R}");
+                sb.AppendLine($"thermalK:   {thermalK_diag:R}");
+                sb.AppendLine($"wearGripK:  {wgk:R}");
+                sb.AppendLine($"gripK:      {gk:R}");
+                sb.AppendLine($"wear:       {c.wear:R}");
+                sb.AppendLine($"v:          {c.v:R}");
+                sb.AppendLine($"grip*gripK: {10.0 * gk:R}");
+                sb.AppendLine($"df*v2:      {P_downforce_k * c.v * c.v:R}");
+                sb.AppendLine($"mu:         {10.0 * gk + P_downforce_k * c.v * c.v:R}");
+            }
+
             // Run carStepG1
             CarStepG1(c, ctrl, dt);
 
