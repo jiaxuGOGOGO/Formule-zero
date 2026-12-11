@@ -178,26 +178,58 @@ async function cdpSession(arcParam) {
     const finalData = JSON.parse(await ev('JSON.stringify({simHash:__q18.simHash,tick:__q18.tick,rawTick:__q18.rawTick,buildId:__q18.buildId,partCalls:__q18.partCalls,running:__q18.running})'));
     hashes.final = finalData.simHash;
 
-    // ── render_purity probe (run AFTER final tick, BEFORE ws.close) ──
-    // Snapshot car physics state, call stepTicks(0) twice (render only, no sim advance),
-    // snapshot again — if rendering modified physics the snapshots would differ.
+    // ── render_purity probe: at least 1 full tick, H1/H2 on simHash field table ──
+    // H = simHash fields: x,y,th,delta,v,s,lat,out,en.E,pedal,passes,lap
+    // H1 = snapshot BEFORE frame0 (after sim advance), H2 = snapshot AFTER frame0.
+    // stepTicks(1) does: sim advance → _hashUpdate → frame0(0) → return.
+    // So we step 1 tick, read H immediately (= post-sim, pre-next-render), then
+    // call stepTicks(0) which ONLY calls frame0, then read H again.
+    // Also count fields touched by step() but NOT in the simHash table.
     let renderPurityData = null;
     try {
       const rpRaw = await ev(`(function() {
   var S = window.__m2 && window.__m2.S;
   var run = S && S.run;
   if (!run || !run.cars) return JSON.stringify({error:'no run'});
-  function snap() {
+  var SIM_FIELDS = ['x','y','th','delta','v','s','lat','out'];
+  function snapH() {
     return run.cars.map(function(c) {
-      return [c.x,c.y,c.th,c.delta,c.v,c.s,c.lat,c.out,c.en?c.en.E:0].map(function(v){ return (+v).toFixed(10); }).join(',');
+      var vals = SIM_FIELDS.map(function(f){ return (+c[f]).toFixed(10); });
+      vals.push((+(c.en ? c.en.E : 0)).toFixed(10));
+      vals.push(c.pedal || (c.ctrl ? c.ctrl.pedal : '') || '');
+      vals.push(String(c.passes || 0));
+      vals.push(String(c.lap || 0));
+      return vals.join(',');
     }).join('|');
   }
-  var before = snap();
+  function countNonHFields() {
+    var n = 0, c = run.cars[0]; if (!c) return 0;
+    var H_SET = {x:1,y:1,th:1,delta:1,v:1,s:1,lat:1,out:1,pedal:1,passes:1,lap:1};
+    var SIM_WRITTEN = ['accel','aLat','aLon','crash','ctrl','dist','draft','flags',
+      'gear','gearEst','grip','id','isPlayer','k','lockup','otOn','pit',
+      'prevDelta','prevV','scrub','slip','tyre','tyreAge','wear'];
+    for (var i = 0; i < SIM_WRITTEN.length; i++) {
+      if (c[SIM_WRITTEN[i]] !== undefined && !H_SET[SIM_WRITTEN[i]]) n++;
+    }
+    return n;
+  }
+  var H1 = snapH();
+  __q18.stepTicks(1);
+  var H2_postSim = snapH();
   __q18.stepTicks(0);
-  var mid = snap();
-  __q18.stepTicks(0);
-  var after = snap();
-  return JSON.stringify({match: before === mid && mid === after, before: before.slice(0,80), after: after.slice(0,80)});
+  var H2_postRender = snapH();
+  var simChanged = H1 !== H2_postSim;
+  var renderPure = H2_postSim === H2_postRender;
+  var nonHCount = countNonHFields();
+  return JSON.stringify({
+    renderPure: renderPure,
+    simChanged: simChanged,
+    nonHFields: nonHCount,
+    h1: H1.slice(0,80),
+    h2sim: H2_postSim.slice(0,80),
+    h2render: H2_postRender.slice(0,80),
+    ticks: 1
+  });
 })()`);
       renderPurityData = JSON.parse(rpRaw);
     } catch (e) {
@@ -378,16 +410,19 @@ function appendRunLine(runData, buildId, goldenHash) {
   results.gates.push({ name: 'content_sha256', pass: shaPass });
   if (!shaPass) results.pass = false;
 
-  // ── G12: render_purity ──
-  console.log('G12 render_purity...');
+  // ── G12: render_purity (B4) ──
+  console.log('G12 render_purity (B4)...');
   const rpData = run1.renderPurity;
-  const rpPass = rpData && rpData.match === true;
+  const rpPass = rpData && rpData.renderPure === true;
   if (rpPass) {
-    console.log('  PASS — physics state unchanged after stepTicks(0)');
+    console.log('  PASS — H1==H2 after 1 tick + render bracket (' + (rpData.ticks || 0) + ' tick(s))');
+    console.log('  simChanged=' + rpData.simChanged + ' (sim advanced = expected true)');
+    console.log('  nonHFields=' + rpData.nonHFields + ' (fields in step() but not in simHash table)');
   } else {
     console.log('  FAIL — ' + (rpData ? JSON.stringify(rpData) : 'no data'));
   }
   results.gates.push({ name: 'render_purity', pass: rpPass });
+  results.renderPurity = rpData;
   if (!rpPass) results.pass = false;
 
   // ── G13: wall_clock_sim ──

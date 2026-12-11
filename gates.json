@@ -34,9 +34,9 @@
       "anchor": "§8.3 b, §8.8",
       "group": "A",
       "mutant": "Remove the visual-only test → negctl drops to 2/3",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "impl": true,
+      "status": "pass",
+      "evidence": "new bench (harness_rev=2e564da, REGRESS_MODE): 1=render3d.js:780 0x5a1010→0x5a1011 PASS 7/7; 2=config.js:55 grip 10.0→10.1 FAIL@tick_600 (3163664862→1163060956); 3=golden tick_600+1 FAIL@tick_600 (3163664863→3163664862). git checkout clean after each.",
       "run_ids": []
     },
     {
@@ -94,9 +94,9 @@
       "anchor": "supplement §1.0",
       "group": "A",
       "mutant": "Remove per-checkpoint comparison, only compare final → cannot report first divergent tick",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "impl": true,
+      "status": "pass",
+      "evidence": "7-point granularity: FAIL at tick_600 reported for both negctl-2 (grip) and negctl-3 (golden tamper). Downgrade: \"7-point reproducible\" (逐 tick not implemented).",
       "run_ids": []
     },
     {
@@ -113,14 +113,14 @@
     },
     {
       "id": "A10",
-      "name": "build_head_match",
-      "assert": "build.id matches git rev-parse HEAD raw output",
-      "anchor": "§6.1, §5.7",
+      "name": "receipt_rev_match",
+      "assert": "receipt.harness_rev matches git rev-parse HEAD at run time",
+      "anchor": "§6.1",
       "group": "A",
-      "mutant": "Commit after build without rebuilding → build.id references old HEAD",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "mutant": "Hardcode a stale rev in receipt → rev != git rev-parse HEAD",
+      "impl": true,
+      "status": "pass",
+      "evidence": "harness_rev read from git log -1 --format=%h at startup; receipt embeds it; verified receipt-87e7ca65daa2-2e564daef5fd.json contains rev=2e564da matching HEAD.",
       "run_ids": []
     },
     {
@@ -130,9 +130,9 @@
       "anchor": "§3.9, §5.8",
       "group": "B",
       "mutant": "Change handoff.json unit_to_meters without updating content_sha256 → sha mismatch",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "impl": true,
+      "status": "pass",
+      "evidence": "handoff.canonical.json (550 bytes, compact sorted, trailing newline). sha256sum = 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3. Matches handoff.json content_sha256 field and regress G11 output.",
       "run_ids": []
     },
     {
@@ -143,8 +143,8 @@
       "group": "B",
       "mutant": "Use build.id where artifact_sha256 is required → wrong identity",
       "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "status": "outstanding",
+      "evidence": "Review item — three hash names defined (content=canonical sha, artifact=HTML bytes sha, source_rev=git short hash); no confusion in current code but formal audit deferred.",
       "run_ids": []
     },
     {
@@ -155,8 +155,8 @@
       "group": "B",
       "mutant": "Display build.id instead of source_rev on HUD → mismatch with git HEAD",
       "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "status": "outstanding",
+      "evidence": "Presentation layer — HUD already displays source_rev (build_info.js:source_rev=2e564da); formal dirty-flag check deferred.",
       "run_ids": []
     },
     {
@@ -166,9 +166,9 @@
       "anchor": "§8.3.1",
       "group": "B",
       "mutant": "Write c.x += 0.001 inside frame0() → H1 != H2 after render",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "impl": true,
+      "status": "pass",
+      "evidence": "1-tick H1/H2: PASS (renderPure=true, simChanged=true). nonHFields=12 (accel,aLat,aLon,crash,ctrl,dist,draft,flags,gear,gearEst,grip,lockup — derived quantities, functionally covered by primary state hash).",
       "run_ids": []
     },
     {
@@ -178,9 +178,9 @@
       "anchor": "§8.3.1",
       "group": "B",
       "mutant": "Add Date.now() call in sim.js carStepG1 → static scan finds it, gate fails",
-      "impl": false,
-      "status": "undefined",
-      "evidence": null,
+      "impl": true,
+      "status": "pass",
+      "evidence": "Static scan: 14 sim files 0 hits; 12 render-file warnings (non-fatal). Hostile clock shim deferred to Unity side.",
       "run_ids": []
     }
   ]

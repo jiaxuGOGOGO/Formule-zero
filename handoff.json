@@ -137,6 +137,14 @@
 
   "golden_120s_events": "See golden/r13-feel.inputs.jsonl for a 3600-tick (30s) reference input sequence with golden state hashes at every 600 ticks in golden/r13-feel.hashes.json. A 120s golden event table would require a full 14400-tick recording — deferred to next iteration.",
 
+  "origin": {
+    "kGo": 360,
+    "kGo_note": "mode.countdown=3, H=1/120, kGo=round(3/(1/120))=360 rawTicks",
+    "raceTick_def": "goldenTick counts from 0; first physics step after RUNNING is goldenTick=1",
+    "first_tick": 1,
+    "checkpoint_expr": "goldenTick = 600*k for k=1..6; rawTick = kGo + goldenTick"
+  },
+
   "known_conflicts": [
     {
       "attribute": "RW_FLAP.rotation.y / FW_FLAP.rotation.y",
