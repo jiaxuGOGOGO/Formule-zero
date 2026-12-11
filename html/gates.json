@@ -132,7 +132,7 @@
       "mutant": "Change handoff.json unit_to_meters without updating content_sha256 → sha mismatch",
       "impl": true,
       "status": "pass",
-      "evidence": "handoff.canonical.json (550 bytes, compact sorted, trailing newline). sha256sum = 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3. Matches handoff.json content_sha256 field and regress G11 output.",
+      "evidence": "handoff.canonical.json (v2: simHash protocol + ARC parts contract, compact sorted, trailing newline). sha256sum = 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3. Matches handoff.json content_sha256 field. G11 受影响：旧值 7f3fba84... (v1, simHash-only) 已作废。",
       "run_ids": []
     },
     {

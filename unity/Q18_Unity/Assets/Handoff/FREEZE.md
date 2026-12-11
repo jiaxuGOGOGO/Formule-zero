@@ -3,7 +3,7 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: 8a5da4ad996833eced0d047e12a018204ee6e431127a502d88872fc94a3a46f7
+- handoff.json sha256: 16e7999d032972378e850b89abe5cc4a95bbce682da55359cdd3f5a9eeaf9d40
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
 ## Design content hash (from handoff.canonical.json, covers simHash protocol + ARC parts contract)
@@ -29,6 +29,7 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - C1 (2026-12-11): wear 加入 simHash。golden hash 199279096 → 3031348056。commit fb272ea。本条变更早于 FREEZE 冻结，故 FREEZE 只记变更后的 sha。
 - C2 (2026-12-11): RW_FLAP pivot_measured [-0.168,0,0.556] + max_actual_rad 0.35 + setAero 冲突判定。测量方法：rwDims(car3d.js:175-177) 计算铰链位置。
 - C3 (2026-12-11): RW_FLAP range 0.35 rad (20°) → 0.6981317 rad (40°)。视觉变更，golden hash 不变 (3031348056)。
+- C4 (2026-12-11): content_sha256 v1→v2，canonical 增加 arc_parts 段。旧值 7f3fba84…(simHash-only) 作废。
 
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
