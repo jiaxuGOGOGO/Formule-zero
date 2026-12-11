@@ -126,13 +126,13 @@
     {
       "id": "B1",
       "name": "content_sha256",
-      "assert": "input = schema + payload + golden description list; normalize once; verify by sha256sum",
+      "assert": "content_sha256 等于 node qa/gen_canonical.cjs 的计算结果",
       "anchor": "§3.9, §5.8",
       "group": "B",
       "mutant": "Change handoff.json unit_to_meters without updating content_sha256 → sha mismatch",
       "impl": true,
       "status": "pass",
-      "evidence": "handoff.canonical.json (v2: simHash protocol + ARC parts contract, compact sorted, trailing newline). sha256sum = 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3. Matches handoff.json content_sha256 field. G11 受影响：旧值 7f3fba84... (v1, simHash-only) 已作废。",
+      "evidence": "node qa/gen_canonical.cjs → sha256 = 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1 (v3: simHash protocol + ARC parts with pivot_measured + max_actual_rad). 旧值: v2=638426f1 (C4,作废), v1=7f3fba84 (C4,作废).",
       "run_ids": []
     },
     {

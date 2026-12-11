@@ -20,10 +20,14 @@ function sortKeys(obj) {
   return obj;
 }
 
-// Extract ARC parts contract fields
+// Extract ARC parts contract fields (including pivot_measured and max_actual_rad)
 const partsContract = h.parts.map(p => {
   const o = { name: p.name, driver: p.driver };
   if (p.pivot) o.pivot = p.pivot;
+  // pivot_measured: include even if null (explicit absence is contractual)
+  o.pivot_measured = p.pivot_measured || null;
+  // max_actual_rad: include even if absent
+  o.max_actual_rad = p.max_actual_rad != null ? p.max_actual_rad : null;
   if (p.axis) o.axis = p.axis;
   if (p.range_rad) o.range_rad = p.range_rad;
   if (p.range_emissive) o.range_emissive = p.range_emissive;

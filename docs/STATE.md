@@ -4,10 +4,11 @@
 本机迁移已验收 2026-12-11，commit a14197b；画面目检待人工。
 
 ## Identity hashes
-- handoff.json file bytes sha256: 16e7999d032972378e850b89abe5cc4a95bbce682da55359cdd3f5a9eeaf9d40
-- content_sha256 v2 (simHash 协议 + ARC 契约): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
-- content_sha256 v1 (simHash-only, 作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
-- 注：此前以 content_sha256 v1 相等推断"契约未变"的结论，仅对 simHash 协议成立；ARC parts/range_rad/pivot 未被 v1 覆盖。v2 起两者均受保护。
+- handoff.json file bytes sha256: f7c81200f66929f731e56635ca9b8aff27e4afb5b23063705b05be9340a41c9a
+- content_sha256 v3 (simHash 协议 + ARC 契约 + pivot_measured + max_actual_rad): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
+- content_sha256 v2 (作废): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
+- content_sha256 v1 (作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+- 注：此前以 v1/v2 相等推断"契约未变"的结论，需按 v3 范围重读。v3 起 pivot_measured 与 max_actual_rad 均受保护。
 - golden hash (final): 3031348056
 
 ## Engine versions
