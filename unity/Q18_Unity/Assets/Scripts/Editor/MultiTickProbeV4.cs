@@ -115,7 +115,7 @@ public static class MultiTickProbeV4
     const double EN_dW = 0.0;
     const double EN_dA = 0.0;
     const bool EN_lock = false;
-    const double EN_lapCap = 636.585;
+    const double EN_lapCap = 1000000000000.0;  // T-012 entry shows 1e12, not 636.585
     const double EN_lapH_init = 0.0;
     const double EN_hK = 1.0;
 
@@ -146,6 +146,7 @@ public static class MultiTickProbeV4
         public int spin;
         public double ur, aLat, aLon, slip, mu, gripUse;
         public int spinN, spinEnd;
+        public double r11Launch;  // Q18 R11 launch bite/jump multiplier
         public Q13State q13;
         public EnState en;
     }
@@ -340,6 +341,8 @@ public static class MultiTickProbeV4
 
         // ─── Engine ───
         double A = P_accel_max * P_gear, Wp = P_power;
+        // sim.js:316 — R11 launch bite/jump: multiply A and Wp
+        if (c.r11Launch != 0 && c.r11Launch != 1.0) { A *= c.r11Launch; Wp *= c.r11Launch; }
         double vRev = P_v_rev;
 
         // ─── Energy: Wp *= power_k always when en exists ───
@@ -699,13 +702,18 @@ public static class MultiTickProbeV4
         string qaDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "html", "qa"));
         string refPath = Path.Combine(qaDir, "t004_state_run1.jsonl");
         string ctrlPath = Path.Combine(qaDir, "expect", "t011_ctrls.json");
-        string reportPath = Path.Combine(qaDir, "t011_v4.txt");
+        string entryPath = Path.Combine(qaDir, "expect", "t012_entry.json");
+        string reportPath = Path.Combine(qaDir, "t012_v4.txt");
 
         var refLines = ReadJSONL(refPath);
         Debug.Log($"[V4] loaded {refLines.Count} reference ticks from {refPath}");
 
         var ctrlList = ParseJsonArray(ctrlPath);
         Debug.Log($"[V4] loaded {ctrlList.Count} ctrls from {ctrlPath}");
+
+        // Load t012_entry.json for per-tick r11Launch values
+        var entryList = ParseJsonArray(entryPath);
+        Debug.Log($"[V4] loaded {entryList.Count} entries from {entryPath}");
 
         var ctrls = new List<Ctrl>();
         for (int i = 0; i < ctrlList.Count; i++)
@@ -764,6 +772,10 @@ public static class MultiTickProbeV4
         {
             var refState = ParseObj(refLines[tick]);
             Ctrl ctrl = ctrls[tick];
+
+            // Read r11Launch from entry snapshot for this tick
+            if (tick < entryList.Count)
+                c.r11Launch = GetD(entryList[tick], "r11Launch");
 
             // Run carStepG1
             CarStepG1(c, ctrl, dt);
