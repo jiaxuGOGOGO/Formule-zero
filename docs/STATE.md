@@ -13,7 +13,7 @@
 - URP: com.unity.render-pipelines.universal 14.0.11
 
 ## Undecided items
-1. RW_FLAP aero range: RESOLVED — animateParts 在 render3d.js:788 最后写入，真行程 0.35 rad (20.1°)；setAero 1.1 rad 是 AERO.rwClosed 内部常量，每帧被覆盖。pivot_measured [-0.168, 0, 0.556] 已登记 (C2)。
+1. RW_FLAP aero range: RESOLVED — animateParts 在 render3d.js:788 最后写入，真行程 0.6981317 rad (40°, C3)；setAero 1.1 rad 是 AERO.rwClosed 内部常量，每帧被覆盖。pivot_measured [-0.168, 0, 0.556] 已登记 (C2)。golden hash 不变 (3031348056)。
 2. §3.2 方块 FBX: waiting for art team test asset (cube is sufficient)
 3. §4 event table: fields and trigger conditions to be defined by contract side
 4. 25 physics tuning constants (D-class in handoff ↔ code reconciliation): grip=10.0, drag_k=0.012, downforce_k=0.012, accel_max=6.0, power=75.0, brake_max=7.0, decel_coast=0.8, roll=0.3, v_rev=21.0, rev_fade=1.5, t_build_s=0.15, WR=0.18, AERO.tau=0.07, xOpenS=0.35, xCloseS=0.12, etc. — documented as code-only, not yet in handoff

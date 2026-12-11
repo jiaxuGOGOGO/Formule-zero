@@ -35,7 +35,7 @@
   // Seven drivers: aero, steer, speed, brake, boost, brakeHeat, lampState. No others allowed.
   // mode: 'rotate' (default, uses pivot/axis/range), 'emissive', 'vertexColor', 'lampState'.
   const ARC_PARTS = Object.freeze([
-    { name: 'RW_FLAP',       pivot: [-0.180, 0, 0.500],   axis: 'y', range: [0, 0.35],     driver: 'aero' },
+    { name: 'RW_FLAP',       pivot: [-0.180, 0, 0.500],   axis: 'y', range: [0, 0.6981317], driver: 'aero' },
     { name: 'FW_FLAP',       pivot: [1.190, 0, 0.050],    axis: 'y', range: [0, 0.30],     driver: 'aero' },
     { name: 'FENDER_FL',     pivot: [1.000, 0.300, 0.280], axis: 'z', range: [-0.35, 0.35], driver: 'steer' },
     { name: 'FENDER_FR',     pivot: [1.000, -0.300, 0.280],axis: 'z', range: [-0.35, 0.35], driver: 'steer' },

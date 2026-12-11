@@ -3,7 +3,7 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: d3dc2fc1e71b51cfa87e44193cc369f7e83d647638f1df6e4a1aebcc263b8dfb
+- handoff.json sha256: b52c480a9c7ffdc4659a6409bcfa9f81348773373530cf627a1010a3b5ad6ee4
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
 ## Design content hash (from handoff.json field, covers canonical description)
@@ -22,11 +22,12 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - RW_FLAP declared pivot: [-0.18, 0, 0.5] (car-local) = Unity (0, 0.5, -0.18)
 - RW_FLAP pivot_measured: [-0.168, 0, 0.556] (car-local) = Unity (0, 0.556, -0.168)
 - Offset: dx=+0.012, dz=+0.056 (car-local); from rwDims hx=xm+0.012, hz=z0+0.016
-- setAero conflict resolved: animateParts writes last (render3d.js :788 after :786), true travel = 0.35 rad
+- setAero conflict resolved: animateParts writes last (render3d.js :788 after :786), true travel = 0.6981317 rad (40°, C3)
 
 ## 变更记录
 - C1 (2026-12-11): wear 加入 simHash。golden hash 199279096 → 3031348056。commit fb272ea。本条变更早于 FREEZE 冻结，故 FREEZE 只记变更后的 sha。
 - C2 (2026-12-11): RW_FLAP pivot_measured [-0.168,0,0.556] + max_actual_rad 0.35 + setAero 冲突判定。测量方法：rwDims(car3d.js:175-177) 计算铰链位置。
+- C3 (2026-12-11): RW_FLAP range 0.35 rad (20°) → 0.6981317 rad (40°)。视觉变更，golden hash 不变 (3031348056)。
 
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
