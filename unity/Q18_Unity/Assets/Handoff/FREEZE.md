@@ -23,6 +23,9 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - Known offset 1–5 cm from aero=0 measured position
 - pivot_measured not yet in handoff — adding it requires contract change registration
 
+## 变更记录
+- C1 (2026-12-11): wear 加入 simHash。golden hash 199279096 → 3031348056。commit fb272ea。本条变更早于 FREEZE 冻结，故 FREEZE 只记变更后的 sha。
+
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
 - Deleting or modifying a field is a contract change — requires registration and contract-side sign-off.

@@ -1,7 +1,7 @@
 # Q18 State — migrate checkpoint
 
 ## Status
-入库已验收（2026-12-11, commit 9b24c0d）
+本机迁移已验收 2026-12-11，commit a14197b；画面目检待人工。
 
 ## Identity hashes
 - handoff.json file bytes sha256: d3dc2fc1e71b51cfa87e44193cc369f7e83d647638f1df6e4a1aebcc263b8dfb
@@ -17,3 +17,7 @@
 2. §3.2 方块 FBX: waiting for art team test asset (cube is sufficient)
 3. §4 event table: fields and trigger conditions to be defined by contract side
 4. 25 physics tuning constants (D-class in handoff ↔ code reconciliation): grip=10.0, drag_k=0.012, downforce_k=0.012, accel_max=6.0, power=75.0, brake_max=7.0, decel_coast=0.8, roll=0.3, v_rev=21.0, rev_fade=1.5, t_build_s=0.15, WR=0.18, AERO.tau=0.07, xOpenS=0.35, xCloseS=0.12, etc. — documented as code-only, not yet in handoff
+
+## TODO
+- C:/ 绝对路径：html/qa/ 下 14 处 Chrome/Edge 浏览器查找路径（arc_fake_glb.cjs, arc_full_evidence.cjs, arc_shots.cjs, r10_shots.cjs, r11_shots.cjs, r121_shots.cjs, r12_shots.cjs, r12_shots2.cjs, r7_browser.cjs, r8_shots.cjs, regress.cjs, 及 dist/shots/full_evidence.json）
+- PNG 走 LFS：html/dist/shots/ 下 12 个 PNG 已被 LFS 接管（.gitattributes 规则生效）
