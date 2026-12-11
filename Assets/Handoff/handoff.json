@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "generated_from": "Q18_R12_workV2 r13-feel",
+  "build_id": "efb7fc39de66",
+  "content_sha256": "7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3",
+  "content_sha256_v1": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
+
+  "world": {
+    "unit_scale": "1 unit = 10.2/3.6 m = 2.8333 m (from page kmhK=10.2, display-only speed constant)",
+    "unit_to_meters": 2.8333,
+    "up_axis": "Z",
+    "forward_axis": "X",
+    "handedness": "right",
+    "angle_unit": "radians",
+    "tick_rate_hz": 120,
+    "tick_duration_s": 0.008333333333333333,
+    "unity_fixed_step_note": "120 Hz is not integer-divisible by Unity 50 Hz; use 120 Hz FixedUpdate or sub-step"
+  },
+
+  "car_body": {
+    "length": 1.5,
+    "width": 0.75,
+    "wheelbase": 1.0,
+    "rear_overhang": 0.25,
+    "front_overhang": 0.25,
+    "roof_height": 0.35,
+    "body_center": [0.5, 0],
+    "wheels": [
+      { "id": "RL", "pos": [0, 0.3], "note": "rear left" },
+      { "id": "RR", "pos": [0, -0.3], "note": "rear right" },
+      { "id": "FL", "pos": [1, 0.3], "note": "front left" },
+      { "id": "FR", "pos": [1, -0.3], "note": "front right" }
+    ],
+    "coordinate_note": "car-local: X forward, Y left, Z up. Rear axle at X=0, front axle at X=1. Ground at Z=0."
+  },
+
+  "drivers": [
+    {
+      "name": "aero",
+      "semantic": "X/Z mode wing opening state",
+      "unit": "normalized 0..1",
+      "range": [0, 1],
+      "note": "0 = Z-mode (flaps raised, high downforce); 1 = X-mode (flaps flat, low drag). Ramp: open 0.35s, close 0.12s. Driven by throttle + low lateral load + no corner ahead.",
+      "sampling": "every render frame; value = smoothed o.flapOpen after setAero()"
+    },
+    {
+      "name": "steer",
+      "semantic": "front wheel steering angle",
+      "unit": "radians",
+      "range": [-0.4636, 0.4636],
+      "note": "delta_max_rad = atan(0.5) ≈ 0.4636 rad (geometric limit). In practice limited by sa.cap (steering assist). Positive = left turn. FENDER mapping: clamp(delta/0.35, -1, 1)*0.5+0.5 → lerp(range).",
+      "sampling": "every render frame; value = c.delta from snapshot"
+    },
+    {
+      "name": "speed",
+      "semantic": "longitudinal speed",
+      "unit": "units/s (1 u/s = 10.2 km/h)",
+      "range": [0, 21],
+      "note": "v_rev = 21 u/s ≈ 282 km/h. POD_LOUVER mapping: clamp((v-25)/20, 0, 1) but note 25 u/s threshold ≈ 336 km/h which is above v_rev — this means louvers only open at extreme speeds or with E boost. Normal high speed ≈ 31 u/s opens louvers moderately.",
+      "sampling": "every render frame; value = c.v from snapshot"
+    },
+    {
+      "name": "brake",
+      "semantic": "brake pedal state",
+      "unit": "binary 0 or 1",
+      "range": [0, 1],
+      "note": "1 when pedal='brake' and v > 0.3. DIFF_FLAP mapping: clamp((raw-0.6)/0.4, 0, 1) → only depresses when brake=1 (which satisfies >0.6).",
+      "sampling": "every render frame; derived from c.pedal in snapshot"
+    },
+    {
+      "name": "boost",
+      "semantic": "E-pulse active state",
+      "unit": "binary 0 or 1",
+      "range": [0, 1],
+      "note": "1 during active pulse (player: snap.r11.pulse > 0; AI: en.q18Boost true). SPINE emissiveIntensity: lerp(0.35, 1.0, boost).",
+      "sampling": "every render frame; derived from snapshot r11/en state"
+    },
+    {
+      "name": "brakeHeat",
+      "semantic": "brake disc thermal glow",
+      "unit": "normalized 0..1",
+      "range": [0, 1],
+      "note": "Driven by braking state × glow factor (from config). DISC_FR color: lerp(#FF6A1A, #FFE08A, brakeHeat). 0 = cold (grey #8D939C).",
+      "sampling": "every render frame; derived from braking state + o.glow"
+    },
+    {
+      "name": "lampState",
+      "semantic": "tail light mode",
+      "unit": "integer enum + fractional phase",
+      "range": [0, 3.999],
+      "note": "0=dark red, 1=brake red, 2=energy cyan, 3.xxx=low-energy flash (fractional part encodes tick-based phase for deterministic flicker). Integer part is the mode; fractional part only used for state 3.",
+      "sampling": "every render frame; derived from pedal/otOn/pulse/energy state"
+    }
+  ],
+
+  "parts": [
+    { "name": "RW_FLAP", "pivot": [-0.180, 0, 0.500], "axis": "y", "range_rad": [0, 0.35], "driver": "aero", "parent": "body", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "flap opens (trailing edge down)", "writer": "animateParts (car3d.js:536)", "order": 2, "note": "Also written by setAero (car3d.js:482) with range [1.1, 0] — KNOWN CONFLICT: animateParts runs last and wins. See翼面覆盖问题." },
+    { "name": "FW_FLAP", "pivot": [1.190, 0, 0.050], "axis": "y", "range_rad": [0, 0.30], "driver": "aero", "parent": "body", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "flap opens", "writer": "animateParts (car3d.js:536)", "order": 2, "note": "Same conflict as RW_FLAP." },
+    { "name": "FENDER_FL", "pivot": [1.000, 0.300, 0.280], "axis": "z", "range_rad": [-0.35, 0.35], "driver": "steer", "parent": "pivots[2] (front-left wheel group)", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "left turn", "writer": "animateParts (car3d.js:536)", "order": 1 },
+    { "name": "FENDER_FR", "pivot": [1.000, -0.300, 0.280], "axis": "z", "range_rad": [-0.35, 0.35], "driver": "steer", "parent": "pivots[3] (front-right wheel group)", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "left turn", "writer": "animateParts (car3d.js:536)", "order": 1 },
+    { "name": "POD_LOUVER_L", "pivot": [0.500, 0.330, 0.240], "axis": "x", "range_rad": [0, 0.45], "driver": "speed", "parent": "body", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "opens outward", "writer": "animateParts (car3d.js:536)", "order": 1 },
+    { "name": "POD_LOUVER_R", "pivot": [0.500, -0.330, 0.240], "axis": "x", "range_rad": [0, 0.45], "driver": "speed", "parent": "body", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "opens outward", "writer": "animateParts (car3d.js:536)", "order": 1 },
+    { "name": "DIFF_FLAP", "pivot": [-0.200, 0, 0.090], "axis": "y", "range_rad": [0, 0.25], "driver": "brake", "parent": "body", "pivot_space": "car-local", "axis_space": "car-local", "positive_direction": "depresses downward", "writer": "animateParts (car3d.js:536)", "order": 1 },
+    { "name": "SPINE", "pivot": null, "axis": null, "range_emissive": [0.35, 1.0], "driver": "boost", "parent": "body", "pivot_space": "n/a", "axis_space": "n/a", "positive_direction": "brighter", "writer": "animateParts (car3d.js:508)", "order": 1, "material": "MeshStandardMaterial emissive=CYAN", "note": "emissiveIntensity driven, not rotation" },
+    { "name": "DISC_FR", "pivot": null, "axis": null, "range_color": ["#FF6A1A", "#FFE08A"], "driver": "brakeHeat", "parent": "pivots[0..3] (all wheel groups)", "pivot_space": "n/a", "axis_space": "n/a", "positive_direction": "hotter color", "writer": "animateParts (car3d.js:517)", "order": 1, "note": "Also written by render3d.js:782 (discMat.color) — same color semantics, no conflict" },
+    { "name": "TAIL_BAR", "pivot": null, "axis": null, "range_state": [0, 3], "driver": "lampState", "parent": "lamps[0]", "pivot_space": "n/a", "axis_space": "n/a", "positive_direction": "mode index", "writer": "animateParts (car3d.js:523)", "order": 1, "note": "Also written by render3d.js:779 (lightMat.color) — TAIL_BAR writes the same material via arcLightMat; no conflict when animateParts runs last" }
+  ],
+
+  "cues": {
+    "kind_enum": ["q18r12_pulse", "q18r12_pulse_hold", "q18r12_pulse_denied", "q18r11_lockup", "contact", "lap", "finish", "pit_enter", "pit_exit", "mode_change", "q18_pace", "q18r10_apex_open", "q18r7_press", "q16_ready"],
+    "at_format": "absolute tick (integer, 0-based from run start)",
+    "phase_enum": ["READY", "COUNTDOWN", "RUNNING", "PAUSED", "FINISHED"],
+    "writer_note": "Events are written by sim.js via run._ev(type, data). Each event has {type, k (tick), ...data}. Within the same tick, events are ordered by insertion sequence (FIFO).",
+    "ordering": "(tick, insertion_seq) — strictly monotonic within a run; no two events share the same (tick, seq) pair"
+  },
+
+  "input_recording": {
+    "tick_origin": "0 = first tick after RUNNING phase begins",
+    "step_size": "1/120 s (one sim tick)",
+    "driver_values": "raw values, not normalized (e.g., steer in radians, speed in units/s)",
+    "decimal_precision": "10 significant digits (toFixed(10) in golden hashes)",
+    "part_name_convention": "UPPER_CASE with underscores (e.g., RW_FLAP). HTML code uses exact match; Unity must match case exactly.",
+    "float_serialization": "JSON number, 6 significant digits for display, 10 for hashing"
+  },
+
+  "world_constants": {
+    "unit_to_meters": 2.8333,
+    "car_length_units": 1.5,
+    "car_length_meters": 4.25,
+    "up_axis": "+Z",
+    "forward_axis": "+X",
+    "left_axis": "+Y",
+    "mirror": false,
+    "tick_hz": 120,
+    "gravity_note": "no explicit gravity constant; sim uses acceleration directly in units/s²"
+  },
+
+  "golden_120s_events": "See golden/r13-feel.inputs.jsonl for a 3600-tick (30s) reference input sequence with golden state hashes at every 600 ticks in golden/r13-feel.hashes.json. A 120s golden event table would require a full 14400-tick recording — deferred to next iteration.",
+
+  "simHash_coverage": {
+    "hashed_per_car": ["x", "y", "th", "delta", "v", "s", "lat", "out", "en.E", "wear"],
+    "hashed_extra": ["pedal (char codes)", "passes (player only)", "lap (player only)"],
+    "not_hashed_pure_function": ["aLat", "aLon", "dist", "draft", "slip", "mu"],
+    "not_hashed_stateful": ["crash (latch/state machine)", "ctrl.r (steering request, exogenous)", "dmgA (latched on crash)", "dmgG (latched on crash)", "beta (sideslip angle, accumulates)", "pit (latched during pit stop)", "boost (binary)"],
+    "not_hashed_identity": ["id", "isPlayer", "finished"],
+    "golden_run_probe": {
+      "input": "r13-feel.inputs.jsonl (3600 ticks)",
+      "unchanged_in_run": ["crash", "dmgA", "dmgG", "pit", "boost"],
+      "changed_in_run": {
+        "ctrl": {"first_change_tick": 21, "note": "ctrl.pedal already hashed; ctrl.r (steering request) is not"},
+        "beta": {"first_change_tick": 31, "note": "sideslip angle accumulates across ticks; not covered by simHash"}
+      },
+      "known_limitation": "simHash does not cover beta (sideslip). Two runs with identical simHash history may have different beta if the integrator diverges on a non-hashed intermediate. In the reference input this has not been observed (3×3600 tick identity holds), but Unity must match beta's integration path, not just the hashed fields, to guarantee full equivalence."
+    },
+    "note": "simHash = primary dynamics + wear + pedal. ctrl.pedal is hashed but ctrl.r is not. beta (sideslip) accumulates and is not hashed — known limitation. crash/dmgA/dmgG/pit/boost are stateful but constant in the reference input (no incidents). Unity migration must replicate the full carStepG1 integration, not just the hashed subset.",
+    "change_log": [
+      {"id": "C1", "description": "wear added to simHash", "old_golden_final": 199279096, "new_golden_final": 3031348056, "commit": "fb272ea", "reason": "wear accumulates and feeds grip via tyreGrip(c); without it, two runs with different tyre degradation could produce identical hashes"}
+    ]
+  },
+
+  "origin": {
+    "kGo": 360,
+    "kGo_note": "mode.countdown=3, H=1/120, kGo=round(3/(1/120))=360 rawTicks",
+    "raceTick_def": "goldenTick counts from 0; first physics step after RUNNING is goldenTick=1",
+    "first_tick": 1,
+    "checkpoint_expr": "goldenTick = 600*k for k=1..6 (i.e. rawTick = 360 + 600*k)"
+  },
+
+  "known_conflicts": [
+    {
+      "attribute": "RW_FLAP.rotation.y / FW_FLAP.rotation.y",
+      "writers": ["setAero (car3d.js:482-483, range [1.1,0]/[0.95,0])", "animateParts (car3d.js:536, range [0,0.35]/[0,0.30])"],
+      "resolution": "animateParts runs last and wins. Unity should only use the animateParts range OR unify the two writers.",
+      "status": "documented, not yet resolved in HTML"
+    }
+  ]
+}
