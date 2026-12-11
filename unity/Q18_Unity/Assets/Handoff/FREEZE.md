@@ -19,12 +19,14 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - Without EngineProbe.cs: compilation successful — PASS (no false positive)
 
 ## Pivot decision
-- This stage uses declared pivots from handoff.json (e.g. RW_FLAP: -0.18, 0, 0.5)
-- Known offset 1–5 cm from aero=0 measured position
-- pivot_measured not yet in handoff — adding it requires contract change registration
+- RW_FLAP declared pivot: [-0.18, 0, 0.5] (car-local) = Unity (0, 0.5, -0.18)
+- RW_FLAP pivot_measured: [-0.168, 0, 0.556] (car-local) = Unity (0, 0.556, -0.168)
+- Offset: dx=+0.012, dz=+0.056 (car-local); from rwDims hx=xm+0.012, hz=z0+0.016
+- setAero conflict resolved: animateParts writes last (render3d.js :788 after :786), true travel = 0.35 rad
 
 ## 变更记录
 - C1 (2026-12-11): wear 加入 simHash。golden hash 199279096 → 3031348056。commit fb272ea。本条变更早于 FREEZE 冻结，故 FREEZE 只记变更后的 sha。
+- C2 (2026-12-11): RW_FLAP pivot_measured [-0.168,0,0.556] + max_actual_rad 0.35 + setAero 冲突判定。测量方法：rwDims(car3d.js:175-177) 计算铰链位置。
 
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
