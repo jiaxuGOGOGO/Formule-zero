@@ -5,11 +5,21 @@
 
 ## Identity hashes
 - handoff.json file bytes sha256: f7c81200f66929f731e56635ca9b8aff27e4afb5b23063705b05be9340a41c9a
-- content_sha256 v3 (simHash 协议 + ARC 契约 + pivot_measured + max_actual_rad): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
-- content_sha256 v2 (作废): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
-- content_sha256 v1 (作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
-- 注：此前以 v1/v2 相等推断"契约未变"的结论，需按 v3 范围重读。v3 起 pivot_measured 与 max_actual_rad 均受保护。
+- content_sha256 (当前 v3): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
 - golden hash (final): 3031348056
+
+### sha 时间线
+
+| 变更号 | 日期 | handoff 字节 sha | content_sha256 | 备注 |
+|---|---|---|---|---|
+| 冻结 | 2026-12-11 | d3dc2fc1e71b51cfa87e44193cc369f7e83d647638f1df6e4a1aebcc263b8dfb | 7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb (v0) | fb272ea 封印时原始值 |
+| C1 | 2026-12-11 | d3dc2fc1...（未变，change_log 加在后续 commit） | 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3 (v1) | wear→simHash；canonical 不含 change_log，content 未变；golden 199279096→3031348056 |
+| C2 | 2026-12-11 | （随 pivot_measured 写入而变） | 7f3fba84... (v1, 未变) | pivot_measured + setAero 冲突判定；canonical 不含 pivot_measured(v1) |
+| C3 | 2026-12-11 | （随 range_rad 改写而变） | 7f3fba84... (v1, 未变) | range 0.35→0.6981317 rad；canonical(v1) 不含 ARC，content 未变；golden 不变 |
+| C4 | 2026-12-11 | 8a5da4ad996833eced0d047e12a018204ee6e431127a502d88872fc94a3a46f7 | 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3 (v2) | canonical 增加 arc_parts 段；v1 作废 |
+| C5 | 2026-12-11 | f7c81200f66929f731e56635ca9b8aff27e4afb5b23063705b05be9340a41c9a | 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1 (v3) | arc_parts 增加 pivot_measured + max_actual_rad；v2 作废 |
+
+注：C1–C3 期间 content_sha256 值未变（均为 v1），因为 canonical(v1) 只覆盖 simHash 协议，不含 ARC 契约。此前以 v1 相等推断"契约未变"的结论，需按 v3 范围重读。
 
 ## Engine versions
 - Unity: 2022.3.61f1 (6c53ebaf375d)
