@@ -47,7 +47,6 @@ Shader "Q18/Outline"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                // Simple directional lighting
                 float3 lightDir = normalize(float3(0.3, 1.0, 0.5));
                 float ndl = saturate(dot(normalize(i.worldNormal), lightDir));
                 float light = 0.3 + 0.7 * ndl;
@@ -86,22 +85,24 @@ Shader "Q18/Outline"
             v2f vert(appdata v)
             {
                 v2f o;
-                // Transform vertex to clip space
                 float4 clipPos = UnityObjectToClipPos(v.vertex);
 
-                // Transform normal to clip space direction
-                float3 clipNormal = mul((float3x3)UNITY_MATRIX_VP,
-                                        mul((float3x3)unity_ObjectToWorld, v.normal));
+                // Normal in view space (no projection distortion)
+                float3 viewNormal = normalize(mul((float3x3)UNITY_MATRIX_IT_MV, v.normal));
 
-                // Normalize in screen space (account for aspect ratio)
-                float2 screenNormal = normalize(clipNormal.xy);
+                // Use XY for screen direction; for normals pointing at camera (z≈±1),
+                // use vertex position in view space as fallback direction
+                float2 dir = viewNormal.xy;
+                float xyLen = length(dir);
+                float3 viewPos = mul(UNITY_MATRIX_MV, v.vertex).xyz;
+                // Blend: when normal faces camera, use position-based direction
+                float blend = smoothstep(0.0, 0.1, xyLen);
+                dir = lerp(normalize(viewPos.xy + float2(0.001, 0.001)), dir / max(xyLen, 0.001), blend);
+                dir = normalize(dir);
 
-                // Offset in clip space by fixed pixel width
-                // _ScreenParams.xy = (width, height)
-                float2 offset = screenNormal * (_OutlineWidth / _ScreenParams.xy) * 2.0;
-
-                // Scale by w to maintain constant screen-space width
-                clipPos.xy += offset * clipPos.w;
+                // Offset in NDC pixels
+                float2 pixelSize = 2.0 / _ScreenParams.xy;
+                clipPos.xy += dir * pixelSize * _OutlineWidth * clipPos.w;
 
                 o.pos = clipPos;
                 return o;

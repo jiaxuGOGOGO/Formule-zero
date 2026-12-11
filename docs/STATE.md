@@ -38,7 +38,8 @@
 - pivot_measured 已确认来源：rwDims(car3d.js:175-177) 计算 hx=-0.168, hz=0.556；car-local [-0.168, 0, 0.556] = Unity (0, 0.556, -0.168)；已登记 handoff C2
 
 ## Tasks
-- T-001 描边: pass — 反向外壳法，OutlineWidth=3px，avgRun d1=2.5/d2=2.6 px，0.21 ms/frame，sim 零改动
+- T-001 描边: pass（已被 T-002 取代）
+- T-002 描边重做: fail — 闭合不过（车底与地面相接处无轮廓）；有外轮廓处线宽 2-3px 正确；0.014 薄板未单独验证；0.08ms/frame；sim 零改动
 
 ## TODO
 - C:/ 绝对路径：html/qa/ 下 14 处 Chrome/Edge 浏览器查找路径（arc_fake_glb.cjs, arc_full_evidence.cjs, arc_shots.cjs, r10_shots.cjs, r11_shots.cjs, r121_shots.cjs, r12_shots.cjs, r12_shots2.cjs, r7_browser.cjs, r8_shots.cjs, regress.cjs, 及 dist/shots/full_evidence.json）
