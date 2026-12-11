@@ -1,0 +1,16 @@
+{
+  "build_id": "53343dbc874d",
+  "total_ticks": 3600,
+  "checkpoint_interval": 600,
+  "hashes": {
+    "tick_600": 1030637680,
+    "tick_1200": 2160455876,
+    "tick_1800": 3203738888,
+    "tick_2400": 3245734280,
+    "tick_3000": 958117950,
+    "tick_3600": 3031348056,
+    "final": 3031348056
+  },
+  "recorded_tick": 3601,
+  "recorded_rawTick": 3960
+}

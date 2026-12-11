@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q17 · 攻防复盘台</title>
+<style>
+  body { font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; margin: 2em; max-width: 1300px; color: #222; }
+  table { border-collapse: collapse; margin-top: 1em; font-size: 14px; }
+  th, td { border: 1px solid #bbb; padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; } .ok { color: #1b7f2a; font-weight: bold; } .bad { color: #b00020; font-weight: bold; }
+  code { background: #f4f4f4; padding: 0 3px; } .small { font-size: 13px; color: #444; }
+  canvas { border: 1px solid #999; margin-top: 1em; }
+  :root{color-scheme:light;--ink:#17262b;--muted:#53686c;--teal:#00786e;--line:#cbd8d6}
+  *{box-sizing:border-box} body{margin:0 auto;padding:clamp(18px,4vw,52px);max-width:1360px;background:#f5f7f5;color:var(--ink);line-height:1.6;overflow-wrap:anywhere} h1{font-size:clamp(29px,4.5vw,58px);line-height:1.1;margin:.25em 0 .38em;letter-spacing:-.045em} h2{line-height:1.3;font-size:clamp(19px,3vw,26px)} .kicker{color:var(--teal);border-top:4px solid var(--teal);padding:14px 0 4px;font:700 12px/1.4 ui-monospace,monospace;letter-spacing:.15em} .lede{font-size:17px;max-width:60em}.small{color:var(--muted)} summary{cursor:pointer} details:not([data-q11-timeline]){margin:1em 0} .loadnote{font-size:14px;color:var(--muted);max-width:76em} input[type=file]{border:1px dashed #80a49f;background:#e8f3f0;padding:13px;max-width:100%;border-radius:4px} input::file-selector-button,button,select{font:inherit;border:1px solid var(--line);background:white;padding:4px 8px;color:var(--ink);border-radius:3px;cursor:pointer} input::file-selector-button{background:#183837;color:#fff;margin-right:12px} #out{overflow:auto} th{background:#e2ebe8} table{font-variant-numeric:tabular-nums;background:white} th,td{border-color:var(--line)} code{background:#e6eeeb}.ok{color:var(--teal)}#cv{max-width:100%;height:auto}.import-state{font-weight:600;color:var(--teal);min-height:1.5em;margin:.4em 0}
+</style>
+</head>
+<body>
+<div class="kicker">M2 RACE LAB　/　REPLAY 17</div><h1>弯道与攻防 · 回放台</h1>
+<p class="lede">选择一个 F10 实录（<code>.json</code> 或 <code>.json.gz</code>）。回放在本地重新计算，不上传文件；旧构建会单独显示兼容判定。</p>
+<details><summary>核查方法与时间口径</summary><p><b>第 1 步 配置一致性检查</b>：日志声明的版本、构建标识、规则表（车辆基线 M0/G1、零件、路面、磨损、尾流、接触、超车、AI 与等级、恢复、模式、全部道路等）、每次驾驶的车辆模型与参数、每辆 AI 的参数、道路，是否与本页当前构建相同。<br>
+<b>第 2 步 回放比较</b>：用日志中每次驾驶的 spec（模式、道路、零件）和输入记录（含实际生效 tick），按当前构建重新运行，逐项比较输入决定、状态、全部车辆的轨迹、事件、结束原因与结果摘要。两步都一致，整体才是“一致”。</p>
+<p class="small">时间线以模拟秒计；它不替代实机用墙钟测出的防守预警和金带时长。配置一致性检查不是防篡改或真实性认证。选线按键参与固定步复算；镜头与音效只负责呈现，不改变车辆运动。日志不记录玩家当时看到或理解了什么。请在产生日志的同一浏览器中回放。</p></details>
+<p>当前构建：<code id="ver"></code>　构建标识 <code id="bid"></code></p>
+<input type="file" id="f" accept=".json,.gz,application/json,application/gzip" multiple>
+<div id="importState" class="import-state" role="status" aria-live="polite"></div><p class="loadnote">看主动发动与自动防守：导入后在「攻防分镜」选择窗口，拖动时间条。浏览器实机 F10 建议用同一浏览器版本复算；六场 Node 原生比赛可在此看实录，严格复算请使用源码包中的 <code>tools/verify_logs.cjs</code> 与记录时相同的 Node 版本。</p>
+<section id="battleFilm" hidden style="max-width:900px;padding:14px 18px;background:#172333;color:#edf5f9;border-radius:8px;margin:16px 0"><b>攻防分镜 · 实车轨迹</b><p style="margin:7px 0">仅回看所选 F10 的实录轨迹。青色是你的车，金色是争位对手；前后距离沿赛道、按车身中心计。淡色线是两车刚刚实际驶过的轨迹，不是理想走线。这是实录俯视复盘，不是原画面录像。</p><label>选择攻防 <select id="battlePick"></select></label> <button type="button" id="battlePlay">播放这一段</button> <button type="button" id="jumpOpen">开窗</button> <button type="button" id="jumpForce">迫刹</button> <button type="button" id="jumpFilm">高光</button> <button type="button" id="jumpResult">结果 / 归因</button> <span id="battleInfo"></span><br><input aria-label="攻防回看时间" id="battleTime" type="range" min="0" value="0" step="1" style="width:100%"><canvas id="battleCanvas" width="900" height="260" style="max-width:100%;width:900px"></canvas></section>
+<section id="r6Branches" hidden style="max-width:1100px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:8px;margin:16px 0"><b>防守分支对照 · 仅复盘</b><p class="small" style="margin:7px 0">选一个日志里真实出现过的防守窗。本页按日志输入重放到分叉那一刻（不摆车、不改时钟），再分别算“按左 / 按右 / 不按”。分叉之后不再重放你后来的按键，所以每一行只回答“这一下按别的会怎样”。对手的横移、刹车、收油是分支里直接量出来的。游戏中没有这张表。</p><label>防守窗 <select id="r6Pick"></select></label> <button type="button" id="r6Go">计算三条分支</button> <span id="r6State" class="small"></span><div id="r6Out" style="overflow:auto"></div></section>
+<div id="out"></div>
+<div id="viewer" style="display:none"><p>轨迹预览（回放重建的轨迹：玩家红色，AI 用各自的颜色；白点 = 玩家恢复位置，黑点 = 接触，紫点 = 玩家参与的超车）：<select id="sel"></select></p><canvas id="cv" width="900" height="560"></canvas><div id="sum" class="small"></div></div>
+<script src="../src/config.js"></script>
+<script src="../src/q17_tune.js"></script>
+<script src="../src/q13_tyres.js"></script>
+<script src="../src/q13_pit.js"></script>
+<script src="../src/q14_balance.js"></script>
+<script src="../src/track.js"></script>
+<script src="../src/sim.js"></script>
+<script src="../src/arbiter.js"></script>
+<script src="../src/q18_modes.js"></script>
+<script src="../src/q18_inputs.js"></script>
+<script src="../src/weather2.js"></script>
+<script src="../src/ai.js"></script>
+<script src="../src/shadow13.js"></script>
+<!-- impl-12 P5：ai.js 的三条线要用 raceline.js（M2.raceline），扩展规则表里也有 RACELINE；顺序与 index.html 相同 -->
+<script src="../src/raceline.js"></script>
+<script src="../src/q11_duel.js"></script>
+<script src="../src/q18_r7.js"></script>
+<script src="../src/replay.js"></script>
+<script src="../src/build_info.js"></script>
+<script>
+  document.getElementById('ver').textContent = M2.VERSION;
+  document.getElementById('bid').textContent = M2.BUILD ? M2.BUILD.id : '?';
+  const esc = v => String(typeof v === 'string' ? v : JSON.stringify(v)).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let lastLog = null;
+  // 新玩法信息只读导入的 F10 事件，不从轨迹磨损推算圈龄 / 两轴状态；无新键和事件的旧日志原样显示。
+  const isRule14Event = e => !!(e && (/^(?:wind_l3|age14|tyre_age|age_|pit_guard15|axle|u7)/i.test(e.type || '') || e.age14 || e.axle7 || e.by === 'age14' || e.by === 'pit_guard15'));
+  // 比赛中的裁定与按键分行呈现；只展示原始 F10 事件，不从评级推断超车。
+  function q11Timeline(rr) {
+    if (!rr.spec || rr.spec.q11_duel !== true) return '';
+    const t = n => typeof n === 'number' && Number.isFinite(n) ? n.toFixed(2) + ' s' : '—';
+    const events = (rr.events || []).filter(e => /^q11_(open|press|resolve)$/.test(e.type) || e.type==='q15_highlight' || /^q17_(routes|commit|engage|complete|result)$/.test(e.type) || /^q18r5_direct_commit$|^q18_r5_init$/.test(e.type) || /^q18r6_(init|opponent_plan|opponent_obs|commit|result|rear_commit|forced|yield_result)$/.test(e.type) || /^q18r7_(init|window|commit|judge|outplay|ai_move|ai_feint|punish|fluster|feint|credit|result|miss|no_window|tele|peak|cover|pulse)$/.test(e.type) || ['q16_open','q16_reject','q16_warning','q16_warning_cancel'].includes(e.type) || /^q14_(choice|force)$/.test(e.type) || /^q13_(counter|pit_call|pursuit)$/.test(e.type) || (e.type==='pit_service' && rr.spec.q13===true) || (e.type === 'en_ot_use' && e.car === 'P' && e.by === 'manager'));
+    const kind = {attack:'进攻', defend:'防守', counter:'反超'};
+    return '<details open data-q11-timeline><summary><b>真实攻防时间线</b></summary><p>进攻就绪不会自动开窗。预警、玩家发动、防守开窗和赛道结果分别记录；Perfect / Good 是按键评级，不是换位判定。</p><table><tr><th>模拟时间</th><th>窗口 / 目标</th><th>记录</th><th>条件或结果</th></tr>' + events.map(e => {
+      const tm = t(e.t), gate = '#' + (e.id ?? '—') + ' · ' + (e.targetId || '—');
+      const sprint = e.type === 'en_ot_use';
+      if(e.type==='q18_r5_init'){
+        return '<tr><td>'+esc(tm)+'</td><td>R5</td><td>R5 模式初始化</td><td>方案 '+esc(e.variant||'—')+(e.variant==='B'?' · 时机评级中性化 '+(e.gradeNeutral?'开':'关'):'')+'</td></tr>';
+      }
+      if(e.type==='q18r5_direct_commit'){
+        const dir=e.trackSide==='left'?'赛道左（A/←）':e.trackSide==='right'?'赛道右（D/→）':(e.trackSide||'—');
+        return '<tr><td>'+esc(tm)+'</td><td>#'+esc(e.windowId??'—')+' · '+esc(e.targetId||'—')+'</td><td><b>R5 单次直接提交</b></td><td>'+esc([dir,e.label,e.underlyingSide,e.grade].filter(Boolean).join(' · '))+'</td></tr>';
+      }
+      if(/^q18r6_/.test(e.type)){
+        // R6：只显示日志里记下的事实字段（计划、实测横移 / 刹车 / 收油、按键当刻的判断），不从结果反推。
+        const n2=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(2):'—', sideW=x=>x==='left'?'赛道左':x==='right'?'赛道右':'';
+        const label=({q18r6_init:'R6 初始化',q18r6_opponent_plan:'对手做出选择',q18r6_opponent_obs:'对手选择 · 0.8 s 实测',q18r6_commit:'按键当刻 · 判断冻结',q18r6_result:'R6 三栏结算',q18r6_rear_commit:'后车已发起（实测）',q18r6_forced:'后车原生刹车 / 收油',q18r6_yield_result:'未按 · 跟踪结果'})[e.type];
+        const planName=p=>(M2.Q18R6&&M2.Q18R6.planText&&M2.Q18R6.planText[p])||p||'—';
+        let d='';
+        if(e.type==='q18r6_init')d=['档位 '+(e.mode||e.level||'—'),e.control?'车手 '+(e.control.driverId||'—')+' · AI 等级 '+(e.control.ai_level??'—')+' · seed '+(e.control.seed??'—'):''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r6_opponent_plan')d=[planName(e.opponentPlan),'原因 '+(e.reason||'—'),e.rule&&Number.isFinite(e.rule.cornerDistM)?'离弯 '+e.rule.cornerDistM.toFixed(1)+' m':'',e.rule&&Number.isFinite(e.rule.closingMps)?'接近速度 '+e.rule.closingMps.toFixed(1)+' m/s':'',e.noMove?'未移动：'+e.noMove:''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r6_opponent_obs')d=[planName(e.opponentPlan),'横移 '+n2(e.opponentLatDeltaAtObserve)+' m','刹车 '+n2(e.opponentBrakeS)+' s','收油 '+n2(e.opponentLiftS)+' s',e.visibleChoice?'可见':'不可见'].join(' · ');
+        else if(e.type==='q18r6_commit')d=[e.kind==='defend'?'防守':'进攻',sideW(e.trackSide),e.judge&&e.judge.text,e.opponentCommitT!=null?'对手选择早于按键 '+n2(e.t-e.opponentCommitT)+' s':''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r6_result'){const C=e.columns||{};d=[e.title,e.fact,C.judge&&('判断：'+C.judge.text),C.exec&&('执行：'+C.exec.text),C.result&&('结果：'+C.result.text)].filter(Boolean).join(' ｜ ');}
+        else if(e.type==='q18r6_rear_commit')d=[e.kind==='lane_change'?'变线':'偏置接近',sideW(e.trackSide),'横移 '+n2(e.movedM)+' m','横向偏置 '+n2(e.offsetM)+' m','接近速度 '+n2(e.closingMps)+' m/s'].filter(Boolean).join(' · ');
+        else if(e.type==='q18r6_forced')d=['刹车 '+n2(e.forcedBrakeS)+' s','收油 '+n2(e.forcedLiftS)+' s','车速 '+n2(e.speedBefore)+' → '+n2(e.speedNow)+' m/s','原生，非脚本'].join(' · ');
+        else d=[e.r5Title,e.r5Reason].filter(Boolean).join(' · ');
+        return '<tr><td>'+esc(tm)+'</td><td>#'+esc(e.windowId??'—')+' · '+esc(e.targetId||'—')+'</td><td>'+esc(label)+'</td><td>'+esc(d||'—')+'</td></tr>';
+      }
+      if(/^q18r7_/.test(e.type)){
+        // R7：只显示日志里记下的事实字段。
+        const n2=v=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(2):'—';
+        const label=({q18r7_init:'R7 初始化',q18r7_window:'R7 开窗',q18r7_commit:'R7 出手',q18r7_judge:'R7 判定（克制 / 甜区）',q18r7_outplay:'名场面 · Critical Outplay',q18r7_ai_move:'对手出手（按其感知）',q18r7_ai_feint:'对手虚晃改线',
+          q18r7_punish:'锁死推头（入弯）',q18r7_fluster:'对手慌乱 · 延迟给油',q18r7_feint:'玩家虚晃收油',q18r7_credit:'能量返还',q18r7_result:'R7 三栏结算',q18r7_miss:'未出手',q18r7_no_window:'有威胁但未开窗',
+          q18r7_tele:'定力破防 · 前摇开始',q18r7_peak:'前摇峰值 · 甜区开始',q18r7_cover:'对手关门封内',q18r7_pulse:'交锋脉冲放电'})[e.type]||e.type;
+        const rt=x=>R7_ROUTE[x]||x||'—', sc=x=>R7_SCENE[x]||x||'', mv=x=>R7_MOVE[x]||x||'—', kd=x=>x==='attack'?'进攻':x==='melee'?'乱战':'防守';
+        let d='';
+        if(e.type==='q18r7_init')d='档位 '+(e.mode||e.level);
+        else if(e.type==='q18r7_window')d=[kd(e.kind),e.cornerId+(e.sg>0?' 左弯':' 右弯'),'离弯 '+n2(e.dOpen)+' m','车距 '+n2(e.gapM)+' m','三张卡：'+(e.options||[]).map(o=>rt(o.route)+(o.enabled?'':'（不可用）')).join(' / '),e.rivalPlan?'对手 '+mv(e.rivalPlan):''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_commit')d=[kd(e.kind||'attack'),rt(e.route),'离弯 '+n2(e.dCorner)+' m','车距 '+n2(e.gapM)+' m',e.buffered?'前置缓冲':'',e.coyote?'土狼窗':'',e.tele?'对手前摇中':''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_judge')d=[rt(e.route),e.aiMove?'对 '+mv(e.aiMove):'',e.counter===null?'对手未出手':e.counter?'克制成立':'未克制',e.sweet?'落在甜区':'不在甜区',e.critical?'《'+sc(e.scene)+'》':''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_outplay')d=['《'+sc(e.scene)+'》','中计：'+(e.victimId||'—'),e.punish?'锁死推头 g '+n2(e.punish.g)+' / '+n2(e.punish.s)+' s':'',e.flusterS?'慌乱 '+n2(e.flusterS)+' s':''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_ai_move')d=[e.car,mv(e.move),'依据 '+(e.basis||'—'),'感知延迟 '+n2(e.perceiveS)+' s',e.perceived&&e.perceived.seenRoute?'看到玩家 '+rt(e.perceived.seenRoute):'',e.burst?'带电推':'','未读按键'].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_punish')d=[e.victimId,e.cornerId,'g '+n2(e.g),n2(e.durS)+' s','入弯车速 '+n2(e.v)].join(' · ');
+        else if(e.type==='q18r7_result'){const C=e.columns||{},J=C.judge||{},X=C.result||{};d=['判断：'+(J.counter===null||J.counter===undefined?'—':J.counter?'克制':'未克制')+(J.sweet?' · 甜区':'')+(J.critical?' · Critical':''),'执行：'+rt(e.route)+' · 最大重叠 '+n2(e.overlapMax),
+          '结果：'+(e.kind==='attack'?(e.success?'超车完成':'未完成'):(({held:'守住',overtaken:'被超',not_attacked:'对手未出手',interrupted:'中断'})[e.outcome]||'—'))+' · 名次 P'+(e.positions?e.positions.from+'→P'+e.positions.to:'—')+' · 接触 目标 '+(e.contacts?e.contacts.target:0)+' / 第三车 '+(e.contacts?e.contacts.third:0),e.scene?'《'+sc(e.scene)+'》':''].filter(Boolean).join(' ｜ ');}
+        else if(e.type==='q18r7_tele'||e.type==='q18r7_peak')d=[e.car,e.tele==='early'?'早刹封内':'晚刹点刹',e.cornerId,'离弯 '+n2(e.dCorner)+' m',e.type==='q18r7_peak'?'甜区 '+n2(e.sweetLo)+'–'+n2(e.sweetHi)+' s':'定力 '+n2(e.C)].join(' · ');
+        else if(e.type==='q18r7_credit')d=['损失功 '+n2(e.lostWork),'返还比例 '+n2(e.eta),'入账 '+n2(e.creditE),e.cooled?'冷却中未入账':''].filter(Boolean).join(' · ');
+        else if(e.type==='q18r7_miss'||e.type==='q18r7_no_window')d=[e.reason,e.cornerId].filter(Boolean).join(' · ');
+        else d=[e.car||e.victimId,e.cornerId,e.why].filter(Boolean).join(' · ');
+        return '<tr'+(e.type==='q18r7_outplay'?' style="background:#fff6d6"':'')+'><td>'+esc(tm)+'</td><td>#'+esc(e.windowId??e.id??'—')+' · '+esc(e.targetId||e.victimId||e.car||'—')+'</td><td>'+esc(label)+'</td><td>'+esc(d||'—')+'</td></tr>';
+      }
+      if(/^q17_/.test(e.type)) {
+        const label=({q17_routes:'选线前 · 通道评估',q17_commit:'提交选线',q17_engage:'进入贴身缠斗',q17_complete:'路线执行完毕',q17_result:'本回合归因'})[e.type];
+        const side=e.choice==='inner'?'内线':e.choice==='outer'?'外线':'', risk=({low:'安全空侧',medium:'余量有限',high:'高危窄缝'})[e.risk]||'';
+        const detail=[side,e.trackSide==='left'?'赛道左':e.trackSide==='right'?'赛道右':'',risk,e.grade,e.r5Title,e.r5Reason||e.failureText||e.causeText||e.message,e.thirdCarPosDrop?'另车改写总名次':'',Number.isFinite(e.gapM)?'纵距 '+e.gapM.toFixed(2)+' m':''].filter(Boolean).join(' · ');
+        return '<tr><td>'+esc(tm)+'</td><td>#'+esc(e.windowId??e.id??'—')+' · '+esc(e.targetId||'—')+'</td><td>'+esc(label)+'</td><td>'+esc(detail||'见本窗的实际事件')+'</td></tr>';
+      }
+      if(/^q16_/.test(e.type)) {
+        const label=({q16_open:e.kind==='defend'?'后车发起防守窗':'玩家发动进攻窗',q16_reject:'未能发动',q16_warning:'后车预警',q16_warning_cancel:'威胁解除'})[e.type] || '攻防事件';
+        const detail=[e.sourceKey==='Space'?'空格':e.sourceKey==='KeyJ'?'J':e.sourceKey, e.reasonText||e.reason,e.targetId].filter(Boolean).join(' · ');
+        return '<tr><td>'+esc(tm)+'</td><td>'+esc(e.windowId??e.id??'—')+'</td><td>'+esc(label)+'</td><td>'+esc(detail||'—')+'</td></tr>';
+      }
+      if(e.type==='q15_highlight')return '<tr><td>'+esc(tm)+'</td><td>#'+esc(e.windowId)+' · '+esc(e.targetId)+'</td><td><b>高光成立</b></td><td>'+esc(e.route)+' · '+esc(kind[e.kind]||e.kind)+'</td></tr>';
+      if(e.type==='q14_choice'||e.type==='q14_force'){
+        const side=x=>x==='inner'?'内线':x==='outer'?'外线':'—', a=e.type==='q14_choice';
+        const detail=a?[e.grade||'—','选择 '+side(e.choice),'对手 '+side(e.opponentLine),'推荐 '+side(e.recommended)].join(' · '):'对手真实受迫制动 · '+(e.targetId||'—');
+        return '<tr><td>'+esc(tm)+'</td><td>#'+esc(e.windowId??e.id??'—')+' · '+esc(e.targetId||'—')+'</td><td>'+ (a?'一次选线':'受迫')+'</td><td>'+esc(detail)+'</td></tr>';
+      }
+      if(/^q13_|^pit_service$/.test(e.type)){
+        const label=({q13_counter:'反制',q13_pit_call:'进站决定',q13_pursuit:'追击开始',pit_service:'换胎完成'})[e.type]||e.type;
+        const text=e.causeText||e.message||[e.phase,e.strategy,e.reason,e.from&&e.to?e.from+' → '+e.to:null].filter(Boolean).join(' · ');
+        return '<tr><td>'+esc(tm)+'</td><td>'+esc(e.targetId||e.car||'—')+'</td><td>'+esc(label)+'</td><td>'+esc(text)+'</td></tr>';
+      }
+      const detail = sprint ? '真实手动冲刺 · 可追近对手，不保证触发窗口' : e.type === 'q11_open' ? [Number.isFinite(e.lap) ? '第 ' + e.lap + ' 圈' : '', kind[e.kind] || '', typeof e.gapSec === 'number' ? '车距 ' + t(e.gapSec) : '', 'Perfect 带 ' + t(e.perfectWidthS), (e.reasons || []).join('、')].filter(Boolean).join(' · ') : e.type === 'q11_press' ? (e.grade || '—') + ' · 已输入，等待实际结果' : [e.grade === 'Pass' ? '放弃，未争位' : (e.grade || '—') + ' · ' + (e.causeText || (e.success ? (e.held ? '守成' : '完成换位') : '未完成换位')), e.contact ? '接触：' + (e.contactTier || '车身接触') : ''].filter(Boolean).join(' · ');
+      return '<tr><td>' + esc(tm) + '</td><td>' + esc(sprint?'E':gate) + '</td><td>' + (sprint ? '冲刺' : {q11_open:'开窗',q11_press:'出手',q11_resolve:'实际结果'}[e.type]) + '</td><td>' + esc(detail) + '</td></tr>';
+    }).join('') + '</table></details>';
+  }
+  const R7_ROUTE={divebomb:'晚刹抢内',switchback:'交叉反杀',sweep:'外线硬挂',block:'铁门焊死',hold:'守住主线',yield:'太极撤步',melee_attack:'攻前车'};
+  const R7_SCENE={ankle_breaker:'晃断脚踝',cheeky_dive:'借过啦您',big_sweep:'外线硬吃',door_slam:'吃闭门羹',ole_matador:'斗牛抽椅',nice_try:'想多啦你',feint:'虚晃一枪'};
+  const R7_MOVE={dive:'晚刹抢内',switch:'交叉线',feint:'虚晃后改线',follow:'只跟车',yield_counter:'让内反咬',concede:'放弃',cover_inside:'封内',cut_inside:'切内',hold_inside:'守内',hold_outside:'留外'};
+  // R7 面板：定力曲线（日志里的 q18r7_sample）+ 名场面标记 + 汇总。只读日志事件，不重算。
+  function r7Panel(rr){
+    const ev=(rr.events||[]).filter(e=>/^q18r7_/.test(e.type)); if(!ev.length)return '';
+    const sm=ev.filter(e=>e.type==='q18r7_sample'), out=ev.filter(e=>e.type==='q18r7_outplay'), res=ev.filter(e=>e.type==='q18r7_result');
+    const atk=res.filter(e=>e.kind==='attack'), def=res.filter(e=>e.kind!=='attack'), wins=ev.filter(e=>e.type==='q18r7_window'&&e.kind!=='attack');
+    const cnt={}; for(const e of out)cnt[e.scene]=(cnt[e.scene]||0)+1;
+    let h='<details open data-r7-panel><summary><b>Q18 R7 · 定力曲线与名场面</b></summary>';
+    h+='<p>档位 '+esc(rr.spec.q18_r7||'—')+'　进攻出手 '+atk.length+'（成功 '+atk.filter(e=>e.success).length+'）　防守窗 '+wins.length+'（三卡齐全 '+wins.filter(e=>(e.options||[]).length===3&&e.options.every(o=>o.enabled)).length+'）　防守结算：守住 '+def.filter(e=>e.outcome==='held').length+' / 被超 '+def.filter(e=>e.outcome==='overtaken').length+' / 对手未出手 '+def.filter(e=>e.outcome==='not_attacked').length+'　名场面：'+(Object.keys(cnt).map(k=>'《'+(R7_SCENE[k]||k)+'》×'+cnt[k]).join('　')||'无')+'</p>';
+    if(sm.length>1){
+      const t0=sm[0].t,t1=sm[sm.length-1].t,W=1100,Hh=170,x=t=>40+(t-t0)/Math.max(1e-6,t1-t0)*(W-60),y=c=>12+(1-c)*(Hh-36),ids=[...new Set(sm.flatMap(e=>Object.keys(e.C||{})))],col=['#d1495b','#00798c','#edae49','#6a4c93','#30638e'];
+      let g='<svg viewBox="0 0 '+W+' '+Hh+'" style="width:100%;max-width:1100px;background:#fff;border:1px solid #d5dbd6" role="img" aria-label="对手定力随时间变化">';
+      g+='<line x1="40" y1="'+y(0.35)+'" x2="'+(W-20)+'" y2="'+y(0.35)+'" stroke="#c21807" stroke-dasharray="4 4"/><text x="4" y="'+(y(0.35)+4)+'" font-size="11" fill="#c21807">0.35</text><text x="4" y="'+(y(1)+4)+'" font-size="11">1.0</text><text x="4" y="'+(y(0)+4)+'" font-size="11">0</text>';
+      ids.forEach((id,i)=>{let d='',pen=false;for(const e of sm){const c=e.C&&e.C[id]!=null?e.C[id]:1;d+=(pen?'L':'M')+x(e.t).toFixed(1)+' '+y(c).toFixed(1)+' ';pen=true;}g+='<path d="'+d+'" fill="none" stroke="'+col[i%5]+'" stroke-width="2"/><text x="'+(W-18-(ids.length-i)*52)+'" y="12" font-size="11" fill="'+col[i%5]+'">'+esc(id)+'</text>';});
+      for(const e of out){if(e.t<t0||e.t>t1)continue;g+='<line x1="'+x(e.t).toFixed(1)+'" y1="14" x2="'+x(e.t).toFixed(1)+'" y2="'+(Hh-22)+'" stroke="#e0a800" stroke-width="2"/><text x="'+(x(e.t)+3).toFixed(1)+'" y="'+(Hh-26)+'" font-size="11" fill="#8a6500">'+esc(R7_SCENE[e.scene]||e.scene)+'</text>';}
+      g+='<text x="40" y="'+(Hh-6)+'" font-size="11">'+t0.toFixed(0)+' s</text><text x="'+(W-60)+'" y="'+(Hh-6)+'" font-size="11">'+t1.toFixed(0)+' s</text></svg>';
+      h+=g+'<p class="small">曲线来自日志里的 <code>q18r7_sample</code>（每 0.5 s 一条，只在有对手定力低于 1 或正在施压时记录）；红色虚线是前摇触发阈值 0.35；黄色竖线是名场面。</p>';
+    } else h+='<p class="small">这次驾驶没有定力采样（没有开过 Surge，或日志早于采样事件）。</p>';
+    return h+'</details>';
+  }
+  function rule14EventsHtml(rr) {
+    const sp = rr.spec || {}, events = (rr.events || []).filter(isRule14Event), own = k => Object.prototype.hasOwnProperty.call(sp, k);
+    if (!events.length && !['tyre_age14', 'axle_u7', 'pit_guard15', 'axle_cycle15', 'axle_care15'].some(own)) return '';
+    const flag = k => sp[k] === true ? '开' : own(k) ? '关' : '未声明（旧路径）';
+    let h = '<div class="small" data-rule14-run="' + esc(sp.run_id || '') + '"><p><b>新玩法 · F10 实录</b>　法定胎龄 ' + flag('tyre_age14') + '　前后轴破绽 ' + flag('axle_u7') + '</p>';
+    const fixNames={ pit_guard15:'法定进站保底', axle_cycle15:'超车电按周期记账', axle_care15:'保胎影响轴耐久' };
+    if(Object.keys(fixNames).some(own)) h += '<p>1.5 规则：' + Object.keys(fixNames).map(k=>fixNames[k]+' '+flag(k)).join('　') + '</p>';
+    if (!events.length) return h + '<p>本次没有记录新玩法事件；不据此推断剩余法定圈数或前后轴破绽。</p></div>';
+    h += '<p>以下为日志中的实际事件（不是回放重建值）；圈号、车号及字段缺失时显示“—”。胎况百分比与法定圈龄是不同数据。</p><table class="rule14-events"><tr><th>圈 / tick</th><th>车</th><th>事件</th><th>实际记录</th></tr>';
+    for (const e of events) {
+      const data = Object.fromEntries(Object.entries(e).filter(([k]) => !['type', 'k', 't', 'lap', 'car'].includes(k)));
+      const labels = [];
+      const a = e.age14 || e, x = e.axle7 || e;
+      if (Number.isFinite(a.left)) labels.push('法定剩余 ' + Math.max(0, a.left).toFixed(1) + ' 圈');
+      if (Number.isFinite(a.age) && Number.isFinite(a.cap)) labels.push('圈龄 ' + a.age.toFixed(1) + ' / 上限 ' + a.cap.toFixed(1));
+      if (x.frontBroken === true || (e.type === 'u7_break' && e.axis === 'front')) labels.push('前轴破绽');
+      if (x.rearBroken === true || (e.type === 'u7_break' && e.axis === 'rear')) labels.push('后轴破绽');
+      h += '<tr><td>' + esc(e.lap == null ? '—' : e.lap) + ' / ' + esc(e.k == null ? '—' : e.k) + '</td><td>' + esc(e.car == null ? '—' : e.car) + '</td><td><code>' + esc(e.type) + '</code></td><td>' + (labels.length ? esc(labels.join(' · ')) + '<br>' : '') + '<code>' + esc(data) + '</code></td></tr>';
+    }
+    return h + '</table></div>';
+  }
+  // 回放本身出错的驾驶（例如输入记录被改过）画不出轨迹：在摘要区说明，不让异常漏出去
+  function drawRun(i) {
+    try { drawRunInner(i); }
+    catch (e) { const cv = document.getElementById('cv'), g = cv.getContext('2d'); g.fillStyle = '#5d7a4a'; g.fillRect(0, 0, cv.width, cv.height);
+      document.getElementById('sum').innerHTML = '<span class="bad">这次驾驶无法回放，没有轨迹预览：' + esc(String(e && e.message || e)) + '</span>'; }
+  }
+  function drawRunInner(i) {
+    const rr = lastLog.runs[i], T = M2.tracks[rr.spec.track], cv = document.getElementById('cv'), g = cv.getContext('2d');
+    const b = T.bounds, sc = Math.min((cv.width - 40) / (b.maxX - b.minX), (cv.height - 40) / (b.maxY - b.minY));
+    const P = (x, y) => [20 + (x - b.minX) * sc, cv.height - 20 - (y - b.minY) * sc];
+    g.fillStyle = '#5d7a4a'; g.fillRect(0, 0, cv.width, cv.height);
+    g.strokeStyle = '#999'; g.lineWidth = T.HW * 2 * sc; g.lineJoin = 'round'; g.beginPath();
+    T.sampleCenterline(0.5).forEach((r, j) => { const p = P(r[1], r[2]); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); if (T.closed) g.closePath(); g.stroke();
+    // 每辆车在轨迹行里占 M2.TRACE_PER_CAR 列（impl-3 为 12 列：x, y, θ, δ, v, 出界轮数, r, 踏板, 已过门数, 磨损, 尾流, 推头量）
+    const run = M2.replay.replayRun(rr), n = run.cars.length, PER = M2.TRACE_PER_CAR;
+    const col = c => (run.cars[c].ai ? run.cars[c].ai.def.color : '#ff2020');
+    for (let c = n - 1; c >= 0; c--) { g.strokeStyle = col(c); g.lineWidth = c ? 1.2 : 2; g.beginPath();
+      run.log.trace.forEach((row, j) => { const p = P(row[1 + c * PER], row[2 + c * PER]); j ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.stroke(); }
+    const rowAt = k => { const tr=run.log.trace;if(!tr.length)return null;let lo=0,hi=tr.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(tr[m][0]<=k)lo=m;else hi=m-1;}return tr[lo]; };
+    const dot = (x, y, fill, r) => { const p = P(x, y); g.fillStyle = fill; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill(); };
+    for (const e of run.log.events) {
+      if (e.type === 'recover' && e.car === 'P') dot(e.to[0], e.to[1], '#fff', 5);
+      if (e.type === 'contact' || (e.type === 'overtake' && (e.a === 'P' || e.b === 'P'))) { const ci = run.cars.findIndex(c => c.id === e.a), row = rowAt(e.k); if (row && ci >= 0) dot(row[1 + ci * PER], row[2 + ci * PER], e.type === 'contact' ? '#000' : '#c040ff', e.type === 'contact' ? 3 : 4); }
+    }
+    // 回放重建的结果摘要（与界面结果页同一来源）
+    const s = run.end ? run.end.summary : run.summary(), f2 = v => (v == null ? '—' : (+v).toFixed(2)), z = o => o ? `${o.count}（直道 ${o.by_zone.straight} / 制动区 ${o.by_zone.brake} / 弯道 ${o.by_zone.corner}）` : '—';
+    let t = `模型 ${esc(s.model)}　配置 ${esc(s.config_id)}　完成圈数 ${s.laps_done}　各圈 ${s.lap_times.map(l => f2(l.t)).join(' / ') || '—'}　最高速度 ${f2(s.top_speed)}　测速点最高 ${f2(s.speed_trap && s.speed_trap.best)}　赛末胎况剩余 ${Number.isFinite(s.wear_end) ? Math.round((1 - Math.max(0, Math.min(1, s.wear_end))) * 100) + '%' : '—'}　接触 ${s.contacts}　尾流时间 ${f2(s.draft_time_s)} s　恢复 ${s.recoveries}`;
+    if (s.standings) t += `<br>AI 等级 ${s.ai_level}　超车 ${z(s.overtakes_made)}　被超 ${z(s.overtakes_lost)}　完赛 ${s.finishers}/${s.standings.length}<br>名次：` + s.standings.map(x => `${x.pos}. ${esc(x.name)}（${esc(x.config_id)}）${x.finished ? f2(x.finishT) + ' s' : '未完赛'}`).join('　');
+    document.getElementById('sum').innerHTML = t + rule14EventsHtml(rr);
+  }
+  // 只用已保存的原生采样行；不插值、不重算按键或改写任何车辆。
+  const film = {rows:[], events:[], rr:null, frame:0};
+  const byId = id => document.getElementById(id);
+  function filmStop(){cancelAnimationFrame(film.frame);film.frame=0;byId('battlePlay').textContent='播放这一段';}
+  // R6 防守分支对照：只读日志 + 本地重算；不改日志，不写回任何东西。
+  const r6b={rr:null,wins:[]};
+  function r6Setup(rr){
+    r6b.rr=rr;r6b.wins=rr&&rr.spec&&rr.spec.q18_r5==='B'&&M2.replay.defenseWindows?M2.replay.defenseWindows(rr):[];
+    byId('r6Branches').hidden=!r6b.wins.length;byId('r6Out').innerHTML='';byId('r6State').textContent='';window.__r6Branches=null;
+    if(!r6b.wins.length)return;
+    byId('r6Pick').innerHTML=r6b.wins.map((w,i)=>'<option value="'+i+'">#'+esc(w.windowId)+' · '+esc(w.targetId||'—')+' · '+(typeof w.openT==='number'?w.openT.toFixed(2)+' s':'—')+' · 日志里'+(w.loggedSide==='left'?'按了左':w.loggedSide==='right'?'按了右':'没有按')+'</option>').join('');
+  }
+  function r6Run(){
+    const w=r6b.wins[+byId('r6Pick').value];if(!w)return;
+    byId('r6State').textContent='正在本机重算…';byId('r6Out').innerHTML='';
+    setTimeout(()=>{
+      let B;try{B=M2.replay.defenseBranches(r6b.rr,w.windowId);}catch(e){byId('r6State').textContent='';byId('r6Out').innerHTML='<p class="bad">无法计算：'+esc(String(e&&e.message||e))+'</p>';return;}
+      window.__r6Branches=B;
+      if(!B.supported){byId('r6State').textContent='';byId('r6Out').innerHTML='<p class="bad">这份日志不支持分支对照：'+esc(B.reason)+'</p>';return;}
+      const n=(v,u)=>typeof v==='number'&&Number.isFinite(v)?v.toFixed(2)+(u||''):'—';
+      const errW={window_not_open_at_fork:'分叉时该防守窗未打开',side_not_offered_at_fork:'分叉时没有提供这一侧'};
+      let h='<p class="small">分叉时刻 '+n(B.forkT,' s')+'（'+(B.forkBasis==='logged_press_tick'?'日志里按键的那一刻':'日志里没有按键：取开窗后 0.25 s')+'）。分叉前与日志的最大差：<span class="'+(B.prefixMaxAbs===0?'ok':'bad')+'">'+esc(B.prefixMaxAbs===null?'无法比较':B.prefixMaxAbs)+'</span>'+(B.prefixMaxAbs===0?'':'（不为 0 时下表不可信，请在录制日志的同一环境里打开）')+'</p>';
+      h+='<table><tr><th>分支</th><th>结算标题</th><th>对手横移（最大）</th><th>对手刹车</th><th>对手收油</th><th>其中被我挡住时</th><th>对手最低车速</th><th>最终车距</th><th>是否被超</th><th>与我接触</th><th>结算事实</th></tr>';
+      for(const b of B.branches){
+        const name=(b.id==='left'?'按左 A/←':b.id==='right'?'按右 D/→':'不按')+(b.label&&b.id!=='none'?' · '+b.label:'')+(b.isLogged?'（日志里的选择）':'');
+        if(b.error){h+='<tr><td>'+esc(name)+'</td><td colspan="10" class="small">'+esc(errW[b.error]||b.error)+'</td></tr>';continue;}
+        const R=b.rival,repro=b.reproducesLog?'<br><span class="small '+(b.reproducesLog.exact?'ok':'bad')+'">与日志逐步比较 '+b.reproducesLog.ticksCompared+' 步，最大差 '+esc(b.reproducesLog.maxAbs)+'</span>':'';
+        h+='<tr><td>'+esc(name)+repro+'</td><td>'+esc(b.title||(b.endedBy==='horizon'?'到时仍未结算':'—'))+'</td><td>'+n(R.maxAbsLatDeltaM,' m')+'</td><td>'+n(R.brakeS,' s')+'</td><td>'+n(R.liftS,' s')+'</td><td>刹车 '+n(R.forcedBrakeS,' s')+' / 收油 '+n(R.forcedLiftS,' s')+'</td><td>'+n(R.minV,' m/s')+'</td><td>'+(typeof b.endGapM==='number'?(b.endGapM>0?'他领先 ':'他落后 ')+Math.abs(b.endGapM).toFixed(2)+' m':'—')+'</td><td>'+(b.rivalAheadAtEnd?'是':'否')+'</td><td>'+esc(b.contactsWithPlayer)+'</td><td>'+esc(b.fact||'—')+'</td></tr>';
+      }
+      h+='</table><p class="small">'+esc(B.note)+' “是否被超”只按分支结束时两车的赛道位置写，不等于守住；“其中被我挡住时”来自结算事件，不按的分支只统计跟踪期间。</p>';
+      byId('r6Out').innerHTML=h;byId('r6State').textContent='已算完 '+B.branches.length+' 条分支。';
+    },30);
+  }
+  byId('r6Go').onclick=r6Run;byId('r6Pick').onchange=()=>{byId('r6Out').innerHTML='';byId('r6State').textContent='';};
+  function filmSetup(rr){r6Setup(rr);filmStop();film.rr=rr;film.events=rr && rr.spec.q11_duel ? rr.events.filter(e=>e.type==='q11_open') : [];byId('battleFilm').hidden=!film.events.length;if(!film.events.length)return;byId('battlePick').innerHTML=film.events.map((e,i)=>'<option value="'+i+'">#'+esc(e.id)+' · '+esc((e.secondChance ? 'COUNTER 二次 · ' : rr.events.some(x=>x.type==='q13_counter'&&x.phase==='close'&&x.parentWindowId===e.id) ? 'COUNTER 封线 · ' : '') + (({attack:'进攻',defend:'防守',counter:'反超'})[e.kind]||'争位'))+' / '+esc(e.targetId)+'</option>').join('');filmSegment();}
+  function filmSegment(){filmStop();const rr=film.rr,e=film.events[+byId('battlePick').value],end=rr.events.find(a=>a.type==='q11_resolve' && a.id===e.id);film.rows=rr.trace.filter(row=>row[0]>=e.k-120 && row[0]<=(end?end.k+120:e.k+1800));film.e=e;film.hi=rr.events.find(a=>a.type==='q15_highlight'&&(a.windowId??a.id)===e.id);film.press=rr.events.find(a=>a.type==='q11_press'&&a.id===e.id);film.end=end;byId('jumpResult').disabled=!end;film.choice=rr.events.find(a=>a.type==='q14_choice'&&(a.windowId??a.id)===e.id);film.force=rr.events.find(a=>a.type==='q14_force'&&(a.windowId??a.id)===e.id);byId('jumpForce').disabled=!film.force;byId('jumpFilm').disabled=!film.hi;byId('battleTime').max=Math.max(0,film.rows.length-1);byId('battleTime').value=0;filmDraw();}
+  function filmDraw(){const row=film.rows[+byId('battleTime').value];if(!row)return;const rr=film.rr,T=M2.tracks[rr.spec.track],e=film.e,i=rr.ai.findIndex(c=>c.id===e.targetId)+1,per=M2.TRACE_PER_CAR,cv=byId('battleCanvas'),g=cv.getContext('2d'), k=row[0], t=k*M2.TIME.h_s;
+    const car=j=>({x:row[1+j*per],y:row[2+j*per],h:row[3+j*per]}),p=car(0),o=car(i),pr=T.nearest(p.x,p.y),th=T.poseAt(pr.s).th, co=Math.cos(th),si=Math.sin(th);const coord=(x,y)=>[398+((x-p.x)*co+(y-p.y)*si)*15,130-(-(x-p.x)*si+(y-p.y)*co)*15];
+    g.fillStyle='#172c2c';g.fillRect(0,0,900,260);g.lineCap='round';g.lineJoin='round';const road=(color,width)=>{g.strokeStyle=color;g.lineWidth=width;g.beginPath();for(let j=-65;j<=65;j++){const z=T.poseAt(T.norm(pr.s+j*.65)),a=coord(z.x,z.y);j===-65?g.moveTo(...a):g.lineTo(...a);}g.stroke();};road('#a3afac',T.HW*30+4);road('#464f58',T.HW*30);g.setLineDash([7,11]);road('#849196',1);g.setLineDash([]);
+    if(rr.spec.q15){for(const j of [0,i]){g.strokeStyle=j===0?'#64cdbd':'#c3aa78';g.globalAlpha=.68;g.lineWidth=2.5;g.beginPath();const end=+byId('battleTime').value, start=Math.max(0,end-76);for(let n=start;n<=end;n++){const rr0=film.rows[n],a=coord(rr0[1+j*per],rr0[2+j*per]);n===start?g.moveTo(...a):g.lineTo(...a);}g.stroke();}g.globalAlpha=1;}
+    for(let j=rr.ai.length;j>=0;j--){const b=car(j),a=coord(b.x,b.y);g.save();g.translate(...a);g.rotate(th-b.h);g.fillStyle=j===0?'#58eddb':j===i?'#ffd170':'#b4bfce';g.fillRect(-M2.CAR_BODY.rear_overhang*15,-M2.CAR_BODY.width*7.5,M2.CAR_BODY.length*15,M2.CAR_BODY.width*15);g.fillStyle='#16232f';g.fillRect(6,-4,5,8);g.restore();}
+    const toCenter=b=>{const d=M2.CAR_BODY.length/2-M2.CAR_BODY.rear_overhang;return T.nearest(b.x+d*Math.cos(b.h),b.y+d*Math.sin(b.h)).s;};let gap=T.fwd(toCenter(p),toCenter(o));if(gap>T.TOTAL/2)gap-=T.TOTAL;
+    const phase=film.end&&k>=film.end.k?(film.end.grade==='Pass'?'已放弃':film.end.success?'已完成争位':'未完成争位'):film.press&&k>=film.press.k?film.press.grade+' · 争位中':k>=e.k?'窗口已开':'开窗前';byId('battleInfo').textContent=t.toFixed(1)+' s · '+phase+(film.choice&&k>=film.choice.k?' · '+(film.choice.choice==='inner'?'内线':'外线'):'')+(film.force&&k>=film.force.k?' · 已记录受迫制动':'')+(film.hi&&k>=film.hi.k?' · 高光成立':'')+' · 对手'+(gap>=0?'领先 ':'落后 ')+Math.abs(gap).toFixed(2)+' m'+(film.end&&k>=film.end.k&&film.end.causeText?' · '+film.end.causeText:'');}
+  for(const [id,prop] of [['jumpOpen','e'],['jumpForce','force'],['jumpFilm','hi'],['jumpResult','end']]) byId(id).onclick=()=>{const ev=film[prop];if(!ev)return;filmStop();const n=film.rows.findIndex(r=>r[0]>=ev.k);byId('battleTime').value=n<0?film.rows.length-1:n;filmDraw();};
+  byId('battlePick').onchange=filmSegment;byId('battleTime').oninput=()=>{filmStop();filmDraw();};byId('battlePlay').onclick=()=>{if(film.frame){filmStop();return;}const slider=byId('battleTime');if(+slider.value>=+slider.max)slider.value=0;const start=performance.now(),base=+slider.value,first=film.rows[base];if(!first)return;byId('battlePlay').textContent='暂停';const tick=now=>{const goal=first[0]+(now-start)/(1000*M2.TIME.h_s);let i=+slider.value;while(i+1<film.rows.length&&film.rows[i+1][0]<=goal)i++;slider.value=i;filmDraw();if(i>=+slider.max)filmStop();else film.frame=requestAnimationFrame(tick);};film.frame=requestAnimationFrame(tick);};
+  document.getElementById('sel').addEventListener('change', e => {drawRun(+e.target.value);filmSetup(lastLog.runs[+e.target.value]);});
+  document.getElementById('f').addEventListener('change', async ev => {
+    let h = ''; window.__replayResults = null; document.getElementById('out').textContent='';
+    const status=document.getElementById('importState');
+    const all = []; filmSetup(null); lastLog = null; document.getElementById('viewer').style.display = 'none';   // 预览只对应本次选择的文件
+    for (const file of ev.target.files) {
+      status.textContent="正在本机复算："+file.name+"。完整 12 圈可能需要一些时间。"; await new Promise(r=>setTimeout(r,35));
+      try {
+        const packed = /\.gz$/i.test(file.name);
+        if (packed && !window.DecompressionStream) throw new Error('浏览器不支持 gzip，请先将 .json.gz 解压成 .json 再导入。');
+        const log = JSON.parse(packed ? await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text() : await file.text());
+        const v = M2.replay.verify(log); all.push({ name: file.name, v }); lastLog = log;
+        h += `<h2>${esc(file.name)}：<span class="${v.pass ? 'ok' : 'bad'}">${esc(v.overall_label)}</span></h2>`;
+        if (v.compat_label && v.compat !== 'consistent') h += `<p>兼容判定：<span class="${v.pass_compat ? 'ok' : 'bad'}">${esc(v.compat_label)}</span></p>`;   // impl-12
+        h += `<p>日志版本 <code>${esc(log.version)}</code>，构建 <code>${esc(log.build && log.build.id)}</code>。第 1 步：<span class="${v.meta.consistent ? 'ok' : 'bad'}">${esc(v.meta.label)}</span></p>`;
+        if (v.meta.notes && v.meta.notes.length) h += v.meta.notes.map(n => `<p class="small">${esc(n)}</p>`).join('');
+        if (!v.meta.consistent) h += '<table><tr><th>字段</th><th>日志声明</th><th>当前构建</th></tr>' + v.meta.mismatches.slice(0, 40).map(m => `<tr><td><code>${esc(m.path)}</code></td><td>${esc(m.log)}</td><td>${esc(m.current)}</td></tr>`).join('') + '</table>';
+        h += '<table><tr><th>#</th><th>run_id</th><th>模式</th><th>道路</th><th>配置</th><th>结束原因</th><th>输入 日志/回放（不一致）</th><th>轨迹行 日志/回放</th><th>轨迹最大差</th><th>事件</th><th>摘要相同</th><th>第 2 步</th></tr>';
+        for (const r of v.runs) {
+          if (r.error) { h += `<tr><td>${r.i}</td><td>${esc(r.run_id)}</td><td colspan="9" class="bad">回放出错：${esc(r.error)}</td><td class="bad">不一致</td></tr>`; continue; }
+          const c = r.cmp, rr = log.runs[r.i];
+          h += `<tr><td>${r.i}</td><td>${esc(r.run_id)}</td><td>${esc(rr.spec.mode)}</td><td>${esc(rr.spec.track)}</td><td>${esc(r.config_id)}</td><td>${esc(r.end)}</td><td>${c.inputs.n_log}/${c.inputs.n_replay}（${c.inputs.mismatches.length}）</td><td>${c.trace.n_log}/${c.trace.n_replay}</td><td>${c.trace.max_abs.toExponential(1)}</td><td>${c.events.n_log}/${c.events.n_replay}</td><td>${c.summary_equal ? '是' : '否'}</td><td class="${r.pass ? 'ok' : 'bad'}">${r.pass ? '一致' : '不一致'}</td></tr>`;
+        }
+        h += '</table>';
+        // 即使该次驾驶回放失败，也保留 F10 的实际记录供核查；不修改日志和原有比较口径。
+        for (const rr of log.runs || []) { const detail = r7Panel(rr) + q11Timeline(rr) + rule14EventsHtml(rr); if (detail) h += '<h3>驾驶 ' + esc(rr.spec && rr.spec.run_id || '—') + '</h3>' + detail; }
+      } catch (e) { h += `<h2>${esc(file.name)}：<span class="bad">无法读取：${esc(e.message || e)}</span></h2>`; all.push({ name: file.name, error: String(e) }); }
+    }
+    status.textContent='核查完成：'+all.length+' 个文件。';
+    window.__replayResults = all.map(a => ({ name: a.name, error: a.error, pass: a.v ? a.v.pass : false, overall: a.v ? a.v.overall : null, compat: a.v ? a.v.compat : null, pass_compat: a.v ? a.v.pass_compat : false, runs: a.v ? a.v.runs.map(r => ({ i: r.i, pass: r.pass, mode: r.mode, end: r.end, error: r.error, diverge: r.diverge || null })) : null }));
+    document.getElementById('out').innerHTML = h + '<p class="small">Q17 轨迹逐物理步比较，最大绝对差须为 0。旧版轨迹保留原容差；事件、按键与结算另行核对。</p>';
+    if (lastLog && lastLog.runs && lastLog.runs.length) {
+      const sel = document.getElementById('sel'); sel.innerHTML = lastLog.runs.map((r, i) => `<option value="${i}">${i}：${esc(r.spec.mode)} / ${esc(r.spec.track)} / ${esc(r.config.config_id)} / ${esc(r.end && r.end.reason)}</option>`).join('');
+      document.getElementById('viewer').style.display = 'block'; filmSetup(lastLog.runs[0]); drawRun(0);
+    }
+  });
+</script>
+</body>
+</html>

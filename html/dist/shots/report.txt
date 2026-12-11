@@ -1,0 +1,17 @@
+ARC 三模式 draw_calls / triangles 报告
+
+default_6cars:  draw_calls=165  triangles=236666  meshes=226  quality=high
+arc_parts:  draw_calls=361  triangles=238018  meshes=406  quality=high
+arc_off:  draw_calls=145  triangles=236746  meshes=190  quality=high
+
+SHA-256 (前16位):
+  default: 1f723fa9868aa041
+  parts: 5a7271c2bfe1f512
+  off: 0ab5c5af8be71d8b
+
+截图差异:
+  default≠off: true
+  parts≠off: true
+  parts≠default: true
+
+PASS

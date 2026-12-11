@@ -1,0 +1,15 @@
+{
+  "build_id": "5a2cf03ed1d4",
+  "spec_seed": 42,
+  "total_ticks": 3600,
+  "checkpoint_interval": 600,
+  "hashes": {
+    "tick_600": "38ad416ca0943db35e37707c326c79fe61ce942ba816d2cfdb00cfb86b4e5591",
+    "tick_1200": "b3948308e13b7b871ccfa7b605e2f3f591602030d0518ca5c212423839b27e00",
+    "tick_1800": "e8e82889a836e24747f6b5f3e9097d9e26c17885fa8c1b4ebe98d54ba240e7d7",
+    "tick_2400": "56cfef73d3be20aaf89aa3d083a4b3bef0beec8e688fba74dc44a6e9b432bf34",
+    "tick_3000": "b5361498bc32aa89657830d28a5a75a67b1cd0df1bb0c6f34bd9e748f15b765f",
+    "tick_3600": "e4632f36e2c2f3ffaf1e2805f149103d4ead7707bfb19d7dfffa69be4bd5e6d8",
+    "final": "e4632f36e2c2f3ffaf1e2805f149103d4ead7707bfb19d7dfffa69be4bd5e6d8"
+  }
+}

@@ -1,0 +1,9 @@
+{"tick":0,"code":"KeyW","type":"keydown"}
+{"tick":600,"code":"KeyE","type":"keydown"}
+{"tick":610,"code":"KeyE","type":"keyup"}
+{"tick":1800,"code":"KeyW","type":"keyup"}
+{"tick":1800,"code":"KeyS","type":"keydown"}
+{"tick":2040,"code":"KeyS","type":"keyup"}
+{"tick":2040,"code":"KeyW","type":"keydown"}
+{"tick":2400,"code":"KeyA","type":"keydown"}
+{"tick":2640,"code":"KeyA","type":"keyup"}

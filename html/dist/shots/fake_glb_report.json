@@ -1,0 +1,36 @@
+{
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "warns": [
+    "ARC: missing RW_FLAP, keeping procedural",
+    "ARC: missing FW_FLAP, keeping procedural",
+    "ARC: missing FENDER_FL, keeping procedural",
+    "ARC: missing FENDER_FR, keeping procedural",
+    "ARC: missing POD_LOUVER_L, keeping procedural",
+    "ARC: missing POD_LOUVER_R, keeping procedural",
+    "ARC: missing DIFF_FLAP, keeping procedural",
+    "ARC: missing SPINE, keeping procedural",
+    "ARC: missing DISC_FR, keeping procedural",
+    "ARC: missing TAIL_BAR, keeping procedural"
+  ],
+  "errors": [],
+  "pass": true,
+  "injectResult": "injected:10",
+  "afterInject": {
+    "draw_calls": 128,
+    "triangles": 229966,
+    "ok": true
+  },
+  "screenshotSize": 621686,
+  "arcWarns": [
+    "ARC: missing RW_FLAP, keeping procedural",
+    "ARC: missing FW_FLAP, keeping procedural",
+    "ARC: missing FENDER_FL, keeping procedural",
+    "ARC: missing FENDER_FR, keeping procedural",
+    "ARC: missing POD_LOUVER_L, keeping procedural",
+    "ARC: missing POD_LOUVER_R, keeping procedural",
+    "ARC: missing DIFF_FLAP, keeping procedural",
+    "ARC: missing SPINE, keeping procedural",
+    "ARC: missing DISC_FR, keeping procedural",
+    "ARC: missing TAIL_BAR, keeping procedural"
+  ]
+}

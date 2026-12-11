@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "track_id": "gpSpielberg",
+  "geometry_version": 1,
+  "source": "src/q18_r12.js gpSpielberg definition; R and deg are per-corner literals; sg is turn sign only (src/track.js:2251 sg=ang>0?1:-1), does not participate in radius",
+  "world": {
+    "metres_per_unit": 2.8333,
+    "up": "+Z",
+    "forward": "+X",
+    "lateral_positive": "+Y (left)",
+    "handedness": "right",
+    "angle_unit": "radians"
+  },
+  "summary": {
+    "total_length_units": 707.822,
+    "total_length_m": 2005.5,
+    "half_width_units": 4.3,
+    "full_width_units": 8.6,
+    "full_width_m": 24.4,
+    "closed": true,
+    "segments": 12,
+    "corners": 6
+  },
+  "segments": [
+    { "id": "S0", "kind": "straight", "s0_units": 0.000,    "length_units": 205.000, "length_m": 580.8, "cumulative_arc_m": 580.8 },
+    { "id": "T1", "kind": "corner",   "s0_units": 205.000,  "length_units": 15.708,  "length_m": 44.5,  "r_units": 10.0, "r_m": 28.3, "width_m": 24.4, "apex_offset_m": 0, "turn": "left",  "deg": 90,  "cumulative_arc_m": 625.3 },
+    { "id": "S1", "kind": "straight", "s0_units": 220.708,  "length_units": 125.000, "length_m": 354.2, "cumulative_arc_m": 979.5 },
+    { "id": "T2", "kind": "corner",   "s0_units": 345.708,  "length_units": 17.061,  "length_m": 48.3,  "r_units": 8.5,  "r_m": 24.1, "width_m": 24.4, "apex_offset_m": 0, "turn": "left",  "deg": 115, "cumulative_arc_m": 1027.8 },
+    { "id": "S2", "kind": "straight", "s0_units": 362.769,  "length_units": 112.000, "length_m": 317.3, "cumulative_arc_m": 1345.1 },
+    { "id": "T3", "kind": "corner",   "s0_units": 474.769,  "length_units": 17.279,  "length_m": 48.9,  "r_units": 18.0, "r_m": 51.0, "width_m": 24.4, "apex_offset_m": 0, "turn": "right", "deg": 55,  "cumulative_arc_m": 1394.0 },
+    { "id": "X34","kind": "straight", "s0_units": 492.047,  "length_units": 22.000,  "length_m": 62.3,  "cumulative_arc_m": 1456.4 },
+    { "id": "T4", "kind": "corner",   "s0_units": 514.047,  "length_units": 13.614,  "length_m": 38.6,  "r_units": 26.0, "r_m": 73.7, "width_m": 24.4, "apex_offset_m": 0, "turn": "left",  "deg": 30,  "cumulative_arc_m": 1494.9 },
+    { "id": "S3", "kind": "straight", "s0_units": 527.661,  "length_units": 54.742,  "length_m": 155.1, "cumulative_arc_m": 1650.0 },
+    { "id": "T5", "kind": "corner",   "s0_units": 582.402,  "length_units": 18.850,  "length_m": 53.4,  "r_units": 12.0, "r_m": 34.0, "width_m": 24.4, "apex_offset_m": 0, "turn": "left",  "deg": 90,  "cumulative_arc_m": 1703.4 },
+    { "id": "S4", "kind": "straight", "s0_units": 601.252,  "length_units": 84.579,  "length_m": 239.6, "cumulative_arc_m": 1943.1 },
+    { "id": "T6", "kind": "corner",   "s0_units": 685.831,  "length_units": 21.991,  "length_m": 62.3,  "r_units": 14.0, "r_m": 39.7, "width_m": 24.4, "apex_offset_m": 0, "turn": "left",  "deg": 90,  "cumulative_arc_m": 2005.4 }
+  ],
+  "s1_signed": {
+    "status": "signed",
+    "authority": "R is the defining constant (per-corner literal, resolution=0); offset D is derived verification, not independently defined",
+    "data": {
+      "T1": { "r_m": 28.3, "turn": "left",  "deg": 90 },
+      "T2": { "r_m": 24.1, "turn": "left",  "deg": 115 },
+      "T3": { "r_m": 51.0, "turn": "right", "deg": 55 },
+      "T4": { "r_m": 73.7, "turn": "left",  "deg": 30 },
+      "T5": { "r_m": 34.0, "turn": "left",  "deg": 90 },
+      "T6": { "r_m": 39.7, "turn": "left",  "deg": 90 }
+    },
+    "road_width_m": 24.4
+  },
+  "s1_note": "Source comments label lengths in 'metres' but the values are in engine units. Actual metres = units × 2.8333. Example: comment says track total 707.8; actual metres = 2005.5. Unity must build at 2.8333× scale, not from comment values. This is logged under A-12.",
+  "v_corner_max_role": {
+    "current_role": "observed",
+    "reason": "199.77 km/h is the bracket endpoint of bisection [80,200]; indistinguishable from ≥200. Method inapplicable — need different method, not wider bracket. See A-10.",
+    "conditions_for_gate": {
+      "sim_track_hash_eq_golden": "required",
+      "geometry_version_eq_golden": "required",
+      "R_resolution_leq_0010_R": "R is literal constant, resolution=0 — passes when track_hash aligns",
+      "golden_value_not_at_bracket_endpoint": "REQUIRED — current 199.77 fails this"
+    },
+    "judgement_key": "hash(track_hash, car_hash, harness_hash); car_hash includes metres_per_unit and readout calibration"
+  }
+}

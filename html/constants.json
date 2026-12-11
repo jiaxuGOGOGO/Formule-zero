@@ -1,0 +1,12 @@
+{
+  "metres_per_unit": 2.8333,
+  "derivation": "Speed scale: kmhK=10.2 is a source-code fact (M2_play.html:1180 / config.js:814, display only), verifiable in one line: 1 u/s = 10.2 km/h. Length scale: metres_per_unit = 10.2/3.6 = 2.8333 is a convention (same numerical value adopted for length), not a source-code quantity.",
+  "page_kmhK": 10.2,
+  "page_kmhK_location": "M2_play.html:1180 (inlined from config.js:814), used at M2_play.html:22008 (app.js:2245). Annotation: display only.",
+  "retired_scales": [
+    { "value": 3.733, "derivation": "5.6 m car / 1.5 unit car — assumes car_length=1.656, model is 1.5; no regulatory basis", "status": "retired" },
+    { "value": 3.4, "derivation": "FIA 2026 C2.3.3 wheelbase ≤ 3400 mm / sim wheelbase 1.0 — assumes wheelbase=1.0, model is 1.0 but kmhK disagrees by 20%", "status": "retired" }
+  ],
+  "note": "Only one scale exists: 2.8333. handoff.json must reference this field (metres_per_unit); a second number is a second ruler and is prohibited. Car at this scale: length=4.25m, width=2.13m, tyre_radius=0.51m, wheelbase=2.83m — frozen modelling-era shape, not correctable to any real-car dimension.",
+  "s3_ruler_confirmation": "kmhK=10.2 is the page's only km/h pathway (M2_play.html:1180, :22007 annotated 'display only'). Recorded in PLAYTEST."
+}

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "parts": [
+    { "name": "RW_FLAP",      "parent": "body",      "pivot": [-0.180, 0, 0.500],  "axis": "y", "driver": "aero",      "range": [0, 0.35] },
+    { "name": "FW_FLAP",      "parent": "body",      "pivot": [1.190, 0, 0.050],   "axis": "y", "driver": "aero",      "range": [0, 0.30] },
+    { "name": "FENDER_FL",    "parent": "pivots[2]", "pivot": [1.000, 0.300, 0.280], "axis": "z", "driver": "steer",   "range": [-0.35, 0.35] },
+    { "name": "FENDER_FR",    "parent": "pivots[3]", "pivot": [1.000, -0.300, 0.280],"axis": "z", "driver": "steer",   "range": [-0.35, 0.35] },
+    { "name": "POD_LOUVER_L", "parent": "body",      "pivot": [0.500, 0.330, 0.240], "axis": "x", "driver": "speed",   "range": [0, 0.45] },
+    { "name": "POD_LOUVER_R", "parent": "body",      "pivot": [0.500, -0.330, 0.240],"axis": "x", "driver": "speed",   "range": [0, 0.45] },
+    { "name": "DIFF_FLAP",    "parent": "body",      "pivot": [-0.200, 0, 0.090],  "axis": "y", "driver": "brake",     "range": [0, 0.25] },
+    { "name": "SPINE",        "parent": "body",      "pivot": null,                 "axis": null,"driver": "boost",     "range": [0.35, 1.0], "mode": "emissive" },
+    { "name": "DISC_FR",      "parent": "pivots[0..3]","pivot": null,               "axis": null,"driver": "brakeHeat", "range": null, "mode": "vertexColor", "colors": ["#FF6A1A", "#FFE08A"] },
+    { "name": "TAIL_BAR",     "parent": "lamps[0]",  "pivot": null,                 "axis": null,"driver": "lampState", "range": [0, 3], "mode": "lampState" }
+  ],
+  "drivers": ["aero", "steer", "speed", "brake", "boost", "brakeHeat", "lampState"]
+}
