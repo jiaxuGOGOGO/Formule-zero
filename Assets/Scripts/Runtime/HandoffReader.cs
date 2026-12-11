@@ -15,17 +15,30 @@ namespace Q18.Runtime
         private static readonly HashSet<string> _consumed = new HashSet<string>();
         private static readonly HashSet<string> _allKeys = new HashSet<string>();
 
+        private static string _loadedPath;
+
         public static void Load(string path)
         {
             if (!File.Exists(path))
                 throw new InvalidOperationException($"handoff.json not found at: {path}");
-            string json = File.ReadAllText(path);
-            _root = MiniJson.Deserialize(json) as Dictionary<string, object>;
-            if (_root == null)
-                throw new InvalidOperationException("handoff.json failed to parse");
+            // Only clear keys on first load or different file — consumed accumulates across the process
+            if (_loadedPath != path)
+            {
+                string json = File.ReadAllText(path);
+                _root = MiniJson.Deserialize(json) as Dictionary<string, object>;
+                if (_root == null)
+                    throw new InvalidOperationException("handoff.json failed to parse");
+                _allKeys.Clear();
+                CollectKeys(_root, "", _allKeys);
+                _loadedPath = path;
+                // _consumed is NOT cleared — it accumulates across the entire process lifetime
+            }
+        }
+
+        /// <summary>Force-clear consumed set. Call only once at process start.</summary>
+        public static void ResetConsumed()
+        {
             _consumed.Clear();
-            _allKeys.Clear();
-            CollectKeys(_root, "", _allKeys);
         }
 
         public static void LoadFromResources()
