@@ -1,0 +1,135 @@
+# Physics Parameters — 已钉死的行
+
+每条格式：参数 / JS 文件:行 @ commit / 17 位值或公式
+
+## carStepG1 核心参数（P.P，经零件表解析）
+
+| 参数 | 值 (17位) | 来源 |
+|---|---|---|
+| wheelbase | 1.0000000000000000 | config.js:52 |
+| delta_max_rad | 0.46364760900080609 | config.js:53 `Math.atan(0.5)` |
+| t_build_s | 0.15000000000000001 | config.js:54 |
+| grip | 10.000000000000000 | config.js:55 |
+| wear_rate | 1.1500000000000000 | 零件表解析 |
+| downforce_k | 0.030675000000000001 | 零件表解析 (base) |
+| drag_k | 0.0036720000000000010 | 零件表解析 |
+| accel_max | 7.0800000000000001 | 零件表解析 |
+| power | 149.20500000000001 | 零件表解析 |
+| gear | 1.0000000000000000 | config.js:61 |
+| v_rev | 36.000000000000000 | 零件表解析 |
+| rev_fade | 1.5000000000000000 | config.js:63 |
+| brake_max | 7.0000000000000000 | config.js:64 |
+| decel_coast | 0.80000000000000004 | config.js:65 |
+| roll | 0.30000000000000004 | config.js:66 |
+| scrub_k | 1.5000000000000000 | config.js:67 |
+| v_eps | 1.0000000000000000 | config.js:68 |
+| rear_k | 1.0200000000000000 | config.js:80 |
+| diff_k | 1.3000000000000000 | config.js:81 |
+| kerb_rear | 0.18000000000000000 | config.js:82 |
+| brake_rear | 0.35000000000000003 | config.js:83 |
+| kerb_pen | 0.50000000000000000 | config.js:76 |
+| grass_pen | 1.0000000000000000 | config.js:76 |
+| brake_wear | 1.0000000000000000 | config.js:78 |
+| draft_gain | 1.0000000000000000 | config.js:75 |
+| turbo | 0 | config.js:70 (关) |
+| ers_cap | 0 | config.js:72 (关) |
+
+## 外部系统钉死的行
+
+### r11Launch = 1.25
+- **JS**: sim.js:316 — `if (c.r11Launch && c.r11Launch !== 1) { A *= c.r11Launch; Wp *= c.r11Launch; }`
+- **C#**: MultiTickProbeV4.cs:345 — `if (c.r11Launch != 0 && c.r11Launch != 1.0) { A *= c.r11Launch; Wp *= c.r11Launch; }`
+- **值**: T-004 配置中 `r11Launch = 1.25`（Q18 R11 起步加速增益）
+- **钉死 commit**: abf31b6 (T-012)
+
+### r7s.gripK 条件乘
+- **JS**: q13_tyres.js:44 publish — `q.gripK = q.wearGripK * q.thermalK; if (c.r7s) q.gripK *= c.r7s.gripK;`
+- **C#**: MultiTickProbeV4.cs:202 — `q.gripK = q.thermalK * q.wearGripK;` (r7s.gripK=1, 乘1不影响)
+- **值**: T-004 配置中 `c.r7s.gripK = 1.0000000000000000`
+- **状态**: C# 未显式实现 `*= r7s.gripK`，但因值=1 不影响数值
+
+### groundDownforce（q17Tune 地面下压力）
+- **JS**: q17_tune.js:18-23 — `groundDownforce(base, v) = base + current().groundDf * band`
+- **JS 调用**: q14_balance.js:38 — `c.P.downforce_k = M2.q17Tune.groundDownforce(q.baseDownforce17, c.v)`
+- **C#**: MultiTickProbeV4.cs:181-184 — `GroundDownforce(v) = P_downforce_k + Q17_groundDf * band`
+- **公式**: `band = smooth((v-6)/5) * (1 - 0.5*smooth((v-19)/6))`，`smooth(x) = clamp(x,0,1)² × (3-2×clamp(x,0,1))`
+- **参数**: `groundDf = 0.0070000000000000001` (q17Tune.D)，`base = 0.030675`
+- **效果**: v<6 时 df_k=base；v≈11-18 时 df_k≈base+0.007=0.037675；v>25 时 band 下降
+- **钉死 commit**: T-015 (本轮)
+
+## 常量块
+
+### SLIDE — config.js:97-99
+gain=1.2, tau_up=0.12, tau_down=0.35, tau_cs=0.14, beta_ref=0.5, slide_drop=0.08,
+wear_rear=0.15, wear_from=0.4, lat_loss=0.15, drive_loss=0.15, ws_loss=0.3, drive_floor=0.5,
+scrub=0.8, k_wear=1.5e-3, steer_couple=0.5, cs_frac=0.25, lat_share=0.5,
+spin_at=0.62, spin_rate=3.2, spin_decel=9.0, spin_end_v=1.5, spin_max=2.6, fade_v=3.0
+
+### SURFACE — config.js:120-127
+grass_grip=0.55, grass_roll=3.0, grass_lin=0.6, grass_ramp_v=1.5
+
+### WEAR — config.js:137
+k_force=8.2e-4, k_slip=1.2e-2
+
+### TYRE — config.js:138-139
+lin=0.06, cliff_at=0.6, cliff=0.3, cliff_pow=1.6
+
+### G1 — config.js:86
+slip_cap=1.0, grip_use_cap=1.5
+
+### DIRTY — config.js:269
+loss=0.4, wear=0.35
+
+### DAMAGE — config.js:303
+aero_loss=0.6
+
+### DRAFT — config.js:265
+max_reduction=0.30
+
+### TRACTION — config.js:446
+ur_cap=1.03
+
+### ENERGY — config.js:376-377
+power_k=0.85, v_min=3, k_brake=0.95, k_coast=0.22, coast_v=4
+
+### Q18R9 — config.js:763-765
+plateauW=0.72, cliffW=0.75, saveWear=0.65
+
+### STEER — config.js:334
+g0=0.92, g1=1.0, t_full=0.6, t_in=0.1, t_out=0.1, t_rel=0.12, brake_k=0.75, min_deg=1.5
+
+## q13Tyre 初始状态（T-004 配置）
+
+| 参数 | 值 (17位) |
+|---|---|
+| tempC_init | 61.646412457405520 |
+| totalM | 762.34295751511740 |
+| wearMul | 1.0500000000000000 |
+| perLap_T0 | 0.16400000000000001 |
+| careK | 1.0625000000000000 |
+| lowC | 75 |
+| highC | 105 |
+| warmS | 3.8 |
+| coolS | 9.0 |
+
+## Energy 初始状态（T-004 配置）
+
+| 参数 | 值 |
+|---|---|
+| E_init | 277.5 |
+| cap | 555 |
+| dW | 0 |
+| dA | 0 |
+| lapCap | 1000000000000 |
+| hK | 1 |
+| r9Taper.v_lo | 29.5 |
+| r9Taper.v_hi | 33 |
+
+## 额外 flags（T-004 配置）
+
+| flag | 值 | 效果 |
+|---|---|---|
+| q11Physics | true | resist × 1.10 (sim.js:410) |
+| r12DraftK | 1.4 | draft reduction 中 × 1.4 (sim.js:410) |
+| r7HarvK | 0.97 | energy harvest × 0.97 (sim.js:484) |
+| r11Launch | 1.25 | A, Wp × 1.25 (sim.js:316) |

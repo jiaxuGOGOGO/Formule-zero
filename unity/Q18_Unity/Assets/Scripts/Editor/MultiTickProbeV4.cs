@@ -176,6 +176,16 @@ public static class MultiTickProbeV4
     static double Clamp(double x, double a, double b) { return Math.Max(a, Math.Min(b, x)); }
     static double Hypot(double a, double b) { return Math.Sqrt(a * a + b * b); }
 
+    // q17Tune.groundDownforce — q17_tune.js:18-23, q14_balance.js:38
+    // smooth(x) = clamp(x,0,1)² × (3 - 2×clamp(x,0,1))
+    const double Q17_groundDf = 0.007;  // q17Tune.D.groundDf
+    static double SmoothStep(double v) { double x = Clamp(v, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
+    static double GroundDownforce(double v)
+    {
+        double band = SmoothStep((v - 6.0) / 5.0) * (1.0 - 0.5 * SmoothStep((v - 19.0) / 6.0));
+        return P_downforce_k + Q17_groundDf * band;
+    }
+
     // ════════════════════════════════════════════════════════════════
     // wearGrip9 (r9Taper active)
     // ════════════════════════════════════════════════════════════════
@@ -335,9 +345,14 @@ public static class MultiTickProbeV4
         // ─── tyreGrip via q13Tyre.gripK ───
         double tyreG = c.q13.gripK;
 
+        // ─── q17Tune.groundDownforce (q17_tune.js:18-23, q14_balance.js:38) ───
+        // downforce_k = base + groundDf × smooth((v-6)/5) × (1 - 0.5×smooth((v-19)/6))
+        // smooth(x) = clamp(x,0,1)² × (3 - 2×clamp(x,0,1))
+        double dfK = GroundDownforce(v);
+
         // ─── mu ───
         double mu = P_grip * (1.0 - (1.0 - S_grass_grip) * n4) * tyreG
-                   + P_downforce_k * v * v * (1.0 - DIRTY_loss * dirty);
+                   + dfK * v * v * (1.0 - DIRTY_loss * dirty);
 
         // ─── Engine ───
         double A = P_accel_max * P_gear, Wp = P_power;
@@ -765,6 +780,12 @@ public static class MultiTickProbeV4
 
         bool muAllClean = true;
 
+        // Segmented maxDiff: 6 segments of 100 ticks each
+        const int SEG_SIZE = 100;
+        const int NUM_SEGS = 6;
+        var segMaxDiff = new double[NUM_SEGS, FIELDS.Length];
+        var segMaxAbs = new double[NUM_SEGS]; // max across all fields per segment
+
         // First 10 ticks table
         var table = new List<string>();
 
@@ -837,6 +858,15 @@ public static class MultiTickProbeV4
                     if (fld == "mu") muAllClean = false;
                 }
 
+                // Segmented tracking
+                int seg = tick / SEG_SIZE;
+                if (seg < NUM_SEGS)
+                {
+                    int fi = Array.IndexOf(FIELDS, fld);
+                    if (fi >= 0 && diff > segMaxDiff[seg, fi]) segMaxDiff[seg, fi] = diff;
+                    if (diff > segMaxAbs[seg]) segMaxAbs[seg] = diff;
+                }
+
                 if (tick < 10)
                     table.Add($"{tick,5} {fld,10} {expected,22:R} {actual,22:R} {diff,12:E4}");
             }
@@ -860,6 +890,35 @@ public static class MultiTickProbeV4
             sb.AppendLine($"{fld,10}: maxDiff={maxDiff[fld]:E6} @tick={maxIdx[fld]}");
 
         sb.AppendLine($"\nTOTAL: {tickCount} ticks x {FIELDS.Length} fields, fails={totalFails}");
+
+        // Segmented maxDiff table
+        sb.AppendLine();
+        sb.AppendLine("--- SEGMENTED MAX DIFF (per 100 ticks) ---");
+        sb.Append($"{"field",10}");
+        for (int s = 0; s < NUM_SEGS; s++) sb.Append($" {s * SEG_SIZE,4}-{(s + 1) * SEG_SIZE - 1,3}");
+        sb.AppendLine();
+        sb.AppendLine(new string('-', 10 + NUM_SEGS * 9));
+        for (int fi = 0; fi < FIELDS.Length; fi++)
+        {
+            sb.Append($"{FIELDS[fi],10}");
+            for (int s = 0; s < NUM_SEGS; s++)
+                sb.Append($" {segMaxDiff[s, fi],8:E1}");
+            sb.AppendLine();
+        }
+        sb.Append($"{"ALL",10}");
+        for (int s = 0; s < NUM_SEGS; s++) sb.Append($" {segMaxAbs[s],8:E1}");
+        sb.AppendLine();
+
+        // Range three numbers
+        sb.AppendLine();
+        sb.AppendLine("--- RANGE THREE NUMBERS ---");
+        sb.AppendLine($"First divergence tick: {firstDivTick}");
+        int divFieldCount = 0;
+        foreach (var fld in FIELDS) if (maxDiff[fld] > TOL) divFieldCount++;
+        sb.AppendLine($"Divergent field count: {divFieldCount} / {FIELDS.Length}");
+        sb.Append("Max abs diff per 100-tick segment:");
+        for (int s = 0; s < NUM_SEGS; s++) sb.Append($" [{s * SEG_SIZE}-{(s + 1) * SEG_SIZE - 1}]={segMaxAbs[s]:E2}");
+        sb.AppendLine();
 
         sb.AppendLine();
         sb.AppendLine("--- FIRST 10 TICKS ---");

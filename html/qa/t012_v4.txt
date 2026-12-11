@@ -23,28 +23,58 @@ tick=8 field=x
   diff:  4.522960E-011
 
 --- PER-FIELD MAX DIFF ---
-         x: maxDiff=8.651880E-001 @tick=599
-         y: maxDiff=7.772671E-002 @tick=535
-        th: maxDiff=5.177704E-003 @tick=599
+         x: maxDiff=8.590380E-001 @tick=599
+         y: maxDiff=7.057574E-002 @tick=534
+        th: maxDiff=5.302628E-003 @tick=599
      delta: maxDiff=0.000000E+000 @tick=-1
-         v: maxDiff=3.604939E-001 @tick=540
+         v: maxDiff=3.592610E-001 @tick=541
        out: maxDiff=0.000000E+000 @tick=-1
       kerb: maxDiff=0.000000E+000 @tick=-1
      draft: maxDiff=0.000000E+000 @tick=-1
-      wear: maxDiff=1.922101E-004 @tick=599
+      wear: maxDiff=1.906380E-004 @tick=599
      boost: maxDiff=0.000000E+000 @tick=-1
-       ers: maxDiff=1.800096E+001 @tick=599
+       ers: maxDiff=1.800815E+001 @tick=599
     deploy: maxDiff=0.000000E+000 @tick=-1
-      beta: maxDiff=1.813990E-004 @tick=130
+      beta: maxDiff=2.391624E-004 @tick=130
       spin: maxDiff=0.000000E+000 @tick=-1
-        ur: maxDiff=3.431198E-002 @tick=520
-      aLat: maxDiff=2.169933E-001 @tick=552
-      aLon: maxDiff=3.457592E-001 @tick=361
+        ur: maxDiff=5.160340E-002 @tick=186
+      aLat: maxDiff=2.162680E-001 @tick=552
+      aLon: maxDiff=3.460021E-001 @tick=361
       slip: maxDiff=0.000000E+000 @tick=-1
-        mu: maxDiff=3.941259E+000 @tick=481
-   gripUse: maxDiff=6.861920E-002 @tick=518
+        mu: maxDiff=2.280445E+000 @tick=360
+   gripUse: maxDiff=4.084349E-002 @tick=186
 
-TOTAL: 600 ticks x 20 fields, fails=6526
+TOTAL: 600 ticks x 20 fields, fails=6527
+
+--- SEGMENTED MAX DIFF (per 100 ticks) ---
+     field    0- 99  100-199  200-299  300-399  400-499  500-599
+----------------------------------------------------------------
+         x 5.3E-003 3.6E-002 3.6E-002 2.7E-001 5.6E-001 8.6E-001
+         y 4.0E-004 3.5E-003 4.0E-003 9.7E-003 6.2E-002 7.1E-002
+        th 1.8E-004 2.8E-004 2.5E-004 4.7E-004 1.6E-003 5.3E-003
+     delta 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+         v 2.9E-002 6.0E-002 1.9E-001 3.4E-001 3.6E-001 3.6E-001
+       out 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+      kerb 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+     draft 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+      wear 2.2E-006 1.2E-005 1.2E-005 5.4E-005 1.2E-004 1.9E-004
+     boost 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+       ers 0.0E+000 0.0E+000 0.0E+000 6.9E-001 4.0E+000 1.8E+001
+    deploy 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+      beta 4.0E-005 2.4E-004 4.3E-005 3.8E-006 3.5E-007 3.1E-008
+      spin 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+        ur 4.4E-016 5.2E-002 4.3E-002 4.0E-002 7.4E-003 1.1E-002
+      aLat 7.9E-003 1.6E-002 1.3E-002 1.5E-001 1.4E-001 2.2E-001
+      aLon 1.2E-001 1.8E-001 2.9E-001 3.5E-001 3.0E-002 8.7E-003
+      slip 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000 0.0E+000
+        mu 1.8E-001 1.0E+000 1.8E+000 2.3E+000 1.9E+000 1.7E+000
+   gripUse 2.7E-005 4.1E-002 3.5E-002 3.2E-002 1.5E-002 2.7E-002
+       ALL 1.8E-001 1.0E+000 1.8E+000 2.3E+000 4.0E+000 1.8E+001
+
+--- RANGE THREE NUMBERS ---
+First divergence tick: 8
+Divergent field count: 12 / 20
+Max abs diff per 100-tick segment: [0-99]=1.83E-001 [100-199]=1.01E+000 [200-299]=1.78E+000 [300-399]=2.28E+000 [400-499]=4.05E+000 [500-599]=1.80E+001
 
 --- FIRST 10 TICKS ---
  tick      field                   TRUE                     C#         diff

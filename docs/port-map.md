@@ -1,0 +1,69 @@
+# Port Map — 移植对照表
+
+## carStepG1 主循环（sim.js:290-473）
+
+| 公式块 | JS 文件:行 | C# 文件:行 | 已实现 | 首个分歧 tick | 备注 |
+|---|---|---|---|---|---|
+| 转向（无 sa） | sim.js:294-298 | MultiTickProbeV4.cs:308-321 | ✓ | — | |
+| 转向（有 sa） | sim.js:296-298 | MultiTickProbeV4.cs:313-317 | ✓ | — | 从 t011_ctrls.json 读 sa.cap/rin/rout |
+| 离路惩罚 n4 | sim.js:299 | MultiTickProbeV4.cs:329-330 | ✓ | — | |
+| mu 计算（无 wx/sdr） | sim.js:305 | MultiTickProbeV4.cs:341-342 | ✓ | — | 用 q13Tyre.gripK |
+| mu 计算（有 wx/sdr） | sim.js:306-310 | — | ✗ | — | T-004 中 wx=undefined, sdr=0 → 不走此分支 |
+| r12GripK / r12DfCut / r12DfAdd | sim.js:312-314 | — | ✗ | — | T-004 中均 undefined |
+| r11Launch 乘法 | sim.js:316 | MultiTickProbeV4.cs:345 | ✓ | — | 从 t012_entry.json 读 |
+| turbo 功率 | sim.js:317 | — | ✗ | — | P.turbo=0, 不走 |
+| energy power_k | sim.js:324 | MultiTickProbeV4.cs:353 | ✓ | — | Wp *= 0.85 |
+| energy deploy/taper | sim.js:328-334 | MultiTickProbeV4.cs:357-375 | ✓ | — | dW=0 → eDep=false → 不走 |
+| old ers | sim.js:336-337 | — | ✗ | — | ers_cap=0, 不走 |
+| ot (超车能量) | sim.js:338-339 | — | ✗ | — | otOn=0, 不走 |
+| QS (同步部署) | sim.js:341-342 | — | ✗ | — | en.qs=false, 不走 |
+| vRev | sim.js:344-345 | MultiTickProbeV4.cs:383 | ✓ | — | |
+| aD/absD (转向加速度) | sim.js:346 | MultiTickProbeV4.cs:386-388 | ✓ | — | |
+| rearBudget | sim.js:347-348 | MultiTickProbeV4.cs:391-392 | ✓ | — | |
+| dk (差速负载) | sim.js:349 | MultiTickProbeV4.cs:393 | ✓ | — | turbo_kick=0 |
+| aReq (throttle) | sim.js:351-353 | MultiTickProbeV4.cs:396-399 | ✓ | — | 含 tv 渐变 |
+| aReq (brake) | sim.js:355 | MultiTickProbeV4.cs:400-401 | ✓ | — | 含 bv 渐变 |
+| aReq (coast) | sim.js:356 | MultiTickProbeV4.cs:402-403 | ✓ | — | |
+| TC 牵引辅助 | sim.js:357-361 | MultiTickProbeV4.cs:406-411 | ✓ | — | TractionCap with ur_cap=1.03 |
+| q13Tyre driveK | sim.js:362 | MultiTickProbeV4.cs:414 | ✓ | — | |
+| r11Lock | sim.js:363 | — | ✗ | — | T-004 中 undefined |
+| aTyre clamp | sim.js:364 | MultiTickProbeV4.cs:417 | ✓ | — | |
+| q16 paid traction | sim.js:365-376 | MultiTickProbeV4.cs:420-430 | ✓ | — | eDep=false → 不走 |
+| axle7 | sim.js:377-400 | — | ✗ | — | C# 不实现 |
+| 摩擦圆 | sim.js:401-403 | MultiTickProbeV4.cs:434-437 | ✓ | — | |
+| 滑移层 (ur/aLat/drive) | sim.js:405-409 | MultiTickProbeV4.cs:440-445 | ✓ | — | |
+| resist | sim.js:410 | MultiTickProbeV4.cs:448-452 | ✓ | — | 含 q11Physics×1.10, r12DraftK |
+| axle7 deploy gain | sim.js:411-424 | — | ✗ | — | C# 不实现 |
+| 位置积分 | sim.js:425-429 | MultiTickProbeV4.cs:454-459 | ✓ | — | |
+| 磨损 (q13Tyre) | sim.js:431 | MultiTickProbeV4.cs:462 → Q13Integrate | ✓ | — | |
+| 磨损 (旧公式) | sim.js:432 | — | ✗ | — | q13Tyre 开着 → 不走 |
+| beta 更新 | sim.js:433-448 | MultiTickProbeV4.cs:466-487 | ✓ | — | |
+| turbo boost | sim.js:457-460 | — | ✗ | — | turbo=0 |
+| old ers harvest | sim.js:461-464 | — | ✗ | — | ers_cap=0 |
+| enAcct | sim.js:465 | MultiTickProbeV4.cs:490 → EnAcct | ✓ | — | |
+| deploy/aLat/aLon/slip/mu/gripUse | sim.js:466-468 | MultiTickProbeV4.cs:493-498 | ✓ | — | |
+
+## 外部系统（_substep 内、carStepG1 外）
+
+| 公式块 | JS 文件:行 | C# 文件:行 | 已实现 | 首个分歧 tick | 备注 |
+|---|---|---|---|---|---|
+| q14Balance.prepare → hardware | q14_balance.js:20-31 | — | ✗ | — | C# 用原始 P.P 值 (baseAccel=7.08) |
+| q14Balance.prepare → duelBoost | q14_balance.js:87-101 | — | ✗ | — | T-004 中 duelBoost=0 → P 不变 |
+| q14Balance.prepare → groundDownforce | q14_balance.js:38 + q17_tune.js:18-23 | MultiTickProbeV4.cs:181-184 | ✓ | — | GroundDownforce(v) |
+| q13Tyres.prepare → publish | q13_tyres.js:61-68 | MultiTickProbeV4.cs:753 Q13Publish | ✓ | — | 在 carStepG1 前调用 |
+| q13Tyres.integrate | q13_tyres.js:70-97 | MultiTickProbeV4.cs:209-238 Q13Integrate | ✓ | — | |
+| q13Tyres.publish (thermalK) | q13_tyres.js:43 | MultiTickProbeV4.cs:198-200 | ✓ | — | |
+| q13Tyres.publish (wearGrip9) | q13_tyres.js:33-38 | MultiTickProbeV4.cs:182-191 WearGrip9 | ✓ | — | |
+| q13Tyres.publish (gripK) | q13_tyres.js:44 | MultiTickProbeV4.cs:202 | ✓ | — | 不含 r7s.gripK×（=1） |
+| setSurface (out/kerb) | sim.js:1447 | — | ✗ | — | C# 不实现赛道坐标 |
+| ctrl.sa (速度感应转向) | sim.js:1417 / sim.js:2066-2079 | — | ✗ | — | 从 t011_ctrls.json 读取 |
+| ctrl.tc (牵引辅助) | sim.js:1419 | — | ✗ | — | 从 t011_ctrls.json 读取 |
+| ctrl (输入处理) | sim.js:1411-1412 | — | ✗ | — | 从 t011_ctrls.json 读取 |
+| enAcct (energy 记账) | sim.js:477-490 | MultiTickProbeV4.cs:504-519 EnAcct | ✓ | — | |
+
+## 范围三数（T-016 交付）
+
+- **首次分歧 tick**: 8
+- **分歧字段数**: 12 / 20
+- **分段最大绝对差**: [0-99]=1.83e-1 [100-199]=1.01e+0 [200-299]=1.78e+0 [300-399]=2.28e+0 [400-499]=4.05e+0 [500-599]=1.80e+1
+- **误差模式**: 从 tick 8 起单调放大（非突变），主要来自 mu 累积偏移
