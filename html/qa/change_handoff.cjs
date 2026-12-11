@@ -1,18 +1,20 @@
 'use strict';
 /* One-command handoff change pipeline:
- *   1. Regenerate handoff.canonical.json from handoff.json (with arc_parts)
- *   2. Compute content_sha256 and update handoff.json if needed
- *   3. Copy html/handoff.json → unity/Q18_Unity/Assets/Handoff/handoff.json
- *   4. Update FREEZE.md handoff sha256
- *   5. Assert both copies have identical sha256
- *   On failure: revert all changed files via git checkout
+ *   1. Regenerate handoff.canonical.json (in memory) from handoff.json
+ *   2. Compare computed content_sha256 with handoff.json field
+ *   3. Default (no flag): only compare, non-zero exit on mismatch
+ *   4. With --accept: write canonical, sync unity copy, update FREEZE.md
+ *   On --accept failure: revert all changed files via git checkout
  *
- * Usage: node qa/change_handoff.cjs
- * Run from html/ directory (or monorepo root with html/ subtree). */
+ * Usage:
+ *   node qa/change_handoff.cjs            # dry-run: compare only
+ *   node qa/change_handoff.cjs --accept   # write canonical, sync, update FREEZE */
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { execSync } = require('child_process');
+
+const accept = process.argv.includes('--accept');
 
 const HTML_ROOT = path.resolve(__dirname, '..');
 const MONO_ROOT = path.resolve(HTML_ROOT, '..');
@@ -23,8 +25,11 @@ const FREEZE = path.join(MONO_ROOT, 'unity', 'Q18_Unity', 'Assets', 'Handoff', '
 
 const FILES_TO_REVERT = [HANDOFF_HTML, CANONICAL, HANDOFF_UNITY, FREEZE];
 
+function sha256buf(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex');
+}
 function sha256file(p) {
-  return crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+  return sha256buf(fs.readFileSync(p));
 }
 
 function sortKeys(obj) {
@@ -39,22 +44,26 @@ function sortKeys(obj) {
 
 function fail(msg) {
   console.error('FAIL: ' + msg);
-  console.error('Rolling back...');
-  for (const f of FILES_TO_REVERT) {
-    try {
-      const rel = path.relative(MONO_ROOT, f).replace(/\\/g, '/');
-      execSync(`git checkout HEAD -- "${rel}"`, { cwd: MONO_ROOT, stdio: 'pipe' });
-      console.error('  reverted: ' + rel);
-    } catch (e) { /* file may not be tracked yet */ }
+  if (accept) {
+    console.error('Rolling back...');
+    for (const f of FILES_TO_REVERT) {
+      try {
+        const rel = path.relative(MONO_ROOT, f).replace(/\\/g, '/');
+        execSync(`git checkout HEAD -- "${rel}"`, { cwd: MONO_ROOT, stdio: 'pipe' });
+        console.error('  reverted: ' + rel);
+      } catch (e) { /* file may not be tracked yet */ }
+    }
   }
   process.exit(1);
 }
 
 try {
-  console.log('=== 1. Regenerate canonical ===');
+  console.log('mode: ' + (accept ? '--accept (write)' : 'dry-run (compare only)'));
+  console.log('');
+
+  console.log('=== 1. Compute canonical ===');
   const h = JSON.parse(fs.readFileSync(HANDOFF_HTML, 'utf8'));
 
-  // Build canonical base (simHash protocol — hardcoded, must match original)
   const base = {
     algo_params: h.simHash_coverage ? {
       chain_seed: 'previous_hash',
@@ -76,7 +85,6 @@ try {
     tick_rate_hz: 120
   };
 
-  // Extract ARC parts contract fields
   const partsContract = h.parts.map(p => {
     const o = { name: p.name, driver: p.driver };
     if (p.pivot) o.pivot = p.pivot;
@@ -95,13 +103,16 @@ try {
   base.arc_parts = partsContract;
 
   const canonical = JSON.stringify(sortKeys(base)) + '\n';
-  fs.writeFileSync(CANONICAL, canonical);
-  const contentSha = crypto.createHash('sha256').update(canonical).digest('hex');
-  console.log('  canonical sha256: ' + contentSha);
+  const contentSha = sha256buf(Buffer.from(canonical));
+  console.log('  computed canonical sha256: ' + contentSha);
+  console.log('  handoff content_sha256:    ' + h.content_sha256);
 
-  // Update content_sha256 in handoff.json if changed
   if (h.content_sha256 !== contentSha) {
-    console.log('  updating handoff.json content_sha256: ' + h.content_sha256 + ' → ' + contentSha);
+    console.log('  MISMATCH: content_sha256 field does not match computed canonical');
+    if (!accept) {
+      fail('content_sha256 mismatch (run with --accept to update)');
+    }
+    console.log('  --accept: updating handoff.json content_sha256');
     const raw = fs.readFileSync(HANDOFF_HTML, 'utf8');
     const updated = raw.replace(
       /"content_sha256": "[a-f0-9]{64}"/,
@@ -109,10 +120,40 @@ try {
     );
     fs.writeFileSync(HANDOFF_HTML, updated);
   } else {
-    console.log('  content_sha256 unchanged');
+    console.log('  content_sha256 matches');
   }
 
-  console.log('=== 2. Sync html → unity ===');
+  if (!accept) {
+    // Dry-run: also check canonical file on disk matches
+    const diskCanonical = fs.existsSync(CANONICAL) ? fs.readFileSync(CANONICAL, 'utf8') : '';
+    const diskSha = sha256buf(Buffer.from(diskCanonical));
+    if (diskSha !== contentSha) {
+      console.log('  WARNING: canonical file on disk sha256 = ' + diskSha + ' (stale)');
+    }
+    // Check unity copy matches html
+    const htmlSha = sha256file(HANDOFF_HTML);
+    const unitySha = fs.existsSync(HANDOFF_UNITY) ? sha256file(HANDOFF_UNITY) : '(missing)';
+    console.log('');
+    console.log('=== 2. Dual-source check ===');
+    console.log('  html  handoff sha256: ' + htmlSha);
+    console.log('  unity handoff sha256: ' + unitySha);
+    if (htmlSha !== unitySha) {
+      console.log('  WARNING: html/unity handoff out of sync');
+    } else {
+      console.log('  html == unity: OK');
+    }
+    console.log('');
+    console.log('=== DRY-RUN COMPLETE (no files written) ===');
+    process.exit(0);
+  }
+
+  // --accept mode: write everything
+  console.log('');
+  console.log('=== 2. Write canonical ===');
+  fs.writeFileSync(CANONICAL, canonical);
+  console.log('  written: ' + CANONICAL);
+
+  console.log('=== 3. Sync html → unity ===');
   fs.copyFileSync(HANDOFF_HTML, HANDOFF_UNITY);
   const shaHtml = sha256file(HANDOFF_HTML);
   const shaUnity = sha256file(HANDOFF_UNITY);
@@ -120,7 +161,7 @@ try {
   console.log('  unity sha256: ' + shaUnity);
   if (shaHtml !== shaUnity) fail('html/unity handoff sha256 mismatch');
 
-  console.log('=== 3. Update FREEZE.md ===');
+  console.log('=== 4. Update FREEZE.md ===');
   let freeze = fs.readFileSync(FREEZE, 'utf8');
   const oldFreezeMatch = freeze.match(/- handoff\.json sha256: ([a-f0-9]{64})/);
   if (oldFreezeMatch && oldFreezeMatch[1] !== shaHtml) {
@@ -134,10 +175,10 @@ try {
     console.log('  FREEZE handoff sha unchanged');
   }
 
-  console.log('=== 4. Final assertion ===');
+  console.log('=== 5. Final assertion ===');
   const finalHtml = sha256file(HANDOFF_HTML);
   const finalUnity = sha256file(HANDOFF_UNITY);
-  if (finalHtml !== finalUnity) fail('final sha256 mismatch: ' + finalHtml + ' vs ' + finalUnity);
+  if (finalHtml !== finalUnity) fail('final sha256 mismatch');
   console.log('  ASSERT: both copies sha256 = ' + finalHtml + ' — PASS');
 
   console.log('=== DONE ===');
