@@ -35,7 +35,30 @@
       { "id": "FL", "pos": [1, 0.3], "note": "front left" },
       { "id": "FR", "pos": [1, -0.3], "note": "front right" }
     ],
-    "coordinate_note": "car-local: X forward, Y left, Z up. Rear axle at X=0, front axle at X=1. Ground at Z=0."
+    "coordinate_note": "car-local: X forward, Y left, Z up. Rear axle at X=0, front axle at X=1. Ground at Z=0.",
+    "geometry_truth": {
+      "wheel_radius": 0.18,
+      "wheel_radius_source": "car3d.js:12 WR=0.18 (visual); sim uses same value as wheel center height",
+      "wheel_diameter": 0.36,
+      "tyre_width": 0.15,
+      "tyre_width_source": "car3d.js:15 BASE_L.tyreW=0.15",
+      "track_width": 0.600,
+      "track_width_source": "config.js:104 wheels y=±0.3, track=2×0.3=0.600 (axle center to center)",
+      "wheel_center_height": 0.18,
+      "wheel_center_height_source": "car3d.js:401 pv.position.set(q[0], q[1], WR); WR=0.18",
+      "body_max_width": 0.72,
+      "body_max_width_source": "car3d.js:163 FLOOR half-width max=0.36 at x=0.66-0.20; full=0.72",
+      "overall_width_with_wheels": 0.75,
+      "overall_width_source": "config.js:103 width=0.75; = track/2 + tyreW/2 = 0.3+0.075=0.375 per side",
+      "wheelbase": 1.000,
+      "wheelbase_source": "config.js:104 wheels x=0 (rear) and x=1 (front); config.js:52 wheelbase=1.0"
+    },
+    "track_geometry": {
+      "module_size": [12.0, 12.0],
+      "module_size_note": "X × Z in Unity coords; each module is a 12×12 unit tile",
+      "road_width": 6.0,
+      "road_width_note": "drivable surface width within module"
+    }
   },
 
   "drivers": [
@@ -163,7 +186,8 @@
       {"id": "C3", "date": "2026-12-11", "description": "RW_FLAP range 0.35 rad (20°) → 0.6981317 rad (40°)", "old_max_rad": 0.35, "new_max_rad": 0.6981317, "reason": "20° in line-art style too subtle to see flap respond to throttle; 40° references F1 rear-wing DRS travel. Visual only — golden hash unchanged (3031348056). ARC_PARTS range, handoff range_rad, max_actual_rad all updated; pivot, part dimensions, AERO constants untouched."},
       {"id": "C4", "date": "2026-12-11", "description": "content_sha256 v1→v2: canonical 增加 arc_parts 段", "old_content_sha256": "7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3", "new_content_sha256": "638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3", "reason": "v1 仅覆盖 simHash 协议 (algo_params/golden/hash_algo/tick_rate_hz 等)，不含 ARC 契约 (parts/range_rad/pivot)。v2 增加 arc_parts 段，覆盖 10 个部件的 name/pivot/axis/range/driver/space/direction。此前以 content_sha256 v1 相等推断契约未变的结论，仅对 simHash 协议成立；ARC 契约需按 v2 范围重读。生成脚本: qa/gen_canonical.cjs。gates.json B1 已更新。"},
       {"id": "C5", "date": "2026-12-11", "description": "content_sha256 v2→v3: arc_parts 增加 pivot_measured + max_actual_rad", "old_content_sha256": "638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3", "new_content_sha256": "0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1", "reason": "v2 arc_parts 未包含 pivot_measured 和 max_actual_rad；这两个字段是契约正文（实测铰链坐标与实测最大转角），缺失时显式写 null。v3 起 canonical 完整覆盖每个部件的声明轴心、实测轴心、旋转范围与实测最大角。"},
-      {"id": "C6", "date": "2026-12-11", "description": "render_pipeline = builtin", "reason": "画风为硬边平涂，不吃 URP 特性（无 PBR、无后处理链、无 Decal/SSAO）；切 URP 需重做全部材质、光照与导入验证，收益为零。Built-in RP 双 Pass Shader 可直接实现反向外壳描边。"}
+      {"id": "C6", "date": "2026-12-11", "description": "render_pipeline = builtin", "reason": "画风为硬边平涂，不吃 URP 特性（无 PBR、无后处理链、无 Decal/SSAO）；切 URP 需重做全部材质、光照与导入验证，收益为零。Built-in RP 双 Pass Shader 可直接实现反向外壳描边。"},
+      {"id": "C7", "date": "2026-12-11", "description": "geometry_truth + track_geometry 写入 car_body", "reason": "资产口径定值：wheel_radius=0.18(car3d.js:12), tyre_width=0.15(car3d.js:15), track_width=0.600(config.js:104 ±0.3), wheel_center_height=0.18, body_max_width=0.72(FLOOR 0.36×2), overall_width=0.75(config.js:103), wheelbase=1.000, track module=12×12, road_width=6.0"}
     ]
   },
 
