@@ -39,6 +39,11 @@ const partsContract = h.parts.map(p => {
   return o;
 });
 
+// Add render_pipeline from world section
+if (h.world && h.world.render_pipeline) {
+  old.render_pipeline = h.world.render_pipeline;
+}
+
 // Rebuild canonical: keep existing simHash protocol fields, add/update arc_parts
 old.arc_parts = partsContract;
 const canonical = JSON.stringify(sortKeys(old)) + '\n';

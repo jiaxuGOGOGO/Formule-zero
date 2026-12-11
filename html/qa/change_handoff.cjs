@@ -102,6 +102,11 @@ try {
   });
   base.arc_parts = partsContract;
 
+  // Add render_pipeline from world section
+  if (h.world && h.world.render_pipeline) {
+    base.render_pipeline = h.world.render_pipeline;
+  }
+
   const canonical = JSON.stringify(sortKeys(base)) + '\n';
   const contentSha = sha256buf(Buffer.from(canonical));
   console.log('  computed canonical sha256: ' + contentSha);

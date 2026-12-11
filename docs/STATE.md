@@ -4,8 +4,8 @@
 本机迁移已验收 2026-12-11，commit a14197b；画面目检待人工。
 
 ## Identity hashes
-- handoff.json file bytes sha256: f7c81200f66929f731e56635ca9b8aff27e4afb5b23063705b05be9340a41c9a
-- content_sha256 (当前 v3): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
+- handoff.json file bytes sha256: a7b2b972a928d1e8cb9f7fc8359e5d54e490568f3dbc61f05a8f8d9203ee53f4
+- content_sha256 (当前 v4): fa8bddc59020890a04f86e8c5ab9eba656da603c14682503213e2b6ea13d5e67
 - golden hash (final): 3031348056
 
 ### sha 时间线

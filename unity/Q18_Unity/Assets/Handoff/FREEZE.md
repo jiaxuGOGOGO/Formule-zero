@@ -3,13 +3,12 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: f7c81200f66929f731e56635ca9b8aff27e4afb5b23063705b05be9340a41c9a
+- handoff.json sha256: a7b2b972a928d1e8cb9f7fc8359e5d54e490568f3dbc61f05a8f8d9203ee53f4
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
 ## Design content hash (from handoff.canonical.json, covers simHash protocol + ARC parts contract)
-- content_sha256 (v3): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
-- content_sha256 (v2, 作废): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
-- content_sha256 (v1, 作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+- content_sha256 (v4): fa8bddc59020890a04f86e8c5ab9eba656da603c14682503213e2b6ea13d5e67
+- content_sha256 (v3, 作废): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
 
 ## Engine version (environment, not design — not in content_sha256)
 - Unity: 2022.3.61f1 (6c53ebaf375d)
@@ -32,6 +31,7 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - C3 (2026-12-11): RW_FLAP range 0.35 rad (20°) → 0.6981317 rad (40°)。视觉变更，golden hash 不变 (3031348056)。
 - C4 (2026-12-11): content_sha256 v1→v2，canonical 增加 arc_parts 段。旧值 7f3fba84…(simHash-only) 作废。
 - C5 (2026-12-11): content_sha256 v2→v3，arc_parts 增加 pivot_measured + max_actual_rad（null 表示无值）。旧值 638426f1…作废。
+- C6 (2026-12-11): render_pipeline = builtin。画风为硬边平涂，不吃 URP 特性；切换需重做全部材质、光照与导入验证，收益为零。
 
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
