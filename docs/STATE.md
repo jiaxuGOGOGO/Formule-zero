@@ -40,6 +40,7 @@
 ## Tasks
 - T-001 描边: pass（已被 T-002 取代）
 - T-002 描边重做: fail — 闭合不过（车底与地面相接处无轮廓）；有外轮廓处线宽 2-3px 正确；0.014 薄板未单独验证；0.08ms/frame；sim 零改动
+- T-003 资产入库量回: pass — 包围盒 6 轴 diff=0，材质槽 9/9 全匹配，车长 1.500 PASS，朝向 +Z=0°，sim 零改动
 
 ## TODO
 - C:/ 绝对路径：html/qa/ 下 14 处 Chrome/Edge 浏览器查找路径（arc_fake_glb.cjs, arc_full_evidence.cjs, arc_shots.cjs, r10_shots.cjs, r11_shots.cjs, r121_shots.cjs, r12_shots.cjs, r12_shots2.cjs, r7_browser.cjs, r8_shots.cjs, regress.cjs, 及 dist/shots/full_evidence.json）
