@@ -1,0 +1,16 @@
+# Q18 State — migrate checkpoint
+
+## Identity hashes
+- handoff.json file bytes sha256: d3dc2fc1e71b51cfa87e44193cc369f7e83d647638f1df6e4a1aebcc263b8dfb
+- content_sha256 (design): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+- golden hash (final): 3031348056
+
+## Engine versions
+- Unity: 2022.3.61f1 (6c53ebaf375d)
+- URP: com.unity.render-pipelines.universal 14.0.11
+
+## Undecided items
+1. RW_FLAP aero range: declared [0, 0.35] rad vs setAero [1.1, 0] — animateParts wins; Unity should use animateParts range only. Measured pivot_measured pending.
+2. §3.2 方块 FBX: waiting for art team test asset (cube is sufficient)
+3. §4 event table: fields and trigger conditions to be defined by contract side
+4. 25 physics tuning constants (D-class in handoff ↔ code reconciliation): grip=10.0, drag_k=0.012, downforce_k=0.012, accel_max=6.0, power=75.0, brake_max=7.0, decel_coast=0.8, roll=0.3, v_rev=21.0, rev_fade=1.5, t_build_s=0.15, WR=0.18, AERO.tau=0.07, xOpenS=0.35, xCloseS=0.12, etc. — documented as code-only, not yet in handoff

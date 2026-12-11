@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "M2 Race Lab Handoff",
+  "type": "object",
+  "required": ["schema_version", "build_id", "world", "car_body", "drivers", "parts", "cues", "input_recording", "world_constants"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "build_id": { "type": "string", "minLength": 8 },
+    "world": {
+      "type": "object",
+      "required": ["unit_to_meters", "up_axis", "forward_axis", "handedness", "angle_unit", "tick_rate_hz"],
+      "properties": {
+        "unit_to_meters": { "type": "number", "exclusiveMinimum": 0 },
+        "up_axis": { "type": "string", "enum": ["X", "Y", "Z"] },
+        "forward_axis": { "type": "string", "enum": ["X", "Y", "Z"] },
+        "handedness": { "type": "string", "enum": ["left", "right"] },
+        "angle_unit": { "type": "string", "enum": ["radians", "degrees"] },
+        "tick_rate_hz": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "car_body": {
+      "type": "object",
+      "required": ["length", "width", "wheelbase", "wheels"],
+      "properties": {
+        "length": { "type": "number" },
+        "width": { "type": "number" },
+        "wheelbase": { "type": "number" },
+        "wheels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "pos"],
+            "properties": {
+              "id": { "type": "string" },
+              "pos": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+            }
+          },
+          "minItems": 4, "maxItems": 4
+        }
+      }
+    },
+    "drivers": {
+      "type": "array",
+      "minItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["name", "semantic", "unit", "range"],
+        "properties": {
+          "name": { "type": "string" },
+          "semantic": { "type": "string" },
+          "unit": { "type": "string" },
+          "range": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["name", "driver", "parent", "writer", "order"],
+        "properties": {
+          "name": { "type": "string" },
+          "driver": { "type": "string" },
+          "parent": { "type": "string" },
+          "writer": { "type": "string" },
+          "order": { "type": "integer", "minimum": 1 },
+          "pivot": { "oneOf": [{ "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3 }, { "type": "null" }] },
+          "axis": { "oneOf": [{ "type": "string", "enum": ["x", "y", "z"] }, { "type": "null" }] },
+          "pivot_space": { "type": "string" },
+          "axis_space": { "type": "string" }
+        }
+      }
+    },
+    "cues": {
+      "type": "object",
+      "required": ["kind_enum", "at_format", "phase_enum", "ordering"],
+      "properties": {
+        "kind_enum": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "at_format": { "type": "string" },
+        "phase_enum": { "type": "array", "items": { "type": "string" } },
+        "ordering": { "type": "string" }
+      }
+    },
+    "input_recording": {
+      "type": "object",
+      "required": ["tick_origin", "step_size", "driver_values", "part_name_convention"],
+      "properties": {
+        "tick_origin": { "type": "string" },
+        "step_size": { "type": "string" },
+        "driver_values": { "type": "string" },
+        "part_name_convention": { "type": "string" }
+      }
+    },
+    "world_constants": {
+      "type": "object",
+      "required": ["unit_to_meters", "up_axis", "forward_axis", "tick_hz"],
+      "properties": {
+        "unit_to_meters": { "type": "number" },
+        "up_axis": { "type": "string" },
+        "forward_axis": { "type": "string" },
+        "tick_hz": { "type": "integer" }
+      }
+    }
+  }
+}
