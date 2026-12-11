@@ -141,9 +141,21 @@
     "hashed_per_car": ["x", "y", "th", "delta", "v", "s", "lat", "out", "en.E", "wear"],
     "hashed_extra": ["pedal (char codes)", "passes (player only)", "lap (player only)"],
     "not_hashed_pure_function": ["aLat", "aLon", "dist", "draft", "slip", "mu"],
-    "not_hashed_stateful": ["crash (latch/state machine)", "ctrl (exogenous input)", "dmgA (latched on crash)", "dmgG (latched on crash)", "beta (sideslip angle, derived but reads non-hashed wear/dmg)", "pit (latched during pit stop)"],
-    "not_hashed_identity": ["id", "isPlayer"],
-    "note": "simHash = primary dynamics + wear. crash/ctrl/dmg are stateful but adding them would require hashing object structures; wear covers the main drift risk for Unity migration. crash/dmg affect grip via mu but are rare events (incidents). Full parity requires matching all stateful fields; simHash guarantees same-trajectory equivalence for the common case."
+    "not_hashed_stateful": ["crash (latch/state machine)", "ctrl.r (steering request, exogenous)", "dmgA (latched on crash)", "dmgG (latched on crash)", "beta (sideslip angle, accumulates)", "pit (latched during pit stop)", "boost (binary)"],
+    "not_hashed_identity": ["id", "isPlayer", "finished"],
+    "golden_run_probe": {
+      "input": "r13-feel.inputs.jsonl (3600 ticks)",
+      "unchanged_in_run": ["crash", "dmgA", "dmgG", "pit", "boost"],
+      "changed_in_run": {
+        "ctrl": {"first_change_tick": 21, "note": "ctrl.pedal already hashed; ctrl.r (steering request) is not"},
+        "beta": {"first_change_tick": 31, "note": "sideslip angle accumulates across ticks; not covered by simHash"}
+      },
+      "known_limitation": "simHash does not cover beta (sideslip). Two runs with identical simHash history may have different beta if the integrator diverges on a non-hashed intermediate. In the reference input this has not been observed (3×3600 tick identity holds), but Unity must match beta's integration path, not just the hashed fields, to guarantee full equivalence."
+    },
+    "note": "simHash = primary dynamics + wear + pedal. ctrl.pedal is hashed but ctrl.r is not. beta (sideslip) accumulates and is not hashed — known limitation. crash/dmgA/dmgG/pit/boost are stateful but constant in the reference input (no incidents). Unity migration must replicate the full carStepG1 integration, not just the hashed subset.",
+    "change_log": [
+      {"id": "C1", "description": "wear added to simHash", "old_golden_final": 199279096, "new_golden_final": 3031348056, "commit": "fb272ea", "reason": "wear accumulates and feeds grip via tyreGrip(c); without it, two runs with different tyre degradation could produce identical hashes"}
+    ]
   },
 
   "origin": {
