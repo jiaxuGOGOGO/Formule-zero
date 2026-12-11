@@ -4,8 +4,10 @@
 本机迁移已验收 2026-12-11，commit a14197b；画面目检待人工。
 
 ## Identity hashes
-- handoff.json file bytes sha256: d3dc2fc1e71b51cfa87e44193cc369f7e83d647638f1df6e4a1aebcc263b8dfb
-- content_sha256 (design): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+- handoff.json file bytes sha256: 8a5da4ad996833eced0d047e12a018204ee6e431127a502d88872fc94a3a46f7
+- content_sha256 v2 (simHash 协议 + ARC 契约): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
+- content_sha256 v1 (simHash-only, 作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+- 注：此前以 content_sha256 v1 相等推断"契约未变"的结论，仅对 simHash 协议成立；ARC parts/range_rad/pivot 未被 v1 覆盖。v2 起两者均受保护。
 - golden hash (final): 3031348056
 
 ## Engine versions

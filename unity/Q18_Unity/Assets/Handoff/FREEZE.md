@@ -3,11 +3,12 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: b52c480a9c7ffdc4659a6409bcfa9f81348773373530cf627a1010a3b5ad6ee4
+- handoff.json sha256: 8a5da4ad996833eced0d047e12a018204ee6e431127a502d88872fc94a3a46f7
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
-## Design content hash (from handoff.json field, covers canonical description)
-- content_sha256: 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
+## Design content hash (from handoff.canonical.json, covers simHash protocol + ARC parts contract)
+- content_sha256 (v2): 638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3
+- content_sha256 (v1, simHash-only, 作废): 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
 
 ## Engine version (environment, not design — not in content_sha256)
 - Unity: 2022.3.61f1 (6c53ebaf375d)

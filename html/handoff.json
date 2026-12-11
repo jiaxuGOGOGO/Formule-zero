@@ -2,8 +2,10 @@
   "schema_version": "1.0.0",
   "generated_from": "Q18_R12_workV2 r13-feel",
   "build_id": "efb7fc39de66",
-  "content_sha256": "7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3",
-  "content_sha256_v1": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
+  "content_sha256": "638426f188ff889ca74c2951c002644ca7eb162eb9392bac4ae154266c2baef3",
+  "content_sha256_v2_note": "v2 adds arc_parts (name/pivot/axis/range/driver/space/direction) to canonical. Old v1 simHash-only value retained below.",
+  "content_sha256_v1": "7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3",
+  "content_sha256_v0": "7d5bc7dc2f213f0e03a613febfd9f079698b6b1b1d8a5f889f9a24470e1b88fb",
 
   "world": {
     "unit_scale": "1 unit = 10.2/3.6 m = 2.8333 m (from page kmhK=10.2, display-only speed constant)",
