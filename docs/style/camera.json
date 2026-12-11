@@ -1,0 +1,9 @@
+{
+  "position": [0.8, 0.6, -1.8],
+  "rotation": [15, -20, 0],
+  "fov": 40,
+  "resolution": [1920, 1080],
+  "near": 0.1,
+  "far": 100,
+  "note": "Fixed camera for all style rounds. Front-quarter view of greybox car."
+}

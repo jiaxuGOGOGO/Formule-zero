@@ -37,6 +37,9 @@
 - 资产规格：RW_FLAP 方块 FBX 要求已发出（20 面以内、轴心在 declared pivot Unity 坐标 (0.000, 0.500, -0.180) 待补 measured、命名 RW_FLAP、1:1 导出不换算、验收量 RW_FLAP 自身包围盒与 handoff 比），待美术回复
 - pivot_measured 已确认来源：rwDims(car3d.js:175-177) 计算 hx=-0.168, hz=0.556；car-local [-0.168, 0, 0.556] = Unity (0, 0.556, -0.168)；已登记 handoff C2
 
+## Tasks
+- T-001 描边: pass — 反向外壳法，OutlineWidth=3px，avgRun d1=2.5/d2=2.6 px，0.21 ms/frame，sim 零改动
+
 ## TODO
 - C:/ 绝对路径：html/qa/ 下 14 处 Chrome/Edge 浏览器查找路径（arc_fake_glb.cjs, arc_full_evidence.cjs, arc_shots.cjs, r10_shots.cjs, r11_shots.cjs, r121_shots.cjs, r12_shots.cjs, r12_shots2.cjs, r7_browser.cjs, r8_shots.cjs, regress.cjs, 及 dist/shots/full_evidence.json）
 - PNG 走 LFS：html/dist/shots/ 下 12 个 PNG 已被 LFS 接管（.gitattributes 规则生效）
