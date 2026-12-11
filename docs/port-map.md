@@ -9,7 +9,8 @@
 | 离路惩罚 n4 | sim.js:299 | MultiTickProbeV4.cs:329-330 | ✓ | — | |
 | mu 计算（无 wx/sdr） | sim.js:305 | MultiTickProbeV4.cs:341-342 | ✓ | — | 用 q13Tyre.gripK |
 | mu 计算（有 wx/sdr） | sim.js:306-310 | — | ✗ | — | T-004 中 wx=undefined, sdr=0 → 不走此分支 |
-| r12GripK / r12DfCut / r12DfAdd | sim.js:312-314 | — | ✗ | — | T-004 中均 undefined |
+| **r12DfCut** | sim.js:313 | — | **✗ 缺口** | **8** | q18R12.wall 每 tick 递增，tick 8 入口=0.008571；C# 未实现 |
+| r12GripK / r12DfAdd | sim.js:312,314 | — | ✗ | — | T-004 中 r12GripK=0, r12DfAdd=0 |
 | r11Launch 乘法 | sim.js:316 | MultiTickProbeV4.cs:345 | ✓ | — | 从 t012_entry.json 读 |
 | turbo 功率 | sim.js:317 | — | ✗ | — | P.turbo=0, 不走 |
 | energy power_k | sim.js:324 | MultiTickProbeV4.cs:353 | ✓ | — | Wp *= 0.85 |

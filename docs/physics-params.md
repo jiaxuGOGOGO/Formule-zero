@@ -133,3 +133,20 @@ g0=0.92, g1=1.0, t_full=0.6, t_in=0.1, t_out=0.1, t_rel=0.12, brake_k=0.75, min_
 | r12DraftK | 1.4 | draft reduction 中 × 1.4 (sim.js:410) |
 | r7HarvK | 0.97 | energy harvest × 0.97 (sim.js:484) |
 | r11Launch | 1.25 | A, Wp × 1.25 (sim.js:316) |
+| r12DfCut | 每 tick 由 q18R12.wall 设置 | mu -= downforce_k×v²×r12DfCut (sim.js:313) |
+
+n4 恒 0 与真引擎一致（out=0, kerb=0 全 600 tick），非分歧来源。
+
+### r12DfCut（T-019 钉死）
+- **JS**: sim.js:313 — `if (c.r12DfCut) mu = Math.max(0, mu - P.downforce_k * v * v * c.r12DfCut);`
+- **来源**: `q18R12.wall` (sim.js:1441) 在每 tick carStepG1 之后设置
+- **C#**: **未实现** — C# 侧 r12DfCut 恒为 0
+- **效果**: tick 8 入口 r12DfCut=0.008571，mu 被减 1.018e-6
+- **验证**: 加入后 mu 逐位相等 (diff=0.0000)
+- **钉死 commit**: T-019 (本轮)
+
+### drag_k 精度
+- 真引擎 hex: `3f6e14bdfd2630ee` (0.0036720000000000008)
+- C# 常量 hex: `3f6e14bdfd2630ec` (0.0036719999999999999)
+- ulp 距离: 2
+- 效果: 3.5e-21 量级，排除为分歧来源
