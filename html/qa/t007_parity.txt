@@ -1,0 +1,7 @@
+=== T-007 FnParityProbe ===
+rearBudget: n=200 maxDiff=0.000000E+000 @i=-1 fails=0
+tractionCap: n=200 maxDiff=5.551115E-016 @i=175 fails=0
+frictionCircle: n=200 maxDiff=1.110223E-016 field=f @i=40 fails=0
+tyreFactor: n=200 maxDiff=0.000000E+000 @i=-1 fails=0
+TOTAL: 4 functions × 200 cases = 800 checks, fails=0
+VERDICT: ALL ≤ 1e-12
