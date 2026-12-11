@@ -1,6 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace Q18.Runtime
 {
@@ -121,6 +124,11 @@ namespace Q18.Runtime
                     GeneratedFields.Add($"parts[{i}].axis");
                 }
 
+                // §3.2: If a test prefab exists for this part, instantiate it as a child
+#if UNITY_EDITOR
+                TryAttachTestAsset(pivotEmpty, partName);
+#endif
+
                 // Store range info
                 if (part.ContainsKey("range_rad"))
                 {
@@ -142,6 +150,30 @@ namespace Q18.Runtime
 
             return root;
         }
+
+#if UNITY_EDITOR
+        /// <summary>
+        /// §3.2: Try to load and attach a test prefab for the given ARC part.
+        /// Convention: Assets/Art/Test/{partName}_test.prefab
+        /// </summary>
+        static void TryAttachTestAsset(GameObject pivotEmpty, string partName)
+        {
+            string prefabPath = $"Assets/Art/Test/{partName}_test.prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (prefab == null) return;
+
+            var instance = Object.Instantiate(prefab);
+            instance.name = partName + "_asset";
+            instance.transform.SetParent(pivotEmpty.transform);
+            instance.transform.localPosition = Vector3.zero;
+            instance.transform.localRotation = Quaternion.identity;
+            instance.transform.localScale = Vector3.one;
+
+            // Move children up one level (like HTML attach: adopt children, not the wrapper)
+            // Actually keep the wrapper — the prefab root IS the part container
+            Debug.Log($"§3.2: Attached test asset for {partName} from {prefabPath}");
+        }
+#endif
 
         /// <summary>
         /// Read back ARC pivot positions from the generated car and compare with handoff.
