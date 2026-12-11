@@ -44,6 +44,16 @@ if (h.world && h.world.render_pipeline) {
   old.render_pipeline = h.world.render_pipeline;
 }
 
+// Add geometry_truth from car_body section
+if (h.car_body && h.car_body.geometry_truth) {
+  old.geometry_truth = h.car_body.geometry_truth;
+}
+
+// Add track_geometry from car_body section
+if (h.car_body && h.car_body.track_geometry) {
+  old.track_geometry = h.car_body.track_geometry;
+}
+
 // Rebuild canonical: keep existing simHash protocol fields, add/update arc_parts
 old.arc_parts = partsContract;
 const canonical = JSON.stringify(sortKeys(old)) + '\n';

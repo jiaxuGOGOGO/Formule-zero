@@ -3,11 +3,11 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: 9a375d333c54b2928277d9b479b8cee8df048b695bd8ceaac6e7ebb5aa3435e8
+- handoff.json sha256: 42516c9332afddc879e7b8f01011e26666d6279c8f672b19721fec88aa70c8c0
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
 ## Design content hash (from handoff.canonical.json, covers simHash protocol + ARC parts contract)
-- content_sha256 (v4): fa8bddc59020890a04f86e8c5ab9eba656da603c14682503213e2b6ea13d5e67
+- content_sha256 (v5): a7ea09ed08c3bcfc0674d141665111d391bd65db5d8a2c119fe8d901f013b51e
 - content_sha256 (v3, 作废): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1
 
 ## Engine version (environment, not design — not in content_sha256)
@@ -32,6 +32,8 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 - C4 (2026-12-11): content_sha256 v1→v2，canonical 增加 arc_parts 段。旧值 7f3fba84…(simHash-only) 作废。
 - C5 (2026-12-11): content_sha256 v2→v3，arc_parts 增加 pivot_measured + max_actual_rad（null 表示无值）。旧值 638426f1…作废。
 - C6 (2026-12-11): render_pipeline = builtin。画风为硬边平涂，不吃 URP 特性；切换需重做全部材质、光照与导入验证，收益为零。
+- C7 (2026-12-11): geometry_truth + track_geometry 写入 car_body。
+- C8 (2026-12-11): geometry_truth + track_geometry 加入 canonical。content_sha256 fa8bddc5→a7ea09ed。
 
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.

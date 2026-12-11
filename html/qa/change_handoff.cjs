@@ -107,6 +107,16 @@ try {
     base.render_pipeline = h.world.render_pipeline;
   }
 
+  // Add geometry_truth from car_body section
+  if (h.car_body && h.car_body.geometry_truth) {
+    base.geometry_truth = h.car_body.geometry_truth;
+  }
+
+  // Add track_geometry from car_body section
+  if (h.car_body && h.car_body.track_geometry) {
+    base.track_geometry = h.car_body.track_geometry;
+  }
+
   const canonical = JSON.stringify(sortKeys(base)) + '\n';
   const contentSha = sha256buf(Buffer.from(canonical));
   console.log('  computed canonical sha256: ' + contentSha);
