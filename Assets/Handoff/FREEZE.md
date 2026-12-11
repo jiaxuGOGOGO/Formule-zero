@@ -9,6 +9,20 @@ Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 ## Design content hash (from handoff.json field, covers canonical description)
 - content_sha256: 7f3fba8407a4e6fb1f21a7c7bc2459ae1e8273b1bb7548ca36c98295133e21d3
 
+## Engine version (environment, not design — not in content_sha256)
+- Unity: 2022.3.61f1 (6c53ebaf375d)
+- URP: com.unity.render-pipelines.universal 14.0.11
+- ProjectVersion.txt: m_EditorVersion: 2022.3.61f1
+
+## Sim asmdef gate verification
+- With EngineProbe.cs (using UnityEngine): error CS0246 'UnityEngine' not found — PASS (gate works)
+- Without EngineProbe.cs: compilation successful — PASS (no false positive)
+
+## Pivot decision
+- This stage uses declared pivots from handoff.json (e.g. RW_FLAP: -0.18, 0, 0.5)
+- Known offset 1–5 cm from aero=0 measured position
+- pivot_measured not yet in handoff — adding it requires contract change registration
+
 ## Rules
 - These files are read-only copies. Do not edit in the Unity project.
 - Deleting or modifying a field is a contract change — requires registration and contract-side sign-off.
