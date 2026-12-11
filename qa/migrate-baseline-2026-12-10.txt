@@ -1,0 +1,140 @@
+════════════════════════════════════════════════════
+  Part B: Unit Tests — Basis Vector Transforms
+════════════════════════════════════════════════════
+
+  [PASS] Forward basis (1,0,0) → Unity +Z
+         Source:   (1, 0, 0)
+         Expected: (0, 0, 1)
+         Actual:   (0, 0, 1)
+
+  [PASS] Left basis (0,1,0) → Unity -X
+         Source:   (0, 1, 0)
+         Expected: (-1, 0, 0)
+         Actual:   (-1, 0, 0)
+
+  [PASS] Up basis (0,0,1) → Unity +Y
+         Source:   (0, 0, 1)
+         Expected: (0, 1, 0)
+         Actual:   (0, 1, 0)
+
+  [PASS] Yaw 90° left → Unity eulerY
+         Source yaw: 1.570796 rad (π/2)
+         Expected:   -90°
+         Actual:     -90.000000°
+
+  [PASS] Yaw -45° right → Unity eulerY
+         Source yaw: -0.785398 rad (-π/4)
+         Expected:   45°
+         Actual:     45.000000°
+
+  Summary: 5 passed, 0 failed
+
+════════════════════════════════════════════════════
+  Part C: ARC 10 Parts — Pivot Transform
+════════════════════════════════════════════════════
+
+  Found 10 parts in handoff.json
+
+  ── RW_FLAP ──
+     Source pivot: (-0.18, 0, 0.5)
+     Unity pivot:  (0, 0.5, -0.18)
+     Quadrant:     X0 Y+ Z-
+     Source axis:  y
+     Unity axis:   -x
+
+  ── FW_FLAP ──
+     Source pivot: (1.19, 0, 0.05)
+     Unity pivot:  (0, 0.05, 1.19)
+     Quadrant:     X0 Y+ Z+
+     Source axis:  y
+     Unity axis:   -x
+
+  ── FENDER_FL ──
+     Source pivot: (1, 0.3, 0.28)
+     Unity pivot:  (-0.3, 0.28, 1)
+     Quadrant:     X- Y+ Z+
+     Source axis:  z
+     Unity axis:   y
+
+  ── FENDER_FR ──
+     Source pivot: (1, -0.3, 0.28)
+     Unity pivot:  (0.3, 0.28, 1)
+     Quadrant:     X+ Y+ Z+
+     Source axis:  z
+     Unity axis:   y
+
+  ── POD_LOUVER_L ──
+     Source pivot: (0.5, 0.33, 0.24)
+     Unity pivot:  (-0.33, 0.24, 0.5)
+     Quadrant:     X- Y+ Z+
+     Source axis:  x
+     Unity axis:   z
+
+  ── POD_LOUVER_R ──
+     Source pivot: (0.5, -0.33, 0.24)
+     Unity pivot:  (0.33, 0.24, 0.5)
+     Quadrant:     X+ Y+ Z+
+     Source axis:  x
+     Unity axis:   z
+
+  ── DIFF_FLAP ──
+     Source pivot: (-0.2, 0, 0.09)
+     Unity pivot:  (0, 0.09, -0.2)
+     Quadrant:     X0 Y+ Z-
+     Source axis:  y
+     Unity axis:   -x
+
+  ── SPINE ──
+     Pivot: null (non-spatial part — emissive/color/state)
+     Axis:  null
+     → SKIP (no position transform needed)
+
+  ── DISC_FR ──
+     Pivot: null (non-spatial part — emissive/color/state)
+     Axis:  null
+     → SKIP (no position transform needed)
+
+  ── TAIL_BAR ──
+     Pivot: null (non-spatial part — emissive/color/state)
+     Axis:  null
+     → SKIP (no position transform needed)
+
+  ── FENDER Symmetry Check ──
+     FENDER_FL Unity pivot: (-0.3, 0.28, 1)
+     FENDER_FR Unity pivot: (0.3, 0.28, 1)
+     X signs opposite: YES (FL.x=-0.3, FR.x=0.3)
+     Y equal:          YES
+     Z equal:          YES
+     [PASS] FENDER FL/FR have mirrored Unity pivots
+
+  ── POD_LOUVER Symmetry Check ──
+     POD_LOUVER_L Unity pivot: (-0.33, 0.24, 0.5)
+     POD_LOUVER_R Unity pivot: (0.33, 0.24, 0.5)
+     X signs opposite: YES (L.x=-0.33, R.x=0.33)
+     [PASS] POD_LOUVER L/R have mirrored Unity pivots
+
+  ── Axis Mapping Summary ──
+     Part             Source Axis → Unity Axis
+     ─────────────    ───────────────────────
+     RW_FLAP          y           → -x
+     FW_FLAP          y           → -x
+     FENDER_FL        z           → y
+     FENDER_FR        z           → y
+     POD_LOUVER_L     x           → z
+     POD_LOUVER_R     x           → z
+     DIFF_FLAP        y           → -x
+
+════════════════════════════════════════════════════
+  TOTAL: 7 PASS, 0 FAIL
+  All coordinate transforms validated ✓
+════════════════════════════════════════════════════
+Recording page golden...
+Page golden recorded: D:\BaiduNetdiskDownload\Invoker\FormuleZero\Q18_R12_workV2\golden\page-golden.json
+  buildId=53343dbc874d tick=3601 rawTick=3960
+  tick_600: 1030637680
+  tick_1200: 2160455876
+  tick_1800: 3203738888
+  tick_2400: 3245734280
+  tick_3000: 958117950
+  tick_3600: 3031348056
+  final: 3031348056
