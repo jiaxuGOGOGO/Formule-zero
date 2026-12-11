@@ -3177,7 +3177,7 @@
       // FNV-1a-like chain: mix golden tick + per-car state quantised to 10dp
       h = (h ^ _goldenTick) * 0x01000193 >>> 0;
       for (const c of run.cars) {
-        const vals = [c.x, c.y, c.th, c.delta, c.v, c.s, c.lat, c.out, c.en ? c.en.E : 0];
+        const vals = [c.x, c.y, c.th, c.delta, c.v, c.s, c.lat, c.out, c.en ? c.en.E : 0, c.wear || 0];
         for (const v of vals) { const q = Math.round(v * 1e10); h = (h ^ (q & 0xFFFF)) * 0x01000193 >>> 0; h = (h ^ (q >>> 16)) * 0x01000193 >>> 0; }
         const p = c.pedal || (c.ctrl ? c.ctrl.pedal : '') || '';
         for (let i = 0; i < p.length; i++) h = (h ^ p.charCodeAt(i)) * 0x01000193 >>> 0;

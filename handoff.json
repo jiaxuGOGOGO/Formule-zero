@@ -137,12 +137,21 @@
 
   "golden_120s_events": "See golden/r13-feel.inputs.jsonl for a 3600-tick (30s) reference input sequence with golden state hashes at every 600 ticks in golden/r13-feel.hashes.json. A 120s golden event table would require a full 14400-tick recording — deferred to next iteration.",
 
+  "simHash_coverage": {
+    "hashed_per_car": ["x", "y", "th", "delta", "v", "s", "lat", "out", "en.E", "wear"],
+    "hashed_extra": ["pedal (char codes)", "passes (player only)", "lap (player only)"],
+    "not_hashed_pure_function": ["aLat", "aLon", "dist", "draft", "slip", "mu"],
+    "not_hashed_stateful": ["crash (latch/state machine)", "ctrl (exogenous input)", "dmgA (latched on crash)", "dmgG (latched on crash)", "beta (sideslip angle, derived but reads non-hashed wear/dmg)", "pit (latched during pit stop)"],
+    "not_hashed_identity": ["id", "isPlayer"],
+    "note": "simHash = primary dynamics + wear. crash/ctrl/dmg are stateful but adding them would require hashing object structures; wear covers the main drift risk for Unity migration. crash/dmg affect grip via mu but are rare events (incidents). Full parity requires matching all stateful fields; simHash guarantees same-trajectory equivalence for the common case."
+  },
+
   "origin": {
     "kGo": 360,
     "kGo_note": "mode.countdown=3, H=1/120, kGo=round(3/(1/120))=360 rawTicks",
     "raceTick_def": "goldenTick counts from 0; first physics step after RUNNING is goldenTick=1",
     "first_tick": 1,
-    "checkpoint_expr": "goldenTick = 600*k for k=1..6; rawTick = kGo + goldenTick"
+    "checkpoint_expr": "goldenTick = 600*k for k=1..6 (i.e. rawTick = 360 + 600*k)"
   },
 
   "known_conflicts": [

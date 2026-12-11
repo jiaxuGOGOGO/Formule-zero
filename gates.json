@@ -168,7 +168,7 @@
       "mutant": "Write c.x += 0.001 inside frame0() → H1 != H2 after render",
       "impl": true,
       "status": "pass",
-      "evidence": "1-tick H1/H2: PASS (renderPure=true, simChanged=true). nonHFields=12 (accel,aLat,aLon,crash,ctrl,dist,draft,flags,gear,gearEst,grip,lockup — derived quantities, functionally covered by primary state hash).",
+      "evidence": "1-tick H1/H2: PASS (renderPure=true, simChanged=true). nonHFields counted from actual car object; pure_function: aLat,aLon,dist,draft,slip,mu; stateful: crash,ctrl,dmgA,dmgG,beta,pit; identity: id,isPlayer. wear added to simHash to close the main accumulation gap.",
       "run_ids": []
     },
     {

@@ -191,27 +191,32 @@ async function cdpSession(arcParam) {
   var S = window.__m2 && window.__m2.S;
   var run = S && S.run;
   if (!run || !run.cars) return JSON.stringify({error:'no run'});
+  // simHash field table (must match app.js:3180-3186): x,y,th,delta,v,s,lat,out,en.E,wear,pedal,passes,lap
   var SIM_FIELDS = ['x','y','th','delta','v','s','lat','out'];
   function snapH() {
     return run.cars.map(function(c) {
       var vals = SIM_FIELDS.map(function(f){ return (+c[f]).toFixed(10); });
       vals.push((+(c.en ? c.en.E : 0)).toFixed(10));
+      vals.push((+(c.wear || 0)).toFixed(10));
       vals.push(c.pedal || (c.ctrl ? c.ctrl.pedal : '') || '');
       vals.push(String(c.passes || 0));
       vals.push(String(c.lap || 0));
       return vals.join(',');
     }).join('|');
   }
+  // Count car fields that exist on cars[0] but are NOT in the simHash table.
+  // Only counts fields that actually exist (defined and !== undefined).
   function countNonHFields() {
-    var n = 0, c = run.cars[0]; if (!c) return 0;
-    var H_SET = {x:1,y:1,th:1,delta:1,v:1,s:1,lat:1,out:1,pedal:1,passes:1,lap:1};
-    var SIM_WRITTEN = ['accel','aLat','aLon','crash','ctrl','dist','draft','flags',
-      'gear','gearEst','grip','id','isPlayer','k','lockup','otOn','pit',
-      'prevDelta','prevV','scrub','slip','tyre','tyreAge','wear'];
-    for (var i = 0; i < SIM_WRITTEN.length; i++) {
-      if (c[SIM_WRITTEN[i]] !== undefined && !H_SET[SIM_WRITTEN[i]]) n++;
+    var n = 0, names = [], c = run.cars[0]; if (!c) return {n:0,names:[]};
+    var H_SET = {x:1,y:1,th:1,delta:1,v:1,s:1,lat:1,out:1,pedal:1,passes:1,lap:1,wear:1};
+    // Stateful fields known to exist on car objects (from _mkCar in sim.js):
+    var CHECK = ['aLat','aLon','crash','ctrl','dist','draft','id','isPlayer',
+      'pit','slip','tyre','beta','dmgA','dmgG','boost','mu','otOn',
+      'prevDelta','prevV','scrub','tyreAge','k','finished'];
+    for (var i = 0; i < CHECK.length; i++) {
+      if (c[CHECK[i]] !== undefined && !H_SET[CHECK[i]]) { n++; names.push(CHECK[i]); }
     }
-    return n;
+    return {n:n, names:names};
   }
   var H1 = snapH();
   __q18.stepTicks(1);
@@ -220,11 +225,12 @@ async function cdpSession(arcParam) {
   var H2_postRender = snapH();
   var simChanged = H1 !== H2_postSim;
   var renderPure = H2_postSim === H2_postRender;
-  var nonHCount = countNonHFields();
+  var nhResult = countNonHFields();
   return JSON.stringify({
     renderPure: renderPure,
     simChanged: simChanged,
-    nonHFields: nonHCount,
+    nonHFields: nhResult.n,
+    nonHNames: nhResult.names,
     h1: H1.slice(0,80),
     h2sim: H2_postSim.slice(0,80),
     h2render: H2_postRender.slice(0,80),
@@ -417,7 +423,8 @@ function appendRunLine(runData, buildId, goldenHash) {
   if (rpPass) {
     console.log('  PASS — H1==H2 after 1 tick + render bracket (' + (rpData.ticks || 0) + ' tick(s))');
     console.log('  simChanged=' + rpData.simChanged + ' (sim advanced = expected true)');
-    console.log('  nonHFields=' + rpData.nonHFields + ' (fields in step() but not in simHash table)');
+    console.log('  nonHFields=' + rpData.nonHFields + ' (fields on car but not in simHash table)');
+    if (rpData.nonHNames) console.log('  nonHNames: ' + rpData.nonHNames.join(', '));
   } else {
     console.log('  FAIL — ' + (rpData ? JSON.stringify(rpData) : 'no data'));
   }
