@@ -62,6 +62,38 @@
 | ctrl (输入处理) | sim.js:1411-1412 | — | ✗ | — | 从 t011_ctrls.json 读取 |
 | enAcct (energy 记账) | sim.js:477-490 | MultiTickProbeV4.cs:504-519 EnAcct | ✓ | — | |
 
+## T-020 新发现的缺口
+
+| 公式块 | JS 文件:行 | C# | 状态 | 说明 |
+|---|---|---|---|---|
+| **r12DfCut** | sim.js:313 + q18_r12.js:234,399 | — | **✗ 缺口** | 每 tick 由 q18R12 设置，tick 7-48 线性递增到 0.18 封顶，tick 361-374 衰减归零 |
+| **q18R7.wear** | q13_tyres.js:93 + q18_r7.js:238-245 | — | **✗ 缺口** | c.r7s 存在时 dw += dw0 × R7.heatWearK × h（有 wearBudget 上限） |
+
+### r12DfCut 600 tick 序列
+
+| tick 区间 | 行为 | 值范围 |
+|---|---|---|
+| 0-6 | undefined | — |
+| 7-48 | 每 tick +0.004286 (=3/700) | 0.004286 → 0.1800 |
+| 48-360 | 封顶 | 0.1800 |
+| 361-374 | 每 tick -0.0125 | 0.1675 → 0.005 |
+| 375-599 | 归零 | 0.000 |
+
+触发条件：`q18R12` 系统在 `spec.q18_r12=true` 且 `r11.r12=true` 时激活。
+赋值：`c.r12DfCut = D.xDfCut × S.aero`（q18_r12.js:234,399）。
+复位：`idle()` 时归零（q18_r12.js:251）。
+
+### q18R7.wear (磨损额外项)
+
+`dw = dw0 + dw0 × R7.heatWearK × r7s.h`（有 `R7.wearBudget × base` 上限）。
+c.r7s 在 T-004 中存在（`h=0, gripK=1, base=5.78e-8, extra=0`）。
+当 `h=0` 时 `extra = dw0 × 0 = 0` → 不影响 dw。
+但 `q.base += dw0` 会累积 → 后续 tick `room` 增大 → 若 `h` 变非零则 extra > 0。
+
+### tick 对齐规则
+
+T-004 ref tick N = setup 后第 N+1 次 `advanceToTick` 的输出。已用值对齐验证（PASS）。
+
 ## 范围三数（T-016 交付）
 
 - **首次分歧 tick**: 8
