@@ -1,0 +1,65 @@
+INPUT t023_input.jsonl  start s=norm(210) v=22  P.grip=10
+TOTAL=762.3429575151174
+{
+ "ticks": 600,
+ "subsPerAdvanceAllOne": true,
+ "kapNonzero": 135,
+ "kapAbsGt1_45": 113,
+ "kapLAorKapSoon": 167,
+ "openTo0": 1,
+ "reopenAfterAeroZero": 1,
+ "dfAddPos": 40,
+ "latK042": {
+  "up": 1,
+  "dn": 1
+ },
+ "latK055": {
+  "up": 2,
+  "dn": 2
+ },
+ "latKmax": 0.9754421700968899,
+ "outPos": 86,
+ "kerbPos": 21,
+ "vMax": 26.217538882254363,
+ "vMin": 6.673391411838829,
+ "sFirst": 210.68311909911108,
+ "sLast": 290.3642338853981,
+ "contactsLast": 0,
+ "crashTicks": 0,
+ "pitTicks": 0,
+ "draftNonzero": 0,
+ "r7TowNonzero": 0,
+ "pedalCount": {
+  "coast": 6,
+  "throttle": 554,
+  "brake": 40
+ },
+ "unportedDeviationTicks": 476,
+ "unportedFirst": {
+  "tick": 0,
+  "unp": {}
+ },
+ "unportedByField": {
+  "r12Scrub": 436,
+  "r12GripK": 6,
+  "r12PulseK": 6,
+  "r12Drain": 6,
+  "r12ShedK": 46,
+  "r11Lock": 436
+ },
+ "relevantUnportedTicks": 430,
+ "relevantUnportedFirst": {
+  "tick": 170,
+  "unp": {
+   "r12Scrub": 1.0808106218646918,
+   "r11Lock": 0.016212159327970377
+  }
+ },
+ "shedKticks": 40,
+ "olPos": 430,
+ "guardTicks": 351
+}
+determinism: run1 sha256(states)=db810e9f5516afb509656a475671618a537c01a0a5ce007123d09ce3ce7198bd
+             run2 sha256(states)=db810e9f5516afb509656a475671618a537c01a0a5ce007123d09ce3ce7198bd  identical=true
+ctrl count=600  echo rule pedal/ctrlR[N]==ctrl[N+1] violations=0/599
+sha256 t023_ctrls.json=c7cf0a9caac15a78a07de99be3b2f90d9fc8d665b2432ba0aed8cc6801990ff5
