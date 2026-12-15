@@ -1,0 +1,1210 @@
+{
+ "task": "T-028",
+ "blender": "5.1.1",
+ "frame": "car-local: X forward (rear axle 0, front axle 1), Y left, Z up, ground z=0; OBJ axes: forward_axis=X up_axis=Y",
+ "unity_mapping": "Unity = (-y_car, z_car, x_car)  (CoordValidation.SrcToUnity); OBJ x=+left, Unity importer negates x",
+ "contract": {
+  "length": 1.627,
+  "width": 0.75,
+  "height": 0.36,
+  "wheel_diameter": 0.36,
+  "tyre_width": 0.15,
+  "track": 0.6,
+  "wheelbase": 1.0,
+  "wheel_center_height": 0.18
+ },
+ "measured": {
+  "source": "re-parsed assembled OBJ q18_car_v1.obj",
+  "bbox_min": [
+   -0.275,
+   -0.375,
+   0.0
+  ],
+  "bbox_max": [
+   1.352,
+   0.375,
+   0.36
+  ],
+  "size_length_width_height": [
+   1.627,
+   0.75,
+   0.36
+  ],
+  "diff_vs_contract": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "triangles_in_obj": 2650,
+  "triangles_blender": 2650,
+  "triangle_budget": 3000,
+  "objects_in_obj": [
+   "BODY",
+   "RW_FLAP",
+   "FW_FLAP",
+   "DIFF_FLAP",
+   "SPINE",
+   "TAIL_BAR",
+   "POD_LOUVER_L",
+   "POD_LOUVER_R",
+   "FENDER_FL",
+   "FENDER_FR",
+   "DISC_FR",
+   "WHEEL_RL",
+   "WHEEL_RR",
+   "WHEEL_FL",
+   "WHEEL_FR"
+  ],
+  "non_wheel_max_z": 0.35,
+  "wheel_top_z": 0.36
+ },
+ "zmap": {
+  "knee": 0.31,
+  "k_below": 0.75,
+  "k_above": 0.326388889,
+  "code_top": 0.67,
+  "model_top": 0.35,
+  "note": "code z -> model z, piecewise linear; wheels/fender/disc not remapped"
+ },
+ "x_trims": {
+  "front_wing_centre_LE": "1.36 -> 1.352",
+  "rear_endplate_trailing": "-0.316 -> -0.275",
+  "diffuser_end": "-0.28 -> -0.275",
+  "rw_flap_chord": "0.120 -> 0.107",
+  "tail_lamp_x": "-0.283 centre -> -0.264 centre (flush with crash structure)"
+ },
+ "materials": [
+  {
+   "slot": 0,
+   "name": "Body_MossGreen",
+   "hex": "#D7262E"
+  },
+  {
+   "slot": 1,
+   "name": "Front_Scarlet",
+   "hex": "#7A0A0F"
+  },
+  {
+   "slot": 2,
+   "name": "Tyre_Black",
+   "hex": "#1D1D1E"
+  },
+  {
+   "slot": 3,
+   "name": "Rim_Steel",
+   "hex": "#959799"
+  }
+ ],
+ "files": {
+  "assembled": "q18_car_v1.obj",
+  "smooth_normals": "q18_car_v1_smoothnormals.obj",
+  "mtl": "q18_car_v1.mtl",
+  "parts": {
+   "RW_FLAP": "q18_car_v1_RW_FLAP.obj",
+   "FW_FLAP": "q18_car_v1_FW_FLAP.obj",
+   "FENDER_FL": "q18_car_v1_FENDER_FL.obj",
+   "FENDER_FR": "q18_car_v1_FENDER_FR.obj",
+   "POD_LOUVER_L": "q18_car_v1_POD_LOUVER_L.obj",
+   "POD_LOUVER_R": "q18_car_v1_POD_LOUVER_R.obj",
+   "DIFF_FLAP": "q18_car_v1_DIFF_FLAP.obj",
+   "SPINE": "q18_car_v1_SPINE.obj",
+   "DISC_FR": "q18_car_v1_DISC_FR.obj",
+   "TAIL_BAR": "q18_car_v1_TAIL_BAR.obj",
+   "BODY": "q18_car_v1_BODY.obj",
+   "WHEEL_RL": "q18_car_v1_WHEEL_RL.obj",
+   "WHEEL_RR": "q18_car_v1_WHEEL_RR.obj",
+   "WHEEL_FL": "q18_car_v1_WHEEL_FL.obj",
+   "WHEEL_FR": "q18_car_v1_WHEEL_FR.obj"
+  }
+ },
+ "parts": {
+  "RW_FLAP": {
+   "verts": 16,
+   "faces": 12,
+   "triangles": 24,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 2,
+   "signed_volume": 0.000381694,
+   "bbox_min": [
+    -0.275,
+    -0.351,
+    0.312792
+   ],
+   "bbox_max": [
+    -0.168,
+    0.351,
+    0.321278
+   ],
+   "bbox_size": [
+    0.107,
+    0.702,
+    0.008486
+   ],
+   "materials_used": [
+    "Body_MossGreen",
+    "Front_Scarlet"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.107,
+    -0.351,
+    0.0
+   ],
+   "local_bbox_max": [
+    -0.0,
+    0.351,
+    0.008486
+   ],
+   "file": "q18_car_v1_RW_FLAP.obj",
+   "pivot_carlocal": [
+    -0.168,
+    0.0,
+    0.312792
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.312792,
+    -0.168
+   ]
+  },
+  "FW_FLAP": {
+   "verts": 16,
+   "faces": 12,
+   "triangles": 24,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 2,
+   "signed_volume": 0.000281833,
+   "bbox_min": [
+    1.1575,
+    -0.348,
+    0.0675
+   ],
+   "bbox_max": [
+    1.2368,
+    0.348,
+    0.075
+   ],
+   "bbox_size": [
+    0.0793,
+    0.696,
+    0.0075
+   ],
+   "materials_used": [
+    "Front_Scarlet"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.0793,
+    -0.348,
+    0.0
+   ],
+   "local_bbox_max": [
+    0.0,
+    0.348,
+    0.0075
+   ],
+   "file": "q18_car_v1_FW_FLAP.obj",
+   "pivot_carlocal": [
+    1.2368,
+    0.0,
+    0.0675
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.0675,
+    1.2368
+   ]
+  },
+  "FENDER_FL": {
+   "verts": 24,
+   "faces": 22,
+   "triangles": 44,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.000203579,
+   "bbox_min": [
+    1.092,
+    0.225,
+    0.147007
+   ],
+   "bbox_max": [
+    1.189537,
+    0.375,
+    0.344545
+   ],
+   "bbox_size": [
+    0.097537,
+    0.15,
+    0.197538
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    0.092,
+    -0.075,
+    -0.032993
+   ],
+   "local_bbox_max": [
+    0.189537,
+    0.075,
+    0.164545
+   ],
+   "file": "q18_car_v1_FENDER_FL.obj",
+   "pivot_carlocal": [
+    1.0,
+    0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    -0.3,
+    0.18,
+    1.0
+   ]
+  },
+  "FENDER_FR": {
+   "verts": 24,
+   "faces": 22,
+   "triangles": 44,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.000203579,
+   "bbox_min": [
+    1.092,
+    -0.375,
+    0.147007
+   ],
+   "bbox_max": [
+    1.189537,
+    -0.225,
+    0.344545
+   ],
+   "bbox_size": [
+    0.097537,
+    0.15,
+    0.197538
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    0.092,
+    -0.075,
+    -0.032993
+   ],
+   "local_bbox_max": [
+    0.189537,
+    0.075,
+    0.164545
+   ],
+   "file": "q18_car_v1_FENDER_FR.obj",
+   "pivot_carlocal": [
+    1.0,
+    -0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    0.3,
+    0.18,
+    1.0
+   ]
+  },
+  "POD_LOUVER_L": {
+   "verts": 24,
+   "faces": 18,
+   "triangles": 36,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 3,
+   "signed_volume": 1.215e-05,
+   "bbox_min": [
+    0.47,
+    0.3285,
+    0.1425
+   ],
+   "bbox_max": [
+    0.53,
+    0.3315,
+    0.2175
+   ],
+   "bbox_size": [
+    0.06,
+    0.003,
+    0.075
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.03,
+    -0.0015,
+    -0.0375
+   ],
+   "local_bbox_max": [
+    0.03,
+    0.0015,
+    0.0375
+   ],
+   "file": "q18_car_v1_POD_LOUVER_L.obj",
+   "pivot_carlocal": [
+    0.5,
+    0.33,
+    0.18
+   ],
+   "pivot_unity": [
+    -0.33,
+    0.18,
+    0.5
+   ]
+  },
+  "POD_LOUVER_R": {
+   "verts": 24,
+   "faces": 18,
+   "triangles": 36,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 3,
+   "signed_volume": 1.215e-05,
+   "bbox_min": [
+    0.47,
+    -0.3315,
+    0.1425
+   ],
+   "bbox_max": [
+    0.53,
+    -0.3285,
+    0.2175
+   ],
+   "bbox_size": [
+    0.06,
+    0.003,
+    0.075
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.03,
+    -0.0015,
+    -0.0375
+   ],
+   "local_bbox_max": [
+    0.03,
+    0.0015,
+    0.0375
+   ],
+   "file": "q18_car_v1_POD_LOUVER_R.obj",
+   "pivot_carlocal": [
+    0.5,
+    -0.33,
+    0.18
+   ],
+   "pivot_unity": [
+    0.33,
+    0.18,
+    0.5
+   ]
+  },
+  "DIFF_FLAP": {
+   "verts": 8,
+   "faces": 6,
+   "triangles": 12,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 2.4e-05,
+   "bbox_min": [
+    -0.25,
+    -0.002,
+    0.0375
+   ],
+   "bbox_max": [
+    -0.15,
+    0.002,
+    0.0975
+   ],
+   "bbox_size": [
+    0.1,
+    0.004,
+    0.06
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.05,
+    -0.002,
+    -0.03
+   ],
+   "local_bbox_max": [
+    0.05,
+    0.002,
+    0.03
+   ],
+   "file": "q18_car_v1_DIFF_FLAP.obj",
+   "pivot_carlocal": [
+    -0.2,
+    0.0,
+    0.0675
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.0675,
+    -0.2
+   ]
+  },
+  "SPINE": {
+   "verts": 12,
+   "faces": 10,
+   "triangles": 20,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 1.1636e-05,
+   "bbox_min": [
+    -0.07,
+    -0.006,
+    0.218118
+   ],
+   "bbox_max": [
+    0.23,
+    0.006,
+    0.282111
+   ],
+   "bbox_size": [
+    0.3,
+    0.012,
+    0.063993
+   ],
+   "materials_used": [
+    "Tyre_Black"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.15,
+    -0.006,
+    -0.040412
+   ],
+   "local_bbox_max": [
+    0.15,
+    0.006,
+    0.023581
+   ],
+   "file": "q18_car_v1_SPINE.obj",
+   "pivot_carlocal": [
+    0.08,
+    0.0,
+    0.25853
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.25853,
+    0.08
+   ]
+  },
+  "DISC_FR": {
+   "verts": 40,
+   "faces": 38,
+   "triangles": 76,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.000501999,
+   "bbox_min": [
+    0.905,
+    -0.223,
+    0.085
+   ],
+   "bbox_max": [
+    1.095,
+    -0.205,
+    0.275
+   ],
+   "bbox_size": [
+    0.19,
+    0.018,
+    0.19
+   ],
+   "materials_used": [
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.095,
+    -0.009,
+    -0.095
+   ],
+   "local_bbox_max": [
+    0.095,
+    0.009,
+    0.095
+   ],
+   "file": "q18_car_v1_DISC_FR.obj",
+   "pivot_carlocal": [
+    1.0,
+    -0.214,
+    0.18
+   ],
+   "pivot_unity": [
+    0.214,
+    0.18,
+    1.0
+   ]
+  },
+  "TAIL_BAR": {
+   "verts": 16,
+   "faces": 14,
+   "triangles": 28,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 7.2072e-05,
+   "bbox_min": [
+    -0.275,
+    -0.028,
+    0.127125
+   ],
+   "bbox_max": [
+    -0.253,
+    0.028,
+    0.190875
+   ],
+   "bbox_size": [
+    0.022,
+    0.056,
+    0.06375
+   ],
+   "materials_used": [
+    "Front_Scarlet"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.011,
+    -0.028,
+    -0.031875
+   ],
+   "local_bbox_max": [
+    0.011,
+    0.028,
+    0.031875
+   ],
+   "file": "q18_car_v1_TAIL_BAR.obj",
+   "pivot_carlocal": [
+    -0.264,
+    0.0,
+    0.159
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.159,
+    -0.264
+   ]
+  },
+  "BODY": {
+   "verts": 823,
+   "faces": 678,
+   "triangles": 1346,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 75,
+   "signed_volume": 0.076779157,
+   "bbox_min": [
+    -0.275,
+    -0.367,
+    0.02625
+   ],
+   "bbox_max": [
+    1.352,
+    0.367,
+    0.35
+   ],
+   "bbox_size": [
+    1.627,
+    0.734,
+    0.32375
+   ],
+   "materials_used": [
+    "Body_MossGreen",
+    "Front_Scarlet",
+    "Tyre_Black",
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.275,
+    -0.367,
+    0.02625
+   ],
+   "local_bbox_max": [
+    1.352,
+    0.367,
+    0.35
+   ],
+   "file": "q18_car_v1_BODY.obj",
+   "pivot_carlocal": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "pivot_unity": [
+    -0.0,
+    0.0,
+    0.0
+   ]
+  },
+  "WHEEL_RL": {
+   "verts": 122,
+   "faces": 140,
+   "triangles": 240,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.014612619,
+   "bbox_min": [
+    -0.18,
+    0.225,
+    0.0
+   ],
+   "bbox_max": [
+    0.18,
+    0.375,
+    0.36
+   ],
+   "bbox_size": [
+    0.36,
+    0.15,
+    0.36
+   ],
+   "materials_used": [
+    "Tyre_Black",
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.18,
+    -0.075,
+    -0.18
+   ],
+   "local_bbox_max": [
+    0.18,
+    0.075,
+    0.18
+   ],
+   "file": "q18_car_v1_WHEEL_RL.obj",
+   "pivot_carlocal": [
+    0.0,
+    0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    -0.3,
+    0.18,
+    0.0
+   ]
+  },
+  "WHEEL_RR": {
+   "verts": 122,
+   "faces": 140,
+   "triangles": 240,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.014612619,
+   "bbox_min": [
+    -0.18,
+    -0.375,
+    0.0
+   ],
+   "bbox_max": [
+    0.18,
+    -0.225,
+    0.36
+   ],
+   "bbox_size": [
+    0.36,
+    0.15,
+    0.36
+   ],
+   "materials_used": [
+    "Tyre_Black",
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.18,
+    -0.075,
+    -0.18
+   ],
+   "local_bbox_max": [
+    0.18,
+    0.075,
+    0.18
+   ],
+   "file": "q18_car_v1_WHEEL_RR.obj",
+   "pivot_carlocal": [
+    0.0,
+    -0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    0.3,
+    0.18,
+    0.0
+   ]
+  },
+  "WHEEL_FL": {
+   "verts": 122,
+   "faces": 140,
+   "triangles": 240,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.014612619,
+   "bbox_min": [
+    0.82,
+    0.225,
+    0.0
+   ],
+   "bbox_max": [
+    1.18,
+    0.375,
+    0.36
+   ],
+   "bbox_size": [
+    0.36,
+    0.15,
+    0.36
+   ],
+   "materials_used": [
+    "Tyre_Black",
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.18,
+    -0.075,
+    -0.18
+   ],
+   "local_bbox_max": [
+    0.18,
+    0.075,
+    0.18
+   ],
+   "file": "q18_car_v1_WHEEL_FL.obj",
+   "pivot_carlocal": [
+    1.0,
+    0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    -0.3,
+    0.18,
+    1.0
+   ]
+  },
+  "WHEEL_FR": {
+   "verts": 122,
+   "faces": 140,
+   "triangles": 240,
+   "boundary_edges": 0,
+   "nonmanifold_edges": 0,
+   "wire_edges": 0,
+   "closed": true,
+   "islands": 1,
+   "signed_volume": 0.014612619,
+   "bbox_min": [
+    0.82,
+    -0.375,
+    0.0
+   ],
+   "bbox_max": [
+    1.18,
+    -0.225,
+    0.36
+   ],
+   "bbox_size": [
+    0.36,
+    0.15,
+    0.36
+   ],
+   "materials_used": [
+    "Tyre_Black",
+    "Rim_Steel"
+   ],
+   "skipped_faces": 0,
+   "local_bbox_min": [
+    -0.18,
+    -0.075,
+    -0.18
+   ],
+   "local_bbox_max": [
+    0.18,
+    0.075,
+    0.18
+   ],
+   "file": "q18_car_v1_WHEEL_FR.obj",
+   "pivot_carlocal": [
+    1.0,
+    -0.3,
+    0.18
+   ],
+   "pivot_unity": [
+    0.3,
+    0.18,
+    1.0
+   ]
+  }
+ },
+ "pivot_table": [
+  {
+   "name": "RW_FLAP",
+   "handoff_pivot": [
+    -0.18,
+    0,
+    0.5
+   ],
+   "handoff_pivot_measured": [
+    -0.168,
+    0,
+    0.556
+   ],
+   "car3d_code_pivot": [
+    -0.16799999999999998,
+    0,
+    0.556
+   ],
+   "model_pivot_carlocal": [
+    -0.168,
+    0.0,
+    0.312792
+   ],
+   "model_pivot_unity": [
+    -0.0,
+    0.312792,
+    -0.168
+   ],
+   "handoff_axis": "y",
+   "diff_vs_handoff_pivot": [
+    0.012,
+    0.0,
+    -0.187208
+   ],
+   "dist_vs_handoff_pivot": 0.187592,
+   "diff_vs_handoff_measured": [
+    0.0,
+    0.0,
+    -0.243208
+   ]
+  },
+  {
+   "name": "FW_FLAP",
+   "handoff_pivot": [
+    1.19,
+    0,
+    0.05
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": [
+    1.2368,
+    0,
+    0.09
+   ],
+   "model_pivot_carlocal": [
+    1.2368,
+    0.0,
+    0.0675
+   ],
+   "model_pivot_unity": [
+    -0.0,
+    0.0675,
+    1.2368
+   ],
+   "handoff_axis": "y",
+   "diff_vs_handoff_pivot": [
+    0.0468,
+    0.0,
+    0.0175
+   ],
+   "dist_vs_handoff_pivot": 0.049965
+  },
+  {
+   "name": "FENDER_FL",
+   "handoff_pivot": [
+    1.0,
+    0.3,
+    0.28
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    1.0,
+    0.3,
+    0.18
+   ],
+   "model_pivot_unity": [
+    -0.3,
+    0.18,
+    1.0
+   ],
+   "handoff_axis": "z",
+   "diff_vs_handoff_pivot": [
+    0.0,
+    0.0,
+    -0.1
+   ],
+   "dist_vs_handoff_pivot": 0.1
+  },
+  {
+   "name": "FENDER_FR",
+   "handoff_pivot": [
+    1.0,
+    -0.3,
+    0.28
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    1.0,
+    -0.3,
+    0.18
+   ],
+   "model_pivot_unity": [
+    0.3,
+    0.18,
+    1.0
+   ],
+   "handoff_axis": "z",
+   "diff_vs_handoff_pivot": [
+    0.0,
+    0.0,
+    -0.1
+   ],
+   "dist_vs_handoff_pivot": 0.1
+  },
+  {
+   "name": "POD_LOUVER_L",
+   "handoff_pivot": [
+    0.5,
+    0.33,
+    0.24
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    0.5,
+    0.33,
+    0.18
+   ],
+   "model_pivot_unity": [
+    -0.33,
+    0.18,
+    0.5
+   ],
+   "handoff_axis": "x",
+   "diff_vs_handoff_pivot": [
+    0.0,
+    0.0,
+    -0.06
+   ],
+   "dist_vs_handoff_pivot": 0.06
+  },
+  {
+   "name": "POD_LOUVER_R",
+   "handoff_pivot": [
+    0.5,
+    -0.33,
+    0.24
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    0.5,
+    -0.33,
+    0.18
+   ],
+   "model_pivot_unity": [
+    0.33,
+    0.18,
+    0.5
+   ],
+   "handoff_axis": "x",
+   "diff_vs_handoff_pivot": [
+    0.0,
+    0.0,
+    -0.06
+   ],
+   "dist_vs_handoff_pivot": 0.06
+  },
+  {
+   "name": "DIFF_FLAP",
+   "handoff_pivot": [
+    -0.2,
+    0,
+    0.09
+   ],
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    -0.2,
+    0.0,
+    0.0675
+   ],
+   "model_pivot_unity": [
+    -0.0,
+    0.0675,
+    -0.2
+   ],
+   "handoff_axis": "y",
+   "diff_vs_handoff_pivot": [
+    0.0,
+    0.0,
+    -0.0225
+   ],
+   "dist_vs_handoff_pivot": 0.0225
+  },
+  {
+   "name": "SPINE",
+   "handoff_pivot": null,
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    0.08,
+    0.0,
+    0.25853
+   ],
+   "model_pivot_unity": [
+    -0.0,
+    0.25853,
+    0.08
+   ],
+   "handoff_axis": null
+  },
+  {
+   "name": "DISC_FR",
+   "handoff_pivot": null,
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    1.0,
+    -0.214,
+    0.18
+   ],
+   "model_pivot_unity": [
+    0.214,
+    0.18,
+    1.0
+   ],
+   "handoff_axis": null
+  },
+  {
+   "name": "TAIL_BAR",
+   "handoff_pivot": null,
+   "handoff_pivot_measured": null,
+   "car3d_code_pivot": null,
+   "model_pivot_carlocal": [
+    -0.264,
+    0.0,
+    0.159
+   ],
+   "model_pivot_unity": [
+    -0.0,
+    0.159,
+    -0.264
+   ],
+   "handoff_axis": null
+  }
+ ],
+ "renders": {
+  "engine": "BLENDER_WORKBENCH",
+  "silhouette_check": {
+   "side": {
+    "px_bbox": [
+     309,
+     1610,
+     396,
+     683
+    ],
+    "px_per_m": 800.0,
+    "width_m": 1.6275,
+    "height_m": 0.36
+   },
+   "top": {
+    "px_bbox": [
+     791,
+     1128,
+     174,
+     905
+    ],
+    "px_per_m": 450.0,
+    "width_m": 0.7511,
+    "height_m": 1.6267
+   }
+  },
+  "camera34": {
+   "unity_position": [
+    0.8,
+    0.6,
+    -1.8
+   ],
+   "unity_euler": [
+    15,
+    -20,
+    0
+   ],
+   "fov_vertical": 40,
+   "car_local_position": [
+    -1.8,
+    -0.8,
+    0.6
+   ],
+   "car_local_forward": [
+    0.9077,
+    0.3304,
+    -0.2588
+   ]
+  },
+  "ortho": {
+   "side_scale_m": 2.4,
+   "top_scale_m": 4.2667,
+   "side_view": "from car left (+Y looking -Y), nose to image left",
+   "top_view": "from above, nose to image top"
+  }
+ }
+}
