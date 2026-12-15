@@ -1,0 +1,96 @@
+=== 窗口 2  NEG=none ===
+TOTAL: 600 ticks x 21 columns, fails=0
+r11Lock   compared 594 nonzero 430 mismatch 0 
+r12Scrub  compared 594 nonzero 430 mismatch 0 
+axFront   compared 594 nonzero 501 mismatch 0 
+TOTAL mismatches = 0
+=== 窗口 2  NEG=scrub ===
+tick 171 field x: C#=244.67325816992735 [406e958b54b7b34a]  ref=244.67318777254783 [406e958ac115651f]  diff=7.040E-005  ulp=2476887595
+TOTAL: 600 ticks x 21 columns, fails=5678
+r11Lock   compared 594 nonzero 430 mismatch 369 first tick 231 CS=3fd2964b68d13233 JS=3fd28b9970e7b53a
+r12Scrub  compared 594 nonzero 430 mismatch 430 first tick 170 CS=0000000000000000 JS=3ff14b001421409c
+axFront   compared 594 nonzero 501 mismatch 428 first tick 172 CS=3f7823c0ad49e5b5 JS=3f7823bcd44387bc
+TOTAL mismatches = 2550
+=== 窗口 2  NEG=lock ===
+tick 171 field x: C#=244.67318341016059 [406e958ab7ef5b2f]  ref=244.67318777254783 [406e958ac115651f]  diff=-4.362E-006  ulp=153487856
+TOTAL: 600 ticks x 21 columns, fails=5706
+r11Lock   compared 594 nonzero 430 mismatch 430 first tick 170 CS=0000000000000000 JS=3f9099eb9871d7a0
+r12Scrub  compared 594 nonzero 430 mismatch 369 first tick 231 CS=40335164430b1c37 JS=4033516a8046b21d
+axFront   compared 594 nonzero 501 mismatch 429 first tick 171 CS=3f780e79ae6299d5 JS=3f780e7520201b34
+TOTAL mismatches = 2455
+=== 窗口 2  NEG=scrub1ulp ===
+TOTAL: 600 ticks x 21 columns, fails=0
+r11Lock   compared 594 nonzero 430 mismatch 0 
+r12Scrub  compared 594 nonzero 430 mismatch 430 first tick 170 CS=3ff14b001421409d JS=3ff14b001421409c
+axFront   compared 594 nonzero 501 mismatch 0 
+TOTAL mismatches = 430
+=== 窗口 2  NEG=lock1ulp ===
+tick 172 field mu: C#=28.944777770866484 [403cf1dcf4bbdbfd]  ref=28.944777770866487 [403cf1dcf4bbdbfe]  diff=-3.553E-015  ulp=1
+TOTAL: 600 ticks x 21 columns, fails=690
+r11Lock   compared 594 nonzero 430 mismatch 430 first tick 170 CS=3f9099eb9871d7a1 JS=3f9099eb9871d7a0
+r12Scrub  compared 594 nonzero 430 mismatch 0 
+axFront   compared 594 nonzero 501 mismatch 0 
+TOTAL mismatches = 430
+=== 窗口 2  NEG=axle ===
+tick 232 field x: C#=254.07625416299635 [406fc270ac92081a]  ref=254.07625414351691 [406fc270ac8792de]  diff=1.948E-008  ulp=685372
+TOTAL: 600 ticks x 21 columns, fails=4747
+r11Lock   compared 594 nonzero 430 mismatch 369 first tick 231 CS=3fd28b829d9f8cbc JS=3fd28b9970e7b53a
+r12Scrub  compared 594 nonzero 430 mismatch 369 first tick 231 CS=40335152b9863299 JS=4033516a8046b21d
+axFront   compared 594 nonzero 501 mismatch 501 first tick 99 CS=0000000000000000 JS=3cf04e87e9b2066a
+TOTAL mismatches = 2610
+=== 窗口 2  NEG=wall ===
+tick 272 field x: C#=257.94447778870637 [40701f1c94bde4ad]  ref=257.92937378940871 [40701edeb70cf452]  diff=1.510E-002  ulp=265712365659
+TOTAL: 600 ticks x 21 columns, fails=4591
+r11Lock   compared 594 nonzero 430 mismatch 0 
+r12Scrub  compared 594 nonzero 430 mismatch 321 first tick 279 CS=40298d25df759e38 JS=40285c9924a66b70
+axFront   compared 594 nonzero 501 mismatch 327 first tick 273 CS=3f7b32242e848eaa JS=3f7b31dec0df66da
+TOTAL mismatches = 1371
+=== 窗口 3  NEG=none ===
+TOTAL: 600 ticks x 21 columns, fails=0
+r11Lock   compared 594 nonzero 468 mismatch 0 
+r12Scrub  compared 594 nonzero 468 mismatch 0 
+axFront   compared 594 nonzero 493 mismatch 0 
+TOTAL mismatches = 0
+=== 窗口 3  NEG=scrub ===
+tick 133 field x: C#=234.18819811299534 [406d4605b80c8f7c]  ref=234.18819682627858 [406d4605b559c27b]  diff=1.287E-006  ulp=45272321
+TOTAL: 600 ticks x 21 columns, fails=6545
+r11Lock   compared 594 nonzero 468 mismatch 467 first tick 133 CS=3f568769ecd40cfb JS=3f56859e70dbbf3d
+r12Scrub  compared 594 nonzero 468 mismatch 468 first tick 132 CS=0000000000000000 JS=3f9303fc1b82c568
+axFront   compared 594 nonzero 493 mismatch 466 first tick 134 CS=3f058b7087b2c0e4 JS=3f058b6fb60d0903
+TOTAL mismatches = 2894
+=== 窗口 3  NEG=lock ===
+tick 133 field mu: C#=43.580277755995048 [4045ca468aa04c29]  ref=43.574815109991654 [4045c9938aa15495]  diff=5.463E-003  ulp=768799078292
+TOTAL: 600 ticks x 21 columns, fails=6530
+r11Lock   compared 594 nonzero 468 mismatch 468 first tick 132 CS=0000000000000000 JS=3f324143f1734cdf
+r12Scrub  compared 594 nonzero 468 mismatch 467 first tick 133 CS=3fb775da5ed4a0d6 JS=3fb775da603a3c8a
+axFront   compared 594 nonzero 493 mismatch 467 first tick 133 CS=3f02ec6542f9abab JS=3f02ec8c24a21ac3
+TOTAL mismatches = 2803
+=== 窗口 3  NEG=scrub1ulp ===
+tick 186 field v: C#=26.408359973615131 [403a688a477bac23]  ref=26.408359973615134 [403a688a477bac24]  diff=-3.553E-015  ulp=1
+TOTAL: 600 ticks x 21 columns, fails=1138
+r11Lock   compared 594 nonzero 468 mismatch 0 
+r12Scrub  compared 594 nonzero 468 mismatch 468 first tick 132 CS=3f9303fc1b82c569 JS=3f9303fc1b82c568
+axFront   compared 594 nonzero 493 mismatch 9 first tick 196 CS=3f435615dec543ee JS=3f435615dec543ef
+TOTAL mismatches = 478
+=== 窗口 3  NEG=lock1ulp ===
+tick 181 field mu: C#=37.271263725035062 [4042a2b8c50dcef1]  ref=37.27126372503507 [4042a2b8c50dcef2]  diff=-7.105E-015  ulp=1
+TOTAL: 600 ticks x 21 columns, fails=825
+r11Lock   compared 594 nonzero 468 mismatch 468 first tick 132 CS=3f324143f1734ce0 JS=3f324143f1734cdf
+r12Scrub  compared 594 nonzero 468 mismatch 0 
+axFront   compared 594 nonzero 493 mismatch 0 
+TOTAL mismatches = 468
+=== 窗口 3  NEG=axle ===
+tick 133 field x: C#=234.18819682690145 [406d4605b55a1816]  ref=234.18819682627858 [406d4605b559c27b]  diff=6.229E-010  ulp=21915
+TOTAL: 600 ticks x 21 columns, fails=6350
+r11Lock   compared 594 nonzero 468 mismatch 468 first tick 132 CS=3f323f00d2a96737 JS=3f324143f1734cdf
+r12Scrub  compared 594 nonzero 468 mismatch 468 first tick 132 CS=3f9301a0db70762f JS=3f9303fc1b82c568
+axFront   compared 594 nonzero 493 mismatch 493 first tick 107 CS=0000000000000000 JS=3d9a75018c8f1e7d
+TOTAL mismatches = 2883
+=== 窗口 3  NEG=wall ===
+tick 266 field x: C#=258.01805969437208 [40702049f8f64b43]  ref=257.93532861106547 [40701ef71b2238a1]  diff=8.273E-002  ulp=1455420609186
+TOTAL: 600 ticks x 21 columns, fails=4676
+r11Lock   compared 594 nonzero 468 mismatch 0 
+r12Scrub  compared 594 nonzero 468 mismatch 319 first tick 281 CS=4025cf2b82be5261 JS=40254523b1abb661
+axFront   compared 594 nonzero 493 mismatch 333 first tick 267 CS=3f7aff3c12da7980 JS=3f7afe696f501f4f
+TOTAL mismatches = 1385
+done

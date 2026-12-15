@@ -26,101 +26,102 @@ using System.Collections.Generic;
 public static class MultiTickProbeV6
 {
     // ─── SLIDE constants ───
-    const double SL_gain = 1.2, SL_tau_up = 0.12, SL_tau_down = 0.35, SL_tau_cs = 0.14;
-    const double SL_beta_ref = 0.5, SL_slide_drop = 0.08;
-    const double SL_wear_rear = 0.15, SL_wear_from = 0.4;
-    const double SL_lat_loss = 0.15, SL_drive_loss = 0.15, SL_ws_loss = 0.3, SL_drive_floor = 0.5;
-    const double SL_scrub = 0.8, SL_k_wear = 1.5e-3;
-    const double SL_steer_couple = 0.5, SL_cs_frac = 0.25, SL_lat_share = 0.5;
-    const double SL_spin_at = 0.62, SL_spin_rate = 3.2, SL_spin_decel = 9.0;
-    const double SL_spin_end_v = 1.5, SL_spin_max = 2.6, SL_fade_v = 3.0;
+    static readonly double SL_gain = T024Consts.Get("SL_gain"), SL_tau_up = T024Consts.Get("SL_tau_up"), SL_tau_down = T024Consts.Get("SL_tau_down"), SL_tau_cs = T024Consts.Get("SL_tau_cs");
+    static readonly double SL_beta_ref = T024Consts.Get("SL_beta_ref"), SL_slide_drop = T024Consts.Get("SL_slide_drop");
+    static readonly double SL_wear_rear = T024Consts.Get("SL_wear_rear"), SL_wear_from = T024Consts.Get("SL_wear_from");
+    static readonly double SL_lat_loss = T024Consts.Get("SL_lat_loss"), SL_drive_loss = T024Consts.Get("SL_drive_loss"), SL_ws_loss = T024Consts.Get("SL_ws_loss"), SL_drive_floor = T024Consts.Get("SL_drive_floor");
+    static readonly double SL_scrub = T024Consts.Get("SL_scrub"), SL_k_wear = T024Consts.Get("SL_k_wear");
+    static readonly double SL_steer_couple = T024Consts.Get("SL_steer_couple"), SL_cs_frac = T024Consts.Get("SL_cs_frac"), SL_lat_share = T024Consts.Get("SL_lat_share");
+    static readonly double SL_spin_at = T024Consts.Get("SL_spin_at"), SL_spin_rate = T024Consts.Get("SL_spin_rate"), SL_spin_decel = T024Consts.Get("SL_spin_decel");
+    static readonly double SL_spin_end_v = T024Consts.Get("SL_spin_end_v"), SL_spin_max = T024Consts.Get("SL_spin_max"), SL_fade_v = T024Consts.Get("SL_fade_v");
 
     // ─── SURFACE ───
-    const double S_grass_grip = 0.55, S_grass_roll = 3.0, S_grass_lin = 0.6, S_grass_ramp_v = 1.5;
+    static readonly double S_grass_grip = T024Consts.Get("S_grass_grip"), S_grass_roll = T024Consts.Get("S_grass_roll"), S_grass_lin = T024Consts.Get("S_grass_lin"), S_grass_ramp_v = T024Consts.Get("S_grass_ramp_v");
 
     // ─── WEAR ───
-    const double W_k_force = 8.2e-4, W_k_slip = 1.2e-2;
+    static readonly double W_k_force = T024Consts.Get("W_k_force"), W_k_slip = T024Consts.Get("W_k_slip");
 
     // ─── TYRE (old fallback — not used when q13Tyre active) ───
-    const double T_lin = 0.06, T_cliff_at = 0.6, T_cliff = 0.3, T_cliff_pow = 1.6;
+    static readonly double T_lin = T024Consts.Get("T_lin"), T_cliff_at = T024Consts.Get("T_cliff_at"), T_cliff = T024Consts.Get("T_cliff"), T_cliff_pow = T024Consts.Get("T_cliff_pow");
 
     // ─── G1 ───
-    const double G1_slip_cap = 1.0, G1_grip_use_cap = 1.5;
+    static readonly double G1_slip_cap = T024Consts.Get("G1_slip_cap"), G1_grip_use_cap = T024Consts.Get("G1_grip_use_cap");
 
     // ─── DIRTY / DAMAGE / DRAFT ───
-    const double DIRTY_loss = 0.4, DIRTY_wear = 0.35;
-    const double DAMAGE_aero_loss = 0.6;
-    const double DRAFT_max_reduction = 0.30;
+    static readonly double DIRTY_loss = T024Consts.Get("DIRTY_loss"), DIRTY_wear = T024Consts.Get("DIRTY_wear");
+    static readonly double DAMAGE_aero_loss = T024Consts.Get("DAMAGE_aero_loss");
+    static readonly double DRAFT_max_reduction = T024Consts.Get("DRAFT_max_reduction");
 
     // ─── TRACTION ───
-    const double TRACTION_ur_cap = 1.03;
+    static readonly double TRACTION_ur_cap = T024Consts.Get("TRACTION_ur_cap");
 
     // ─── ENERGY ───
-    const double EN_power_k = 0.85, EN_v_min = 3.0, EN_k_brake = 0.95, EN_k_coast = 0.22, EN_coast_v = 4.0;
+    static readonly double EN_power_k = T024Consts.Get("EN_power_k"), EN_v_min = T024Consts.Get("EN_v_min"), EN_k_brake = T024Consts.Get("EN_k_brake"), EN_k_coast = T024Consts.Get("EN_k_coast"), EN_coast_v = T024Consts.Get("EN_coast_v");
 
     // ─── Car params (T-004 P.P) ───
-    const double P_wheelbase = 1.0;
-    static readonly double P_delta_max_rad = LibmAtan2.Atan(0.5); // ≈ 0.4636476…  T-023: V8 fdlibm atan 移植（位模式 3fddac670561bb4f，t023_atan2.txt 已验）
-    const double P_t_build_s = 0.15;
-    const double P_grip = 10.0;
-    const double P_wear_rate = 1.15;
-    const double P_downforce_k = 0.030675;
+    static readonly double P_wheelbase = T024Consts.Get("P_wheelbase");
+    static readonly double P_delta_max_rad = T024Consts.Get("P_delta_max_rad");   // T-024：读真引擎位模式（= atan(0.5)，3fddac670561bb4f）；LibmAtan2 仍用于 T023R12 的 atan2 / 运行时 atan
+    // // ≈ 0.4636476…  T-023: V8 fdlibm atan 移植（位模式 3fddac670561bb4f，t023_atan2.txt 已验）
+    static readonly double P_t_build_s = T024Consts.Get("P_t_build_s");
+    static readonly double P_grip = T024Consts.Get("P_grip");
+    static readonly double P_wear_rate = T024Consts.Get("P_wear_rate");
+    static readonly double P_downforce_k = T024Consts.Get("P_downforce_k");
     // T-023: 真引擎的 P.P.drag_k 是 config 基准 0.012 逐级相乘出来的（R11 dragK 0.45 × R12 dragK 0.85 ...），位模式 3f6e14bdfd2630ee = 0.003672000000000001；
     //        T-004 起 V6 抄成十进制字面量 0.003672（位模式 …30ec，差 2 ulp）。窗口 1 的阻力项小到吸收了它，窗口 2 在 v=16..26 才露出（见 t023_pconst_check.cjs）。
     static readonly double P_drag_k = BitConverter.Int64BitsToDouble(0x3f6e14bdfd2630eeL);
-    const double P_accel_max = 7.08;
-    const double P_power = 149.205;
-    const double P_gear = 1.0;
-    const double P_v_rev = 36.0;
-    const double P_rev_fade = 1.5;
-    const double P_brake_max = 7.0;
-    const double P_decel_coast = 0.8;
-    const double P_roll = 0.3;
-    const double P_scrub_k = 1.5;
-    const double P_v_eps = 1.0;
-    const double P_rear_k = 1.02;
-    const double P_diff_k = 1.3;
-    const double P_kerb_rear = 0.18;
-    const double P_brake_rear = 0.35;
-    const double P_kerb_pen = 0.5;
-    const double P_grass_pen = 1.0;
-    const double P_brake_wear = 1.0;
-    const double P_draft_gain = 1.0;
+    static readonly double P_accel_max = T024Consts.Get("P_accel_max");
+    static readonly double P_power = T024Consts.Get("P_power");
+    static readonly double P_gear = T024Consts.Get("P_gear");
+    static readonly double P_v_rev = T024Consts.Get("P_v_rev");
+    static readonly double P_rev_fade = T024Consts.Get("P_rev_fade");
+    static readonly double P_brake_max = T024Consts.Get("P_brake_max");
+    static readonly double P_decel_coast = T024Consts.Get("P_decel_coast");
+    static readonly double P_roll = T024Consts.Get("P_roll");
+    static readonly double P_scrub_k = T024Consts.Get("P_scrub_k");
+    static readonly double P_v_eps = T024Consts.Get("P_v_eps");
+    static readonly double P_rear_k = T024Consts.Get("P_rear_k");
+    static readonly double P_diff_k = T024Consts.Get("P_diff_k");
+    static readonly double P_kerb_rear = T024Consts.Get("P_kerb_rear");
+    static readonly double P_brake_rear = T024Consts.Get("P_brake_rear");
+    static readonly double P_kerb_pen = T024Consts.Get("P_kerb_pen");
+    static readonly double P_grass_pen = T024Consts.Get("P_grass_pen");
+    static readonly double P_brake_wear = T024Consts.Get("P_brake_wear");
+    static readonly double P_draft_gain = T024Consts.Get("P_draft_gain");
 
     // ─── q13Tyre initial state (from snapshot) ───
-    const double Q13_tempC_init = 61.64641245740552;
-    const double Q13_totalM = 762.3429575151174;
-    const double Q13_wearMul = 1.05;
-    const double Q13_perLap_T0 = 0.164;
-    const double Q13_lowC = 75.0;
-    const double Q13_highC = 105.0;
-    const double Q13_warmS = 3.8;
-    const double Q13_coolS = 9.0;
+    static readonly double Q13_tempC_init = T024Consts.Get("Q13_tempC_init");
+    static readonly double Q13_totalM = T024Consts.Get("Q13_totalM");
+    static readonly double Q13_wearMul = T024Consts.Get("Q13_wearMul");
+    static readonly double Q13_perLap_T0 = T024Consts.Get("Q13_perLap_T0");
+    static readonly double Q13_lowC = T024Consts.Get("Q13_lowC");
+    static readonly double Q13_highC = T024Consts.Get("Q13_highC");
+    static readonly double Q13_warmS = T024Consts.Get("Q13_warmS");
+    static readonly double Q13_coolS = T024Consts.Get("Q13_coolS");
     // care(c) = clamp(1 - (rt.tyr - 73) * 0.0025, 0.93, 1.07) with rt.tyr = M2.DRIVERS.D2.tyr = 48  (q13_tyres.js:18-24)  -> 1.0625
-    static readonly double Q13_careK = Environment.GetEnvironmentVariable("T022_CAREK") != null ? double.Parse(Environment.GetEnvironmentVariable("T022_CAREK"), System.Globalization.CultureInfo.InvariantCulture) : Math.Min(1.07, Math.Max(0.93, 1.0 - (48.0 - 73.0) * 0.0025));   // T022_CAREK only for the ablation
+    static readonly double Q13_careK = Environment.GetEnvironmentVariable("T022_CAREK") != null ? double.Parse(Environment.GetEnvironmentVariable("T022_CAREK"), System.Globalization.CultureInfo.InvariantCulture) : T024Consts.Get("Q13_careK");   // T-024：读真引擎位模式（q13Tyre.careK = clamp(1-(tyr-73)*0.0025, 0.93, 1.07)，tyr=48）；T022_CAREK 只给烧蚀用
 
     // ─── r9Taper wearGrip9 params ───
-    const double R9_plateauW = 0.72;
-    const double R9_cliffW = 0.75;
+    static readonly double R9_plateauW = T024Consts.Get("R9_plateauW");
+    static readonly double R9_cliffW = T024Consts.Get("R9_cliffW");
 
     // ─── r9Taper energy taper ───
-    const double R9_v_lo = 29.5;
-    const double R9_v_hi = 33.0;
+    static readonly double R9_v_lo = T024Consts.Get("R9_v_lo");
+    static readonly double R9_v_hi = T024Consts.Get("R9_v_hi");
 
     // ─── Snapshot flags ───
-    const double C_r12DraftK = 1.4;
-    const double C_r7HarvK = 0.97;
+    static readonly double C_r12DraftK = T024Consts.Get("C_r12DraftK");
+    static readonly double C_r7HarvK = T024Consts.Get("C_r7HarvK");
     const bool C_q11Physics = true;
 
     // ─── Energy initial state ───
-    const double EN_E_init = 277.5;
-    const double EN_cap = 555.0;
-    const double EN_dW = 0.0;
-    const double EN_dA = 0.0;
+    static readonly double EN_E_init = T024Consts.Get("EN_E_init");
+    static readonly double EN_cap = T024Consts.Get("EN_cap");
+    static readonly double EN_dW = T024Consts.Get("EN_dW");
+    static readonly double EN_dA = T024Consts.Get("EN_dA");
     const bool EN_lock = false;
     const double EN_lapCap = 1000000000000.0;  // T-012 entry shows 1e12, not 636.585
     const double EN_lapH_init = 0.0;
-    const double EN_hK = 1.0;
+    static readonly double EN_hK = T024Consts.Get("EN_hK");
 
     // ════════════════════════════════════════════════════════════════
     // State types
@@ -193,7 +194,7 @@ public static class MultiTickProbeV6
 
     // q17Tune.groundDownforce — q17_tune.js:18-23, q14_balance.js:38
     // smooth(x) = clamp(x,0,1)² × (3 - 2×clamp(x,0,1))
-    const double Q17_groundDf = 0.007;  // q17Tune.D.groundDf
+    static readonly double Q17_groundDf = T024Consts.Get("Q17_groundDf");  // q17Tune.D.groundDf
     static double SmoothStep(double v) { double x = Clamp(v, 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
     static double GroundDownforce(double v)
     {
@@ -816,11 +817,11 @@ public static class MultiTickProbeV6
         const double dt = 1.0 / 120.0;
         // q18_r12.js / config.js:821 constants (verbatim)
         string NEG = Environment.GetEnvironmentVariable("T022_NEG") ?? "";   // 负对照(默认空=关): 1=xDfCut*(1+2^-52), 2=aero恒0, 3=xOpenS+1ulp, 4=关 LibmSinCos 的影响由 LIBM_SINCOS=0 另测
-        const double xDragK = 0.78, xDfCutBase = 0.18, xLatOnK = 0.42, xLatOffK = 0.55, xKapMin = 1.0 / 45.0, xOpenS = 0.35, xCloseS = 0.12, xAheadS = 0.45, brakeDfK = 0.12;
+        double xDragK = T024Consts.Get("xDragK"), xDfCutBase = T024Consts.Get("xDfCutBase"), xLatOnK = T024Consts.Get("xLatOnK"), xLatOffK = T024Consts.Get("xLatOffK"), xKapMin = T024Consts.Get("xKapMin"), xOpenS = T024Consts.Get("xOpenS"), xCloseS = T024Consts.Get("xCloseS"), xAheadS = T024Consts.Get("xAheadS"), brakeDfK = T024Consts.Get("brakeDfK");
         double xDfCut = NEG == "1" ? xDfCutBase * (1.0 + 2.220446049250313e-16) : xDfCutBase;
-        const double harvestS = 2.2, harvestK = 0.35, runoffDecel = 12.0;
+        double harvestS = T024Consts.Get("harvestS"), harvestK = T024Consts.Get("harvestK"), runoffDecel = T024Consts.Get("runoffDecel");
         // config.js:800 (verbatim) + scene constants (external facts, written into the acceptance definition)
-        const double launchWinS = 0.35, launchBoostS = 1.5, launchBoostK = 1.25, jumpPenS = 0.25;
+        double launchWinS = T024Consts.Get("launchWinS"), launchBoostS = T024Consts.Get("launchBoostS"), launchBoostK = T024Consts.Get("launchBoostK"), jumpPenS = T024Consts.Get("jumpPenS");
         const int K0_SETUP_END = 372, K_GO = 360;     // setup() ends at k=372; countdown ends at kGo=360 (JS: r.kGo)
         const int FIRST_PLAYERCTL_TICK = 6;   // external fact: in JS the first playerCtl call happens in the 7th advance (after the countdown)
 
@@ -969,6 +970,7 @@ public static class MultiTickProbeV6
         sb.AppendLine("--- BIT-EXACT per column (ref tick N numbering): ticks differing / first ---");
         foreach (var f in FIELDS) sb.AppendLine(f.PadLeft(8) + ": " + bitDiffCount[f].ToString().PadLeft(4) + " / " + tickCount + "  maxUlp=" + maxUlp[f] + "  " + (bitFirst.ContainsKey(f) ? bitFirst[f] : ""));
         sb.AppendLine();
+        for (int hb = 0; hb < T023R12.HookBr.Length; hb++) sb.AppendLine("hook-branch[" + hb.ToString("00") + "] " + T023R12.HookBrNames[hb] + ": " + T023R12.HookBr[hb] + " tick");
         sb.AppendLine("libm fallback counters: expm1=" + LibmExpm1.FallbackCount + " sincos=" + LibmSinCos.FallbackCount + " exactParse=" + T022Num.FallbackCount);
         string report = sb.ToString();
         Debug.Log(report);

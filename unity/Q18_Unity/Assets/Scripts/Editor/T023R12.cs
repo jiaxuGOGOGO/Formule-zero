@@ -29,28 +29,28 @@ public static class T023R12
     // ───────────── 场景 / 车手常数（位模式取自真引擎 qa/expect/t023_driver.json；h 与 P 来自 V6 已有常数）─────────────
     static double B(long bits) { return BitConverter.Int64BitsToDouble(bits); }
     // config.js:816-822 Q18R12 表
-    public const double cornerK0 = 1.12, cornerK1 = 0.18, cornerR0 = 28, cornerR1 = 9;
-    public const double gripLo = 0.45, gripHi = 1.15, axleBrokenK = 0.80, axleWearK = 0.10;
-    public const double laneFrac = 0.5, relaxRate = 0.90, hookU = 0.74, kerbGripK = 1.07;
-    public const double brakeUse = 0.85, fastR = 16, heatShedS = 2.0;
-    public const double wallM = 0.05, wallDecel = 24.0, wallVFloor = 5.0, wallYawK = 0.08;
-    public const double uMaxR12 = 0.82;      // config.js:818（R12 表里的 uMax，覆盖 R11 的 0.92）
-    public const double R11_uMax = 0.92;     // config.js:798  envelopes() 用 A().uMax（Q18R11）
-    public const double kapSmoothM = 6.0;
-    public const double duRate = 1.65, duEase = 0.08;   // config.js:798 Q18R11（q18_r12.js:92 的 C = A() = Q18R11）
+    public static readonly double cornerK0 = T024Consts.Get("cornerK0"), cornerK1 = T024Consts.Get("cornerK1"), cornerR0 = T024Consts.Get("cornerR0"), cornerR1 = T024Consts.Get("cornerR1");
+    public static readonly double gripLo = T024Consts.Get("gripLo"), gripHi = T024Consts.Get("gripHi"), axleBrokenK = T024Consts.Get("axleBrokenK"), axleWearK = T024Consts.Get("axleWearK");
+    public static readonly double laneFrac = T024Consts.Get("laneFrac"), relaxRate = T024Consts.Get("relaxRate"), hookU = T024Consts.Get("hookU"), kerbGripK = T024Consts.Get("kerbGripK");
+    public static readonly double brakeUse = T024Consts.Get("brakeUse"), fastR = T024Consts.Get("fastR"), heatShedS = T024Consts.Get("heatShedS");
+    public static readonly double wallM = T024Consts.Get("wallM"), wallDecel = T024Consts.Get("wallDecel"), wallVFloor = T024Consts.Get("wallVFloor"), wallYawK = T024Consts.Get("wallYawK");
+    public static readonly double uMaxR12 = T024Consts.Get("uMaxR12");      // config.js:818（R12 表里的 uMax，覆盖 R11 的 0.92）
+    public static readonly double R11_uMax = T024Consts.Get("R11_uMax");     // config.js:798  envelopes() 用 A().uMax（Q18R11）
+    public static readonly double kapSmoothM = T024Consts.Get("kapSmoothM");
+    public static readonly double duRate = T024Consts.Get("duRate"), duEase = T024Consts.Get("duEase");   // config.js:798 Q18R11（q18_r12.js:92 的 C = A() = Q18R11）
     // Q18L12.old（config.js:836）：T-004 spec 没有 q18_ol13 键 -> legacy 'old'（真引擎实测 L12of = old，见 t023_probe_ol.cjs）
-    public const double olK0 = 1.05, olSpan = 0.20, tauUp = 0.15, tauDn = 0.90, steerCut = 0.55, steerRampS = 0.0, gripLock = 0.30, scrubMax = 20.0, scrubVLo = 6.0;
+    public static readonly double olK0 = T024Consts.Get("olK0"), olSpan = T024Consts.Get("olSpan"), tauUp = T024Consts.Get("tauUp"), tauDn = T024Consts.Get("tauDn"), steerCut = T024Consts.Get("steerCut"), steerRampS = T024Consts.Get("steerRampS"), gripLock = T024Consts.Get("gripLock"), scrubMax = T024Consts.Get("scrubMax"), scrubVLo = T024Consts.Get("scrubVLo");
     // sim.js:191 AXLE7
-    public const double AX_frontBrake = 0.038, AX_frontCorner = 0.0021, AX_warn = 0.72;
+    public static readonly double AX_frontBrake = T024Consts.Get("AX_frontBrake"), AX_frontCorner = T024Consts.Get("AX_frontCorner"), AX_warn = T024Consts.Get("AX_warn");
     // 车 / 车手（来自 t023_driver.json 的位模式）
     public static readonly double wearK = B(0x3ff08b2009ff3c80L);        // c.wearK = dp.tyre = (1.15 - 0.3*u(tyr)) * P.wear，tyr = 48
     public static readonly double careK15 = B(0x3ff1a403789facb1L);      // c.axleCare15.k （axle_care15 开）
     public static readonly double oldCareK = B(0x3ff08b2009ff3c80L);     // c.axleCare15.oldCareK
-    public const double wear_rate = 1.15;                                // P.P.wear_rate
-    public const double brake_max = 7.0;
-    public const double halfW = 0.75 / 2.0;                              // M2.CAR_BODY.width / 2
-    public const double bodyCx = 0.5;                                    // CAR_BODY.body_center[0]
-    public const double P_grip = 10.0, P_downforce_k = 0.030675, P_v_rev = 36.0;
+    public static readonly double wear_rate = T024Consts.Get("wear_rate");                                // P.P.wear_rate
+    public static readonly double brake_max = T024Consts.Get("brake_max");
+    public static readonly double halfW = T024Consts.Get("halfW");                              // M2.CAR_BODY.width / 2
+    public static readonly double bodyCx = T024Consts.Get("bodyCx");                                    // CAR_BODY.body_center[0]
+    public static readonly double P_grip = T024Consts.Get("P_grip"), P_downforce_k = T024Consts.Get("P_downforce_k"), P_v_rev = T024Consts.Get("P_v_rev");
 
     // ───────────── 包络线（q18_r11.js:26-46）─────────────
     public static float[] Vin, Vopt, Vout, EKap;
@@ -127,6 +127,14 @@ public static class T023R12
     public static State NewState() { return new State(); }
 
     /// <summary>q18_r12.js:92-105：dir == 0 的 S.u 松弛 + hook。ins 由 kap 符号决定；本窗口没有 A / D（insKey = false）。</summary>
+    /// <summary>T-024 诊断：hook / u 更新各分支被走到的 tick 数（只计数，不影响计算）。下标含义见 HookBrNames。</summary>
+    public static readonly int[] HookBr = new int[16];
+    public static readonly string[] HookBrNames = {
+        "ins==0（直道，insKey=false）", "ins>0 且 A 未按", "ins>0 且 A 按住 且 u*ins<hookU", "ins>0 且 A 按住 且 u 够 且 v<=6", "ins>0 且 hook=1",
+        "ins<0 且 D 未按", "ins<0 且 D 按住 且 u*ins<hookU", "ins<0 且 D 按住 且 u 够 且 v<=6", "ins<0 且 hook=1",
+        "A 与 D 同时按住", "u 更新：dir==0 松弛分支", "u 更新：dir=+1（A）tiered 分支", "u 更新：dir=-1（D）tiered 分支",
+        "steerTier=0.45", "steerTier=0.72", "steerTier=1" };
+
     public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk)
     {
         double uE = T022Track.HW - halfW;                       // r12: uE = T.HW - half（注意：不乘 uMax）
@@ -149,6 +157,14 @@ public static class T023R12
         bool insKey = ins > 0 ? Ak : ins < 0 ? Dk : false;      // q18_r12.js:103
         S.hook = insKey && S.u * ins >= hookU && v > 6 ? 1 : 0;   // q18_r12.js:104
         S.r12GripK = S.hook != 0 ? kerbGripK : 0;                 // q18_r12.js:105
+        // ---- T-024 分支计数（诊断）
+        double uIns = S.u * ins;
+        if (ins == 0) HookBr[0]++;
+        else if (ins > 0) { if (!Ak) HookBr[1]++; else if (uIns < hookU) HookBr[2]++; else if (!(v > 6)) HookBr[3]++; else HookBr[4]++; }
+        else { if (!Dk) HookBr[5]++; else if (uIns < hookU) HookBr[6]++; else if (!(v > 6)) HookBr[7]++; else HookBr[8]++; }
+        if (Ak && Dk) HookBr[9]++;
+        if (dir == 0) HookBr[10]++; else if (dir > 0) HookBr[11]++; else HookBr[12]++;
+        if (dir != 0) { if (steerTier == 0.45) HookBr[13]++; else if (steerTier == 0.72) HookBr[14]++; else HookBr[15]++; }
     }
 
     /// <summary>q18_inputs.js:7-13 steering(r, dir)：松键清零；换方向 / 首次按下记 r.k；按住 &lt;18 tick = 0.45，≤48 = 0.72，其后 1。</summary>

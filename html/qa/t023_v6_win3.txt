@@ -36,4 +36,20 @@ TOTAL: 600 ticks x 21 columns, fails=0
      enE:    0 / 600  maxUlp=0  
     spin:    0 / 600  maxUlp=0  
 
+hook-branch[00] ins==0（直道，insKey=false）: 485 tick
+hook-branch[01] ins>0 且 A 未按: 81 tick
+hook-branch[02] ins>0 且 A 按住 且 u*ins<hookU: 7 tick
+hook-branch[03] ins>0 且 A 按住 且 u 够 且 v<=6: 0 tick
+hook-branch[04] ins>0 且 hook=1: 21 tick
+hook-branch[05] ins<0 且 D 未按: 0 tick
+hook-branch[06] ins<0 且 D 按住 且 u*ins<hookU: 0 tick
+hook-branch[07] ins<0 且 D 按住 且 u 够 且 v<=6: 0 tick
+hook-branch[08] ins<0 且 hook=1: 0 tick
+hook-branch[09] A 与 D 同时按住: 0 tick
+hook-branch[10] u 更新：dir==0 松弛分支: 514 tick
+hook-branch[11] u 更新：dir=+1（A）tiered 分支: 80 tick
+hook-branch[12] u 更新：dir=-1（D）tiered 分支: 0 tick
+hook-branch[13] steerTier=0.45: 18 tick
+hook-branch[14] steerTier=0.72: 31 tick
+hook-branch[15] steerTier=1: 31 tick
 libm fallback counters: expm1=0 sincos=0 exactParse=0

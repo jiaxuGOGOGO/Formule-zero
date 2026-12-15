@@ -1,0 +1,162 @@
+# T-024 常数位模式审计（真引擎运行时 vs C# 写法）
+
+真引擎值来自 node 里 setup() 后的运行时对象（出处列）；C# 写法来自 V6 / T023R12 / T022Track 源码。
+
+| C# 名 | 文件 | C# 写法 | C# hex | 真引擎 hex | 真引擎出处 | 判定 |
+|---|---|---|---|---|---|---|
+| P_wheelbase | V6 | `T024Consts.Get("P_wheelbase")` | 3ff0000000000000 | 3ff0000000000000 | player().P.wheelbase | 读真引擎位模式（t024_consts.json） |
+| P_t_build_s | V6 | `T024Consts.Get("P_t_build_s")` | 3fc3333333333333 | 3fc3333333333333 | player().P.t_build_s | 读真引擎位模式（t024_consts.json） |
+| P_grip | V6 | `T024Consts.Get("P_grip")` | 4024000000000000 | 4024000000000000 | player().P.grip | 读真引擎位模式（t024_consts.json） |
+| P_wear_rate | V6 | `T024Consts.Get("P_wear_rate")` | 3ff2666666666666 | 3ff2666666666666 | player().P.wear_rate | 读真引擎位模式（t024_consts.json） |
+| P_accel_max | V6 | `T024Consts.Get("P_accel_max")` | 401c51eb851eb852 | 401c51eb851eb852 | player().P.accel_max | 读真引擎位模式（t024_consts.json） |
+| P_power | V6 | `T024Consts.Get("P_power")` | 4062a68f5c28f5c3 | 4062a68f5c28f5c3 | player().P.power | 读真引擎位模式（t024_consts.json） |
+| P_gear | V6 | `T024Consts.Get("P_gear")` | 3ff0000000000000 | 3ff0000000000000 | player().P.gear | 读真引擎位模式（t024_consts.json） |
+| P_v_rev | V6 | `T024Consts.Get("P_v_rev")` | 4042000000000000 | 4042000000000000 | player().P.v_rev | 读真引擎位模式（t024_consts.json） |
+| P_rev_fade | V6 | `T024Consts.Get("P_rev_fade")` | 3ff8000000000000 | 3ff8000000000000 | player().P.rev_fade | 读真引擎位模式（t024_consts.json） |
+| P_brake_max | V6 | `T024Consts.Get("P_brake_max")` | 401c000000000000 | 401c000000000000 | player().P.brake_max | 读真引擎位模式（t024_consts.json） |
+| P_decel_coast | V6 | `T024Consts.Get("P_decel_coast")` | 3fe999999999999a | 3fe999999999999a | player().P.decel_coast | 读真引擎位模式（t024_consts.json） |
+| P_roll | V6 | `T024Consts.Get("P_roll")` | 3fd3333333333333 | 3fd3333333333333 | player().P.roll | 读真引擎位模式（t024_consts.json） |
+| P_scrub_k | V6 | `T024Consts.Get("P_scrub_k")` | 3ff8000000000000 | 3ff8000000000000 | player().P.scrub_k | 读真引擎位模式（t024_consts.json） |
+| P_v_eps | V6 | `T024Consts.Get("P_v_eps")` | 3ff0000000000000 | 3ff0000000000000 | player().P.v_eps | 读真引擎位模式（t024_consts.json） |
+| P_rear_k | V6 | `T024Consts.Get("P_rear_k")` | 3ff051eb851eb852 | 3ff051eb851eb852 | player().P.rear_k | 读真引擎位模式（t024_consts.json） |
+| P_diff_k | V6 | `T024Consts.Get("P_diff_k")` | 3ff4cccccccccccd | 3ff4cccccccccccd | player().P.diff_k | 读真引擎位模式（t024_consts.json） |
+| P_kerb_rear | V6 | `T024Consts.Get("P_kerb_rear")` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | player().P.kerb_rear | 读真引擎位模式（t024_consts.json） |
+| P_brake_rear | V6 | `T024Consts.Get("P_brake_rear")` | 3fd6666666666666 | 3fd6666666666666 | player().P.brake_rear | 读真引擎位模式（t024_consts.json） |
+| P_kerb_pen | V6 | `T024Consts.Get("P_kerb_pen")` | 3fe0000000000000 | 3fe0000000000000 | player().P.kerb_pen | 读真引擎位模式（t024_consts.json） |
+| P_grass_pen | V6 | `T024Consts.Get("P_grass_pen")` | 3ff0000000000000 | 3ff0000000000000 | player().P.grass_pen | 读真引擎位模式（t024_consts.json） |
+| P_brake_wear | V6 | `T024Consts.Get("P_brake_wear")` | 3ff0000000000000 | 3ff0000000000000 | player().P.brake_wear | 读真引擎位模式（t024_consts.json） |
+| P_draft_gain | V6 | `T024Consts.Get("P_draft_gain")` | 3ff0000000000000 | 3ff0000000000000 | player().P.draft_gain | 读真引擎位模式（t024_consts.json） |
+| P_drag_k | V6 | `读位模式 0x3f6e14bdfd2630ee` | 3f6e14bdfd2630ee | 3f6e14bdfd2630ee | player().P.drag_k | 读位模式，同 |
+| P_downforce_k | V6 | `T024Consts.Get("P_downforce_k")` | 3f9f694467381d7e | 3f9f694467381d7e | player().q14Balance.baseDownforce17 | 读真引擎位模式（t024_consts.json） |
+| P_delta_max_rad | V6 | `T024Consts.Get("P_delta_max_rad")` | 3fddac670561bb4f | 3fddac670561bb4f | player().P.delta_max_rad（C# = LibmAtan2.Atan(0.5)，运行时计算，位模式另见下方"运行时计算项"） | 读真引擎位模式（t024_consts.json） |
+| SL_gain | V6 | `T024Consts.Get("SL_gain")` | 3ff3333333333333 | 3ff3333333333333 | M2.SLIDE.gain | 读真引擎位模式（t024_consts.json） |
+| SL_tau_up | V6 | `T024Consts.Get("SL_tau_up")` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.SLIDE.tau_up | 读真引擎位模式（t024_consts.json） |
+| SL_tau_down | V6 | `T024Consts.Get("SL_tau_down")` | 3fd6666666666666 | 3fd6666666666666 | M2.SLIDE.tau_down | 读真引擎位模式（t024_consts.json） |
+| SL_tau_cs | V6 | `T024Consts.Get("SL_tau_cs")` | 3fc1eb851eb851ec | 3fc1eb851eb851ec | M2.SLIDE.tau_cs | 读真引擎位模式（t024_consts.json） |
+| SL_beta_ref | V6 | `T024Consts.Get("SL_beta_ref")` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.beta_ref | 读真引擎位模式（t024_consts.json） |
+| SL_slide_drop | V6 | `T024Consts.Get("SL_slide_drop")` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.SLIDE.slide_drop | 读真引擎位模式（t024_consts.json） |
+| SL_wear_rear | V6 | `T024Consts.Get("SL_wear_rear")` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.wear_rear | 读真引擎位模式（t024_consts.json） |
+| SL_wear_from | V6 | `T024Consts.Get("SL_wear_from")` | 3fd999999999999a | 3fd999999999999a | M2.SLIDE.wear_from | 读真引擎位模式（t024_consts.json） |
+| SL_lat_loss | V6 | `T024Consts.Get("SL_lat_loss")` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.lat_loss | 读真引擎位模式（t024_consts.json） |
+| SL_drive_loss | V6 | `T024Consts.Get("SL_drive_loss")` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.drive_loss | 读真引擎位模式（t024_consts.json） |
+| SL_ws_loss | V6 | `T024Consts.Get("SL_ws_loss")` | 3fd3333333333333 | 3fd3333333333333 | M2.SLIDE.ws_loss | 读真引擎位模式（t024_consts.json） |
+| SL_drive_floor | V6 | `T024Consts.Get("SL_drive_floor")` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.drive_floor | 读真引擎位模式（t024_consts.json） |
+| SL_scrub | V6 | `T024Consts.Get("SL_scrub")` | 3fe999999999999a | 3fe999999999999a | M2.SLIDE.scrub | 读真引擎位模式（t024_consts.json） |
+| SL_k_wear | V6 | `T024Consts.Get("SL_k_wear")` | 3f589374bc6a7efa | 3f589374bc6a7efa | M2.SLIDE.k_wear | 读真引擎位模式（t024_consts.json） |
+| SL_steer_couple | V6 | `T024Consts.Get("SL_steer_couple")` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.steer_couple | 读真引擎位模式（t024_consts.json） |
+| SL_cs_frac | V6 | `T024Consts.Get("SL_cs_frac")` | 3fd0000000000000 | 3fd0000000000000 | M2.SLIDE.cs_frac | 读真引擎位模式（t024_consts.json） |
+| SL_lat_share | V6 | `T024Consts.Get("SL_lat_share")` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.lat_share | 读真引擎位模式（t024_consts.json） |
+| SL_spin_at | V6 | `T024Consts.Get("SL_spin_at")` | 3fe3d70a3d70a3d7 | 3fe3d70a3d70a3d7 | M2.SLIDE.spin_at | 读真引擎位模式（t024_consts.json） |
+| SL_spin_rate | V6 | `T024Consts.Get("SL_spin_rate")` | 400999999999999a | 400999999999999a | M2.SLIDE.spin_rate | 读真引擎位模式（t024_consts.json） |
+| SL_spin_decel | V6 | `T024Consts.Get("SL_spin_decel")` | 4022000000000000 | 4022000000000000 | M2.SLIDE.spin_decel | 读真引擎位模式（t024_consts.json） |
+| SL_spin_end_v | V6 | `T024Consts.Get("SL_spin_end_v")` | 3ff8000000000000 | 3ff8000000000000 | M2.SLIDE.spin_end_v | 读真引擎位模式（t024_consts.json） |
+| SL_spin_max | V6 | `T024Consts.Get("SL_spin_max")` | 4004cccccccccccd | 4004cccccccccccd | M2.SLIDE.spin_max | 读真引擎位模式（t024_consts.json） |
+| SL_fade_v | V6 | `T024Consts.Get("SL_fade_v")` | 4008000000000000 | 4008000000000000 | M2.SLIDE.fade_v | 读真引擎位模式（t024_consts.json） |
+| S_grass_grip | V6 | `T024Consts.Get("S_grass_grip")` | 3fe199999999999a | 3fe199999999999a | M2.SURFACE.grass_grip | 读真引擎位模式（t024_consts.json） |
+| S_grass_roll | V6 | `T024Consts.Get("S_grass_roll")` | 4008000000000000 | 4008000000000000 | M2.SURFACE.grass_roll | 读真引擎位模式（t024_consts.json） |
+| S_grass_lin | V6 | `T024Consts.Get("S_grass_lin")` | 3fe3333333333333 | 3fe3333333333333 | M2.SURFACE.grass_lin | 读真引擎位模式（t024_consts.json） |
+| S_grass_ramp_v | V6 | `T024Consts.Get("S_grass_ramp_v")` | 3ff8000000000000 | 3ff8000000000000 | M2.SURFACE.grass_ramp_v | 读真引擎位模式（t024_consts.json） |
+| W_k_force | V6 | `T024Consts.Get("W_k_force")` | 3f4adea897635e74 | 3f4adea897635e74 | M2.WEAR.k_force | 读真引擎位模式（t024_consts.json） |
+| W_k_slip | V6 | `T024Consts.Get("W_k_slip")` | 3f889374bc6a7efa | 3f889374bc6a7efa | M2.WEAR.k_slip | 读真引擎位模式（t024_consts.json） |
+| T_lin | V6 | `T024Consts.Get("T_lin")` | 3faeb851eb851eb8 | 3faeb851eb851eb8 | M2.TYRE.lin | 读真引擎位模式（t024_consts.json） |
+| T_cliff_at | V6 | `T024Consts.Get("T_cliff_at")` | 3fe3333333333333 | 3fe3333333333333 | M2.TYRE.cliff_at | 读真引擎位模式（t024_consts.json） |
+| T_cliff | V6 | `T024Consts.Get("T_cliff")` | 3fd3333333333333 | 3fd3333333333333 | M2.TYRE.cliff | 读真引擎位模式（t024_consts.json） |
+| T_cliff_pow | V6 | `T024Consts.Get("T_cliff_pow")` | 3ff999999999999a | 3ff999999999999a | M2.TYRE.cliff_pow | 读真引擎位模式（t024_consts.json） |
+| G1_slip_cap | V6 | `T024Consts.Get("G1_slip_cap")` | 3ff0000000000000 | 3ff0000000000000 | M2.G1.slip_cap | 读真引擎位模式（t024_consts.json） |
+| G1_grip_use_cap | V6 | `T024Consts.Get("G1_grip_use_cap")` | 3ff8000000000000 | 3ff8000000000000 | M2.G1.grip_use_cap | 读真引擎位模式（t024_consts.json） |
+| DIRTY_loss | V6 | `T024Consts.Get("DIRTY_loss")` | 3fd999999999999a | 3fd999999999999a | M2.DIRTY.loss | 读真引擎位模式（t024_consts.json） |
+| DIRTY_wear | V6 | `T024Consts.Get("DIRTY_wear")` | 3fd6666666666666 | 3fd6666666666666 | M2.DIRTY.wear | 读真引擎位模式（t024_consts.json） |
+| DAMAGE_aero_loss | V6 | `T024Consts.Get("DAMAGE_aero_loss")` | 3fe3333333333333 | 3fe3333333333333 | M2.DAMAGE.aero_loss | 读真引擎位模式（t024_consts.json） |
+| DRAFT_max_reduction | V6 | `T024Consts.Get("DRAFT_max_reduction")` | 3fd3333333333333 | 3fd3333333333333 | M2.DRAFT.max_reduction | 读真引擎位模式（t024_consts.json） |
+| TRACTION_ur_cap | V6 | `T024Consts.Get("TRACTION_ur_cap")` | 3ff07ae147ae147b | 3ff07ae147ae147b | M2.TRACTION.ur_cap | 读真引擎位模式（t024_consts.json） |
+| EN_power_k | V6 | `T024Consts.Get("EN_power_k")` | 3feb333333333333 | 3feb333333333333 | M2.ENERGY.power_k | 读真引擎位模式（t024_consts.json） |
+| EN_v_min | V6 | `T024Consts.Get("EN_v_min")` | 4008000000000000 | 4008000000000000 | M2.ENERGY.v_min | 读真引擎位模式（t024_consts.json） |
+| EN_k_brake | V6 | `T024Consts.Get("EN_k_brake")` | 3fee666666666666 | 3fee666666666666 | M2.ENERGY.k_brake | 读真引擎位模式（t024_consts.json） |
+| EN_k_coast | V6 | `T024Consts.Get("EN_k_coast")` | 3fcc28f5c28f5c29 | 3fcc28f5c28f5c29 | M2.ENERGY.k_coast | 读真引擎位模式（t024_consts.json） |
+| EN_coast_v | V6 | `T024Consts.Get("EN_coast_v")` | 4010000000000000 | 4010000000000000 | M2.ENERGY.coast_v | 读真引擎位模式（t024_consts.json） |
+| Q13_tempC_init | V6 | `T024Consts.Get("Q13_tempC_init")` | 404ed2bda4b62450 | 404ed2bda4b62450 | player().q13Tyre.tempC | 读真引擎位模式（t024_consts.json） |
+| Q13_totalM | V6 | `T024Consts.Get("Q13_totalM")` | 4087d2be60827ac6 | 4087d2be60827ac6 | player().q13Tyre.totalM | 读真引擎位模式（t024_consts.json） |
+| Q13_wearMul | V6 | `T024Consts.Get("Q13_wearMul")` | 3ff0cccccccccccd | 3ff0cccccccccccd | player().q13Tyre.wearMul | 读真引擎位模式（t024_consts.json） |
+| Q13_perLap_T0 | V6 | `T024Consts.Get("Q13_perLap_T0")` | 3fc4fdf3b645a1cb | 3fc4fdf3b645a1cb | M2.q13Tyres.rules.perLap.T0 | 读真引擎位模式（t024_consts.json） |
+| Q13_lowC | V6 | `T024Consts.Get("Q13_lowC")` | 4052c00000000000 | 4052c00000000000 | M2.q13Tyres.rules.lowC | 读真引擎位模式（t024_consts.json） |
+| Q13_highC | V6 | `T024Consts.Get("Q13_highC")` | 405a400000000000 | 405a400000000000 | M2.q13Tyres.rules.highC | 读真引擎位模式（t024_consts.json） |
+| Q13_warmS | V6 | `T024Consts.Get("Q13_warmS")` | 400e666666666666 | 400e666666666666 | M2.q13Tyres.rules.warmS | 读真引擎位模式（t024_consts.json） |
+| Q13_coolS | V6 | `T024Consts.Get("Q13_coolS")` | 4022000000000000 | 4022000000000000 | M2.q13Tyres.rules.coolS | 读真引擎位模式（t024_consts.json） |
+| Q13_careK | V6 | `T024Consts.Get("Q13_careK")` | 3ff1000000000000 | 3ff1000000000000 | player().q13Tyre.careK | 读真引擎位模式（t024_consts.json） |
+| R9_plateauW | V6 | `T024Consts.Get("R9_plateauW")` | 3fe70a3d70a3d70a | 3fe70a3d70a3d70a | M2.Q18R9.plateauW | 读真引擎位模式（t024_consts.json） |
+| R9_cliffW | V6 | `T024Consts.Get("R9_cliffW")` | 3fe8000000000000 | 3fe8000000000000 | M2.Q18R9.cliffW | 读真引擎位模式（t024_consts.json） |
+| R9_v_lo | V6 | `T024Consts.Get("R9_v_lo")` | 403d800000000000 | 403d800000000000 | player().r9Taper.v_lo | 读真引擎位模式（t024_consts.json） |
+| R9_v_hi | V6 | `T024Consts.Get("R9_v_hi")` | 4040800000000000 | 4040800000000000 | player().r9Taper.v_hi | 读真引擎位模式（t024_consts.json） |
+| C_r12DraftK | V6 | `T024Consts.Get("C_r12DraftK")` | 3ff6666666666666 | 3ff6666666666666 | player().r12DraftK | 读真引擎位模式（t024_consts.json） |
+| C_r7HarvK | V6 | `T024Consts.Get("C_r7HarvK")` | 3fef0a3d70a3d70a | 3fef0a3d70a3d70a | M2.q18R7.rules.leaderHarvestK（q18_r7.js:228 air() 写给领跑者） | 读真引擎位模式（t024_consts.json） |
+| EN_E_init | V6 | `T024Consts.Get("EN_E_init")` | 4071580000000000 | 4071580000000000 | setup(): P.en.E = 0.50 * P.en.cap | 读真引擎位模式（t024_consts.json） |
+| EN_cap | V6 | `T024Consts.Get("EN_cap")` | 4081580000000000 | 4081580000000000 | player().en.cap | 读真引擎位模式（t024_consts.json） |
+| EN_hK | V6 | `T024Consts.Get("EN_hK")` | 3ff0000000000000 | 3ff0000000000000 | player().en.hK | 读真引擎位模式（t024_consts.json） |
+| EN_dW | V6 | `T024Consts.Get("EN_dW")` | 0000000000000000 | 0000000000000000 | player().en.dW | 读真引擎位模式（t024_consts.json） |
+| EN_dA | V6 | `T024Consts.Get("EN_dA")` | 0000000000000000 | 0000000000000000 | player().en.dA | 读真引擎位模式（t024_consts.json） |
+| Q17_groundDf | V6 | `T024Consts.Get("Q17_groundDf")` | 3f7cac083126e979 | 3f7cac083126e979 | M2.q17Tune.current().groundDf | 读真引擎位模式（t024_consts.json） |
+| xDragK | V6 | `T024Consts.Get("xDragK")` | 3fe8f5c28f5c28f6 | 3fe8f5c28f5c28f6 | M2.Q18R12.xDragK | 读真引擎位模式（t024_consts.json） |
+| xLatOnK | V6 | `T024Consts.Get("xLatOnK")` | 3fdae147ae147ae1 | 3fdae147ae147ae1 | M2.Q18R12.xLatOnK | 读真引擎位模式（t024_consts.json） |
+| xLatOffK | V6 | `T024Consts.Get("xLatOffK")` | 3fe199999999999a | 3fe199999999999a | M2.Q18R12.xLatOffK | 读真引擎位模式（t024_consts.json） |
+| xKapMin | V6 | `T024Consts.Get("xKapMin")` | 3f96c16c16c16c17 | 3f96c16c16c16c17 | M2.Q18R12.xKapMin | 读真引擎位模式（t024_consts.json） |
+| xOpenS | V6 | `T024Consts.Get("xOpenS")` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R12.xOpenS | 读真引擎位模式（t024_consts.json） |
+| xCloseS | V6 | `T024Consts.Get("xCloseS")` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.Q18R12.xCloseS | 读真引擎位模式（t024_consts.json） |
+| xAheadS | V6 | `T024Consts.Get("xAheadS")` | 3fdccccccccccccd | 3fdccccccccccccd | M2.Q18R12.xAheadS | 读真引擎位模式（t024_consts.json） |
+| brakeDfK | V6 | `T024Consts.Get("brakeDfK")` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.Q18R12.brakeDfK | 读真引擎位模式（t024_consts.json） |
+| xDfCutBase | V6 | `T024Consts.Get("xDfCutBase")` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | M2.Q18R12.xDfCut | 读真引擎位模式（t024_consts.json） |
+| harvestS | V6 | `T024Consts.Get("harvestS")` | 400199999999999a | 400199999999999a | M2.Q18R12.harvestS | 读真引擎位模式（t024_consts.json） |
+| harvestK | V6 | `T024Consts.Get("harvestK")` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R12.harvestK | 读真引擎位模式（t024_consts.json） |
+| runoffDecel | V6 | `T024Consts.Get("runoffDecel")` | 4028000000000000 | 4028000000000000 | M2.Q18R12.runoffDecel | 读真引擎位模式（t024_consts.json） |
+| launchWinS | V6 | `T024Consts.Get("launchWinS")` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R11.launchWinS | 读真引擎位模式（t024_consts.json） |
+| launchBoostS | V6 | `T024Consts.Get("launchBoostS")` | 3ff8000000000000 | 3ff8000000000000 | M2.Q18R11.launchBoostS | 读真引擎位模式（t024_consts.json） |
+| launchBoostK | V6 | `T024Consts.Get("launchBoostK")` | 3ff4000000000000 | 3ff4000000000000 | M2.Q18R11.launchBoostK | 读真引擎位模式（t024_consts.json） |
+| jumpPenS | V6 | `T024Consts.Get("jumpPenS")` | 3fd0000000000000 | 3fd0000000000000 | M2.Q18R11.jumpPenS | 读真引擎位模式（t024_consts.json） |
+| h (dt) | V6 | `dt = h，来自 ref 的固定步长（1/120）` | - | 3f81111111111111 | M2.TIME.h_s | 局部变量 |
+| cornerK0 | T023R12 | `T024Consts.Get("cornerK0")` | 3ff1eb851eb851ec | 3ff1eb851eb851ec | M2.Q18R12.cornerK0 | 读真引擎位模式（t024_consts.json） |
+| cornerK1 | T023R12 | `T024Consts.Get("cornerK1")` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | M2.Q18R12.cornerK1 | 读真引擎位模式（t024_consts.json） |
+| cornerR0 | T023R12 | `T024Consts.Get("cornerR0")` | 403c000000000000 | 403c000000000000 | M2.Q18R12.cornerR0 | 读真引擎位模式（t024_consts.json） |
+| cornerR1 | T023R12 | `T024Consts.Get("cornerR1")` | 4022000000000000 | 4022000000000000 | M2.Q18R12.cornerR1 | 读真引擎位模式（t024_consts.json） |
+| gripLo | T023R12 | `T024Consts.Get("gripLo")` | 3fdccccccccccccd | 3fdccccccccccccd | M2.Q18R12.gripLo | 读真引擎位模式（t024_consts.json） |
+| gripHi | T023R12 | `T024Consts.Get("gripHi")` | 3ff2666666666666 | 3ff2666666666666 | M2.Q18R12.gripHi | 读真引擎位模式（t024_consts.json） |
+| axleBrokenK | T023R12 | `T024Consts.Get("axleBrokenK")` | 3fe999999999999a | 3fe999999999999a | M2.Q18R12.axleBrokenK | 读真引擎位模式（t024_consts.json） |
+| axleWearK | T023R12 | `T024Consts.Get("axleWearK")` | 3fb999999999999a | 3fb999999999999a | M2.Q18R12.axleWearK | 读真引擎位模式（t024_consts.json） |
+| laneFrac | T023R12 | `T024Consts.Get("laneFrac")` | 3fe0000000000000 | 3fe0000000000000 | M2.Q18R12.laneFrac | 读真引擎位模式（t024_consts.json） |
+| relaxRate | T023R12 | `T024Consts.Get("relaxRate")` | 3feccccccccccccd | 3feccccccccccccd | M2.Q18R12.relaxRate | 读真引擎位模式（t024_consts.json） |
+| hookU | T023R12 | `T024Consts.Get("hookU")` | 3fe7ae147ae147ae | 3fe7ae147ae147ae | M2.Q18R12.hookU | 读真引擎位模式（t024_consts.json） |
+| kerbGripK | T023R12 | `T024Consts.Get("kerbGripK")` | 3ff11eb851eb851f | 3ff11eb851eb851f | M2.Q18R12.kerbGripK | 读真引擎位模式（t024_consts.json） |
+| brakeUse | T023R12 | `T024Consts.Get("brakeUse")` | 3feb333333333333 | 3feb333333333333 | M2.Q18R12.brakeUse | 读真引擎位模式（t024_consts.json） |
+| fastR | T023R12 | `T024Consts.Get("fastR")` | 4030000000000000 | 4030000000000000 | M2.Q18R12.fastR | 读真引擎位模式（t024_consts.json） |
+| heatShedS | T023R12 | `T024Consts.Get("heatShedS")` | 4000000000000000 | 4000000000000000 | M2.Q18R12.heatShedS | 读真引擎位模式（t024_consts.json） |
+| wallM | T023R12 | `T024Consts.Get("wallM")` | 3fa999999999999a | 3fa999999999999a | M2.Q18R12.wallM | 读真引擎位模式（t024_consts.json） |
+| wallDecel | T023R12 | `T024Consts.Get("wallDecel")` | 4038000000000000 | 4038000000000000 | M2.Q18R12.wallDecel | 读真引擎位模式（t024_consts.json） |
+| wallVFloor | T023R12 | `T024Consts.Get("wallVFloor")` | 4014000000000000 | 4014000000000000 | M2.Q18R12.wallVFloor | 读真引擎位模式（t024_consts.json） |
+| wallYawK | T023R12 | `T024Consts.Get("wallYawK")` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.Q18R12.wallYawK | 读真引擎位模式（t024_consts.json） |
+| uMaxR12 | T023R12 | `T024Consts.Get("uMaxR12")` | 3fea3d70a3d70a3d | 3fea3d70a3d70a3d | M2.Q18R12.uMax | 读真引擎位模式（t024_consts.json） |
+| R11_uMax | T023R12 | `T024Consts.Get("R11_uMax")` | 3fed70a3d70a3d71 | 3fed70a3d70a3d71 | M2.Q18R11.uMax | 读真引擎位模式（t024_consts.json） |
+| kapSmoothM | T023R12 | `T024Consts.Get("kapSmoothM")` | 4018000000000000 | 4018000000000000 | M2.Q18R12.kapSmoothM | 读真引擎位模式（t024_consts.json） |
+| duRate | T023R12 | `T024Consts.Get("duRate")` | 3ffa666666666666 | 3ffa666666666666 | M2.Q18R11.duRate | 读真引擎位模式（t024_consts.json） |
+| duEase | T023R12 | `T024Consts.Get("duEase")` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.Q18R11.duEase | 读真引擎位模式（t024_consts.json） |
+| olK0 | T023R12 | `T024Consts.Get("olK0")` | 3ff0cccccccccccd | 3ff0cccccccccccd | M2.Q18L12.old.olK0 | 读真引擎位模式（t024_consts.json） |
+| olSpan | T023R12 | `T024Consts.Get("olSpan")` | 3fc999999999999a | 3fc999999999999a | M2.Q18L12.old.olSpan | 读真引擎位模式（t024_consts.json） |
+| tauUp | T023R12 | `T024Consts.Get("tauUp")` | 3fc3333333333333 | 3fc3333333333333 | M2.Q18L12.old.tauUp | 读真引擎位模式（t024_consts.json） |
+| tauDn | T023R12 | `T024Consts.Get("tauDn")` | 3feccccccccccccd | 3feccccccccccccd | M2.Q18L12.old.tauDn | 读真引擎位模式（t024_consts.json） |
+| steerCut | T023R12 | `T024Consts.Get("steerCut")` | 3fe199999999999a | 3fe199999999999a | M2.Q18L12.old.steerCut | 读真引擎位模式（t024_consts.json） |
+| steerRampS | T023R12 | `T024Consts.Get("steerRampS")` | 0000000000000000 | 0000000000000000 | M2.Q18L12.old.steerRampS | 读真引擎位模式（t024_consts.json） |
+| gripLock | T023R12 | `T024Consts.Get("gripLock")` | 3fd3333333333333 | 3fd3333333333333 | M2.Q18L12.old.gripLock | 读真引擎位模式（t024_consts.json） |
+| scrubMax | T023R12 | `T024Consts.Get("scrubMax")` | 4034000000000000 | 4034000000000000 | M2.Q18L12.old.scrubMax | 读真引擎位模式（t024_consts.json） |
+| scrubVLo | T023R12 | `T024Consts.Get("scrubVLo")` | 4018000000000000 | 4018000000000000 | M2.Q18L12.old.scrubVLo | 读真引擎位模式（t024_consts.json） |
+| AX_frontBrake | T023R12 | `T024Consts.Get("AX_frontBrake")` | 3fa374bc6a7ef9db | 3fa374bc6a7ef9db | M2.axle7Rules.frontBrake | 读真引擎位模式（t024_consts.json） |
+| AX_frontCorner | T023R12 | `T024Consts.Get("AX_frontCorner")` | 3f613404ea4a8c15 | 3f613404ea4a8c15 | M2.axle7Rules.frontCorner | 读真引擎位模式（t024_consts.json） |
+| AX_warn | T023R12 | `T024Consts.Get("AX_warn")` | 3fe70a3d70a3d70a | 3fe70a3d70a3d70a | M2.axle7Rules.warn | 读真引擎位模式（t024_consts.json） |
+| wearK | T023R12 | `读位模式 0x3ff08b2009ff3c80` | 3ff08b2009ff3c80 | 3ff08b2009ff3c80 | player().wearK | 读位模式，同 |
+| careK15 | T023R12 | `读位模式 0x3ff1a403789facb1` | 3ff1a403789facb1 | 3ff1a403789facb1 | player().axleCare15.k | 读位模式，同 |
+| oldCareK | T023R12 | `读位模式 0x3ff08b2009ff3c80` | 3ff08b2009ff3c80 | 3ff08b2009ff3c80 | player().axleCare15.oldCareK | 读位模式，同 |
+| wear_rate | T023R12 | `T024Consts.Get("wear_rate")` | 3ff2666666666666 | 3ff2666666666666 | player().P.wear_rate | 读真引擎位模式（t024_consts.json） |
+| brake_max | T023R12 | `T024Consts.Get("brake_max")` | 401c000000000000 | 401c000000000000 | player().P.brake_max | 读真引擎位模式（t024_consts.json） |
+| halfW | T023R12 | `T024Consts.Get("halfW")` | 3fd8000000000000 | 3fd8000000000000 | M2.CAR_BODY.width / 2 | 读真引擎位模式（t024_consts.json） |
+| bodyCx | T023R12 | `T024Consts.Get("bodyCx")` | 3fe0000000000000 | 3fe0000000000000 | M2.CAR_BODY.body_center[0] | 读真引擎位模式（t024_consts.json） |
+| DS | T022Track | `T024Consts.Get("DS")` | 3ff0000000000000 | 3ff0000000000000 | 格距（场景常数 = 1） | 读真引擎位模式（t024_consts.json） |
+| HW | T022Track | `T024Consts.Get("HW")` | 4010cccccccccccd | 4010cccccccccccd | r.T.HW | 读真引擎位模式（t024_consts.json） |
+| KERB_W | T022Track | `T024Consts.Get("KERB_W")` | 3fe0000000000000 | 3fe0000000000000 | track.js:348 KERB_W | 读真引擎位模式（t024_consts.json） |
+
+合计 154 项：十进制字面量且同 0；差 0；读位模式且同 4；读位模式但不同 0；读 t024_consts.json 149；未解析 0。

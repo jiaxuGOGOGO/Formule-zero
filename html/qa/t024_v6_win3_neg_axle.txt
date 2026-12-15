@@ -1,0 +1,55 @@
+=== T-022 MultiTickProbeV6: aero self-computed, no per-tick feeding ===
+Numbering: ref tick=N row = output of the (N+1)-th advanceToTick. Every tick below is ref's N.
+Compare set = ref 21 columns: x y th delta v s lat out wear beta slip mu aLat aLon gripUse ur deploy pedal ctrlR enE spin   TOL=0 (Int64 bit compare)
+External inputs = ctrl(t011_ctrls.json) + environment(draft, r7Tow: t022_env.json) + key events(t004_input.jsonl). Everything else computed in C#.
+libm: expm1=True v8hypot=True sincos=True exactParse=True
+NEG control: (off)
+DIAG r11Launch fed from JS record: False   (default config = false; r11Launch is computed by the C# launch state machine)
+track: TOTAL=762.3429575151174 N=763
+WINDOW: T023_WINDOW=3 (s=norm(200), v=30; t024_*)   ref=t024_state_run1.jsonl ctrl=t024_ctrls.json input=t024_input.jsonl env=t024_env.json
+T-023: ol / hook / r12GripK / r11Lock / r12Scrub / r12ShedK / axle7.front SELF-COMPUTED by T023R12 (no per-tick feeding); soft wall + kerb count self-computed. pedal / ctrlR columns are ECHOES of ctrl[N+1] (pedal state machine still follows ctrl).
+
+--- FIRST DIVERGENCE (ref tick N = (N+1)-th advanceToTick) ---
+tick 133 field x: C#=234.18819682690145 [406d4605b55a1816]  ref=234.18819682627858 [406d4605b559c27b]  diff=6.229E-010  ulp=21915
+
+TOTAL: 600 ticks x 21 columns, fails=6350
+--- BIT-EXACT per column (ref tick N numbering): ticks differing / first ---
+       x:  467 / 600  maxUlp=12155902718  tick 133 field x: C#=234.18819682690145 [406d4605b55a1816]  ref=234.18819682627858 [406d4605b559c27b]  diff=6.229E-010  ulp=21915
+       y:  467 / 600  maxUlp=528626541597  tick 133 field y: C#=0.13960333567061037 [3fc1de85a88f1379]  ref=0.13960333562894037 [3fc1de85a8782af1]  diff=4.167E-011  ulp=1501320
+      th:  467 / 600  maxUlp=94778453667  tick 133 field th: C#=0.061597429380771569 [3faf89b2c16a89e9]  ref=0.061597429368390029 [3faf89b2c14f4fb9]  diff=1.238E-011  ulp=1784368
+   delta:    0 / 600  maxUlp=0  
+       v:  467 / 600  maxUlp=1062836717781  tick 133 field v: C#=31.484600537415407 [403f7c0ec7e3d2bd]  ref=31.484600462505991 [403f7c0ec6a216f7]  diff=7.491E-008  ulp=21085126
+       s:  467 / 600  maxUlp=47273388800  tick 133 field s: C#=234.68724856595952 [406d55fdf0b4609c]  ref=234.68724856533697 [406d55fdf0b40b0c]  diff=6.225E-010  ulp=21904
+     lat:  467 / 600  maxUlp=364452545101824  tick 133 field lat: C#=0.1703825777527111 [3fc5cf18a7a0c6f2]  ref=0.17038257770486206 [3fc5cf18a78678cb]  diff=4.785E-011  ulp=1723943
+     out:    0 / 600  maxUlp=0  
+    wear:  467 / 600  maxUlp=207441895699  tick 133 field wear: C#=0.0072964722774686965 [3f7de2e7dced272d]  ref=0.007296472277379105 [3f7de2e7dceb93b1]  diff=8.959E-014  ulp=103292
+    beta:  318 / 600  maxUlp=3122248108004  tick 282 field beta: C#=0.0010754950123165925 [3f519ef3f9ea0f55]  ref=0.0010761589515012049 [3f51a1bce020b100]  diff=-6.639E-007  ulp=3061879054763
+    slip:    0 / 600  maxUlp=0  
+      mu:  467 / 600  maxUlp=867186490509  tick 133 field mu: C#=43.574817754295836 [4045c993a0cfee2e]  ref=43.574815109991654 [4045c9938aa15495]  diff=2.644E-006  ulp=372152729
+    aLat:  466 / 600  maxUlp=188404758507098  tick 134 field aLat: C#=20.679084140401915 [4034add8754e422d]  ref=20.679084042000913 [4034add873a7a121]  diff=9.840E-008  ulp=27697420
+    aLon:  467 / 600  maxUlp=8330418032640  tick 133 field aLon: C#=0.68499533340897756 [3fe5eb7b555cef00]  ref=0.68498634427911043 [3fe5eb687b5c5500]  diff=8.989E-006  ulp=80966883840
+ gripUse:  467 / 600  maxUlp=377774648860  tick 133 field gripUse: C#=0.46561960364514687 [3fddccb62a8212a6]  ref=0.46561963190091488 [3fddccb648d8f58f]  diff=-2.826E-008  ulp=509010665
+      ur:  467 / 600  maxUlp=472966696472  tick 133 field ur: C#=0.4660917383606214 [3fddd472714c7545]  ref=0.46609176664504043 [3fddd4728fab3851]  diff=-2.828E-008  ulp=509526796
+  deploy:    0 / 600  maxUlp=0  
+   pedal:    0 / 600  maxUlp=0  
+   ctrlR:    0 / 600  maxUlp=0  
+     enE:  429 / 600  maxUlp=1533281893  tick 171 field enE: C#=278.46644536823862 [407167768f6b1f4a]  ref=278.46644397422205 [407167768df4eb33]  diff=1.394E-006  ulp=24523799
+    spin:    0 / 600  maxUlp=0  
+
+hook-branch[00] ins==0（直道，insKey=false）: 485 tick
+hook-branch[01] ins>0 且 A 未按: 81 tick
+hook-branch[02] ins>0 且 A 按住 且 u*ins<hookU: 7 tick
+hook-branch[03] ins>0 且 A 按住 且 u 够 且 v<=6: 0 tick
+hook-branch[04] ins>0 且 hook=1: 21 tick
+hook-branch[05] ins<0 且 D 未按: 0 tick
+hook-branch[06] ins<0 且 D 按住 且 u*ins<hookU: 0 tick
+hook-branch[07] ins<0 且 D 按住 且 u 够 且 v<=6: 0 tick
+hook-branch[08] ins<0 且 hook=1: 0 tick
+hook-branch[09] A 与 D 同时按住: 0 tick
+hook-branch[10] u 更新：dir==0 松弛分支: 514 tick
+hook-branch[11] u 更新：dir=+1（A）tiered 分支: 80 tick
+hook-branch[12] u 更新：dir=-1（D）tiered 分支: 0 tick
+hook-branch[13] steerTier=0.45: 18 tick
+hook-branch[14] steerTier=0.72: 31 tick
+hook-branch[15] steerTier=1: 31 tick
+libm fallback counters: expm1=0 sincos=0 exactParse=0

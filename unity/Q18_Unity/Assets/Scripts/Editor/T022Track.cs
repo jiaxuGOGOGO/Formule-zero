@@ -17,12 +17,12 @@ public static class T022Track
 {
     public class Prim { public string id; public char kind; public double s0, s1, length, R, sg, ang, x0, y0, th0, tx, ty, cx, cy, alpha0, x1, y1, th1; }
 
-    public const double DS = 1.0;
+    public static readonly double DS = T024Consts.Get("DS");
     public const double KAP_SMOOTH_M = 6.0;          // config.js:816  kapSmoothM
 
     public static Prim[] Prims;
     public static double TOTAL;
-    public const double HW = 4.2;                    // track.js:100 half_width (loopGP)
+    public static readonly double HW = T024Consts.Get("HW");                    // track.js:100 half_width (loopGP)
     const double EPS = 1e-9, TAU = 2 * Math.PI;
     public static int N;
     public static float[] Kap;                        // = E.kap (Float32Array)
@@ -164,7 +164,7 @@ public static class T022Track
     public static double Fwd(double a, double b) { return ((b - a) % TOTAL + TOTAL) % TOTAL; }
 
     // track.js:348-349  kerbs (same prim order, same formulas)
-    public const double KERB_W = 0.5;
+    public static readonly double KERB_W = T024Consts.Get("KERB_W");
     public struct Kerb { public double s0, s1, sd; }
     public static System.Collections.Generic.List<Kerb> Kerbs;
     static void BuildKerbs()
