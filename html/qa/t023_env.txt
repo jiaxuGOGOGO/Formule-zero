@@ -1,0 +1,9 @@
+n: C#=763 JS=763 MATCH
+vin (float32) compared=763 mismatches=0
+vopt (float32) compared=763 mismatches=0
+vout (float32) compared=763 mismatches=0
+kap (float32) compared=763 mismatches=0
+vSafeUi samples compared=15606 mismatches=0
+kapAt   samples compared=15606 mismatches=0
+sincos fallback=0  exp fallback=0
+RESULT: PASS
