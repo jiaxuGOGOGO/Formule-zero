@@ -125,6 +125,7 @@ public static class T027OutlineProbe
             cam.targetTexture = null; rt.Release();
         }
         if (System.Environment.GetEnvironmentVariable("T027_EXTRA") == "1") Extra(cam, cg, fx, ground, bodyB);
+        Compare(Path.Combine(Application.dataPath, "..", ShotDir));
         File.WriteAllText(Path.Combine(root, "t027_report" + suffix + ".txt"), R.ToString());
         EditorApplication.Exit(0);
     }
@@ -190,6 +191,36 @@ public static class T027OutlineProbe
         File.WriteAllBytes(Path.Combine(Application.dataPath, "..", ShotDir, "T027_transparent_cutout.png"), fxB.EncodeToPNG());
         Log("SUBSTITUTE Cutout material (alpha 1.0 + clip, RenderType=TransparentCutout) same box: outline px on the same band = " + inBoxB + "  (> transparent case = it now gets its own outline)");
         Object.DestroyImmediate(tr); Object.DestroyImmediate(refA); Object.DestroyImmediate(fxA); Object.DestroyImmediate(refB); Object.DestroyImmediate(fxB);
+    }
+
+    // Same-camera comparison with the committed T-002 shot: T002_d<k>.png (inverted hull) vs T027_d<k>.png (screen space). Output T027_compare_d<k>.png, 1920x1080:
+    // top half = whole-frame side by side is too small to judge a 3 px line, so each half shows the SAME 320x90 window of the car's front-bottom edge at 3x
+    // (window origin x=640,y=90 measured from the bottom, i.e. screen rows 900..990 from the top... see log), T-002 above, T-027 below, plus the two full frames shrunk.
+    static void Compare(string dir)
+    {
+        foreach (var k in new[] { "d1", "d2" })
+        {
+            string p2 = Path.Combine(dir, "T002_" + k + ".png"), p7 = Path.Combine(dir, "T027_" + k + ".png");
+            if (!File.Exists(p2) || !File.Exists(p7)) { Log("compare " + k + ": missing input"); continue; }
+            var a = new Texture2D(2, 2, TextureFormat.RGB24, false); a.LoadImage(File.ReadAllBytes(p2)); var b = new Texture2D(2, 2, TextureFormat.RGB24, false); b.LoadImage(File.ReadAllBytes(p7));
+            var pa = a.GetPixels32(); var pb = b.GetPixels32(); int w = a.width, h = a.height;
+            // window: the front-bottom edge of the body box. d1: edge runs (520,615)->(1075,683) in image coordinates (origin top-left); d2 is the same shot from twice the distance.
+            int cx = k == "d1" ? 800 : 930, cy = k == "d1" ? 650 : 635;           // image coords (origin top-left) of a point on the bottom edge
+            int ww = 320, wh = 90, x0 = cx - ww / 2, yTop = cy - wh / 2;            // window in image coords
+            var o = new Texture2D(1920, 1080, TextureFormat.RGB24, false); var op = new Color32[1920 * 1080]; for (int i = 0; i < op.Length; i++) op[i] = new Color32(20, 20, 20, 255);
+            System.Action<Color32[], int, int> blit3x = (src, ox, oy) =>
+            {   // paste the window 3x (nearest) so its top-left lands at (ox,oy) in image coords of the output (origin top-left)
+                for (int y = 0; y < wh * 3; y++) for (int x = 0; x < ww * 3; x++)
+                { int sx = x0 + x / 3, sy = yTop + y / 3; int sidx = (h - 1 - sy) * w + sx; int didx = (1080 - 1 - (oy + y)) * 1920 + (ox + x); op[didx] = src[sidx]; }
+            };
+            blit3x(pa, 0, 40); blit3x(pb, 0, 40 + wh * 3 + 40);                      // left column: T-002 above, T-027 below (each 960 x 270)
+            // right column: the two whole frames at 1/2.5 scale
+            System.Action<Color32[], int, int> thumb = (src, ox, oy) => { for (int y = 0; y < 432; y++) for (int x = 0; x < 768; x++) { int sx = (int)(x * 2.5f), sy = (int)(y * 2.5f); op[(1080 - 1 - (oy + y)) * 1920 + (ox + x)] = src[(h - 1 - sy) * w + sx]; } };
+            thumb(pa, 1020, 40); thumb(pb, 1020, 40 + 432 + 40);
+            o.SetPixels32(op); o.Apply(); File.WriteAllBytes(Path.Combine(dir, "T027_compare_" + k + ".png"), o.EncodeToPNG());
+            Log("compare " + k + ": left column = 3x window of the body's front-bottom edge, image coords x " + x0 + ".." + (x0 + ww) + " y " + yTop + ".." + (yTop + wh) + " (T-002 above / T-027 below); right column = whole frames, T-002 above / T-027 below; inputs sha256 are in the receipt");
+            Object.DestroyImmediate(a); Object.DestroyImmediate(b); Object.DestroyImmediate(o);
+        }
     }
 
     static double SyncPerf(Camera cam, RenderTexture rt, Q18.Runtime.OutlineEffect fx, bool on, int n)
