@@ -1,0 +1,70 @@
+{
+ "wearK": "3ff08b2009ff3c80",
+ "care_rating": "4048000000000000",
+ "care_k": "3ff1a403789facb1",
+ "care_oldCareK": "3ff08b2009ff3c80",
+ "care_source": "driver_raw_tyr",
+ "wear_rate": "3ff2666666666666",
+ "brake_max": "401c000000000000",
+ "AXLE_CARE15": {
+  "rating_min": "4044000000000000",
+  "rating_max": "4058c00000000000",
+  "rating_span": "404d800000000000",
+  "care_base": "3ff2666666666666",
+  "care_slope": "3fd6666666666666",
+  "care_min": "3fe999999999999a",
+  "care_max": "3ff2666666666666",
+  "neutral": "3ff0000000000000",
+  "native_tyre_base": "3ff2666666666666",
+  "native_tyre_slope": "3fd3333333333333"
+ },
+ "AXLE7": {
+  "frontBrake": "3fa374bc6a7ef9db",
+  "frontCorner": "3f613404ea4a8c15",
+  "warn": "3fe70a3d70a3d70a"
+ },
+ "body_width": "3fe8000000000000",
+ "body_cx": "3fe0000000000000",
+ "R11_uMax": "3fed70a3d70a3d71",
+ "R12": {
+  "cornerK0": "3ff1eb851eb851ec",
+  "cornerK1": "3fc70a3d70a3d70a",
+  "cornerR0": "403c000000000000",
+  "cornerR1": "4022000000000000",
+  "gripLo": "3fdccccccccccccd",
+  "gripHi": "3ff2666666666666",
+  "axleBrokenK": "3fe999999999999a",
+  "axleWearK": "3fb999999999999a",
+  "laneFrac": "3fe0000000000000",
+  "hookU": "3fe7ae147ae147ae",
+  "kerbGripK": "3ff11eb851eb851f",
+  "heatShedS": "4000000000000000",
+  "fastR": "4030000000000000",
+  "wallM": "3fa999999999999a",
+  "wallDecel": "4038000000000000",
+  "wallVFloor": "4014000000000000",
+  "wallYawK": "3fb47ae147ae147b"
+ },
+ "L12_old": {
+  "olK0": "3ff0cccccccccccd",
+  "olSpan": "3fc999999999999a",
+  "tauUp": "3fc3333333333333",
+  "tauDn": "3feccccccccccccd",
+  "steerCut": "3fe199999999999a",
+  "steerRampS": "0000000000000000",
+  "gripLock": "3fd3333333333333",
+  "scrubMax": "4034000000000000",
+  "scrubVLo": "4018000000000000",
+  "riskT1": "3ff3333333333333",
+  "riskT2": "3fe0000000000000"
+ },
+ "h": "3f81111111111111",
+ "P_grip": "4024000000000000",
+ "P_downforce_k": "3f9f694467381d7e",
+ "P_v_rev": "4042000000000000",
+ "fast_loopGP": [
+  "T2",
+  "T6"
+ ],
+ "HW": "4010cccccccccccd"
+}

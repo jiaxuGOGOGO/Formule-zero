@@ -88,7 +88,7 @@ public static class T022Track
         TOTAL = s;
     }
 
-    static double Norm(double s) { return ((s % TOTAL) + TOTAL) % TOTAL; }        // track.js:264 (closed)
+    public static double Norm(double s) { return ((s % TOTAL) + TOTAL) % TOTAL; }        // track.js:264 (closed)
     static Prim PrimAt(double s) { foreach (var p in Prims) if (s <= p.s1) return p; return Prims[Prims.Length - 1]; }   // track.js:265
 
     // q18_r11.js:26-41  envelopes(): kap + R12 smoothing. 只取 kap 部分。
@@ -114,7 +114,7 @@ public static class T022Track
     }
 
     // ---------- 几何（track.js:15 wrapPi, :266 poseAt, :272 relToPrim, :282 project, :287 onRoad, :289 nearest）----------
-    static double WrapPi(double a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; }
+    public static double WrapPi(double a) { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; }
 
     public static void PoseAt(double s0, out double x, out double y, out double th)
     {
@@ -160,8 +160,41 @@ public static class T022Track
         return best <= HW;
     }
 
+    // track.js:300  fwd (closed form)
+    public static double Fwd(double a, double b) { return ((b - a) % TOTAL + TOTAL) % TOTAL; }
+
+    // track.js:348-349  kerbs (same prim order, same formulas)
+    public const double KERB_W = 0.5;
+    public struct Kerb { public double s0, s1, sd; }
+    public static System.Collections.Generic.List<Kerb> Kerbs;
+    static void BuildKerbs()
+    {
+        Kerbs = new System.Collections.Generic.List<Kerb>();
+        foreach (var p in Prims) if (p.kind == 'A')
+        {
+            Kerbs.Add(new Kerb { s0 = p.s0, s1 = p.s1, sd = p.sg });
+            Kerbs.Add(new Kerb { s0 = p.s0 + p.length * 0.55, s1 = p.s1 + 3, sd = -p.sg });
+        }
+    }
+
+    // track.js:350-355  kerbAt
+    public static bool KerbAt(double qx, double qy)
+    {
+        Init();
+        double s, lat; Nearest(qx, qy, out s, out lat);
+        double a = Math.Abs(lat);
+        if (a < HW - 1e-9 || a > HW + KERB_W + 1e-9) return false;
+        foreach (var k in Kerbs)
+        {
+            if ((lat > 0 ? 1 : -1) != k.sd) continue;
+            double d = Fwd(k.s0, s);
+            if (d >= 0 && d <= k.s1 - k.s0) return true;
+        }
+        return false;
+    }
+
     static bool inited;
-    public static void Init() { if (inited) return; Build(); BuildKap(); inited = true; }
+    public static void Init() { if (inited) return; Build(); BuildKap(); BuildKerbs(); inited = true; }
 
     // q18_r11.js:61  kapAt(E, s)
     //   const x = s / E.ds, i = Math.floor(x) % E.n, j = (i + 1) % E.n, f = x - Math.floor(x);

@@ -1,0 +1,6 @@
+LibmTan enabled = True
+arguments compared = 147467
+LibmTan.Tan vs node: mismatches 0
+(reference: Mono Math.Tan mismatches 5740)
+LibmTan.FallbackCount = 0
+RESULT: PASS

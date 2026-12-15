@@ -1,0 +1,7 @@
+points compared = 82683
+onRoad mismatches = 0
+kerbAt mismatches = 0
+expected kerbAt==true points = 6445
+expected onRoad==true points = 17480
+first mismatches (up to 5):
+RESULT: PASS

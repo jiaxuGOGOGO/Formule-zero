@@ -89,11 +89,14 @@ function runOnce(inputs) {
       const d = { tick: i, subs: ctrls.length - nBefore, aero: S.aero, kap: kapAt(E, P.s), kapLA: kapAt(E, P.s + 0.45 * P.v),
         dfAdd: P.r12DfAdd || 0, dfCut: P.r12DfCut || 0, dragK: P.r12DragK, kerb: P.kerb || 0, held: S.held, ol: S.ol || 0, guard: !!S.guard,
         contacts: P.contacts, crash: !!P.crash, pit: !!P.pit, launch: P.r11Launch, bv: P.ctrl && P.ctrl.bv, tv: P.ctrl && P.ctrl.tv, src: P.ctrl && P.ctrl.src };
+      d.r12 = { ol: S.ol || 0, olT: S.olT || 0, hook: S.hook || 0, u: S.u, du: S.du, gk: S.gk, vAhead: S.vAhead, guard: S.guard ? 1 : 0, late: S.late ? 1 : 0,
+        r12Scrub: P.r12Scrub || 0, r11Lock: P.r11Lock || 0, r12GripK: P.r12GripK || 0, r12ShedK: P.r12ShedK, r11Harvest: P.r11Harvest, r11Runoff: P.r11Runoff,
+        r12DfCut: P.r12DfCut, r12DfAdd: P.r12DfAdd, r12DragK: P.r12DragK, aero: S.aero, tvLast: S.tvLast, risk: S.risk || 0, wallN: S.wallN || 0, rescueN: S.rescueN || 0, rescueOn: S.rescueOn ? 1 : 0, axF: (P.axle7 && P.axle7.front) || 0, axR: (P.axle7 && P.axle7.rear) || 0, axBrk: P.axle7 && P.axle7.frontBroken ? 1 : 0, dmgG: P.dmgG || 0, r7h: (P.r7s && P.r7s.h) || 0, r7gk: P.r7s ? P.r7s.gripK : 1, tyreGripK: P.q13Tyre ? P.q13Tyre.gripK : 1, cs: P.s, cv: P.v, wearK: P.wearK === undefined ? -1 : P.wearK, care15: P.axleCare15 ? 1 : 0, wx: P.wx ? 1 : 0, sdr: P.sdr || 0, errK: P.errK === undefined ? -1 : P.errK, olT2: S.olT || 0 };
       d.unp = {}; for (const k of Object.keys(UNPORTED)) { const v = P[k]; if (v !== UNPORTED[k] && !(v == null && UNPORTED[k] == null)) d.unp[k] = v; }
       diag.push(d);
     }
   } finally { proto._substep = origSub; }
-  const tail = { tick: NT - 1, pedal: P.ctrl ? P.ctrl.pedal : 'coast', tv: P.ctrl && P.ctrl.tv != null ? P.ctrl.tv : 0, note: 'playerCtl(599) output = ctrl[600], not present in t023_ctrls.json (600 rows). captured from the real engine after the last advance.' };
+  const tail = { tick: NT - 1, pedal: P.ctrl ? P.ctrl.pedal : 'coast', tv: P.ctrl && P.ctrl.tv != null ? P.ctrl.tv : 0, r: P.ctrl ? P.ctrl.r : 0, note: 'playerCtl(599) output = ctrl[600], not present in t023_ctrls.json (600 rows). captured from the real engine after the last advance.' };
   return { states, ctrls, env, diag, tail, r, P, T: r.T };
 }
 
@@ -104,6 +107,13 @@ const R1 = runOnce(inputs);
 const ser = a => a.map(s => JSON.stringify(s)).join('\n') + '\n';
 const s1 = ser(R1.states);
 
+if (args.includes('--r12trace')) {
+  const f64 = new Float64Array(1), u64 = new BigUint64Array(f64.buffer); const hx = v => { f64[0] = v; return u64[0].toString(16).padStart(16, '0'); };
+  const out = R1.diag.map(d => { const o = { tick: d.tick }; for (const k of Object.keys(d.r12)) o[k] = typeof d.r12[k] === 'number' ? hx(d.r12[k]) : d.r12[k]; return o; });
+  const ti = args.indexOf('--trace-out'); const p = path.join(__dirname, 'expect', ti >= 0 ? args[ti + 1] : 't023_r12trace.jsonl'); fs.writeFileSync(p, ser(out));
+  const ci = args.indexOf('--cmp'); if (ci >= 0) console.log('states vs ' + args[ci + 1] + ': identical=' + (fs.readFileSync(path.resolve(__dirname, args[ci + 1]), 'utf8') === s1)); console.log('wrote ' + p + ' rows=' + out.length + ' sha256=' + sha(fs.readFileSync(p)));
+  process.exit(0);
+}
 // ---------- coverage / screen ----------
 const st = R1.states, dg = R1.diag, P_grip = R1.P.P.grip;
 const cov = {};

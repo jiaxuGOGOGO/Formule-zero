@@ -1,0 +1,9 @@
+LibmAtan2 enabled = True
+atan arguments compared = 62073
+atan2 pairs compared = 120001
+LibmAtan2.Atan vs node: mismatches 0
+LibmAtan2.Atan2 vs node: mismatches 0
+(reference: Mono Math.Atan mismatches 311, Math.Atan2 mismatches 15627)
+Atan(0.5) = 3fddac670561bb4f
+LibmAtan2.FallbackCount = 0
+RESULT: PASS

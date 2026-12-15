@@ -370,6 +370,9 @@ public static class LibmSinCos
         return n;
     }
 
+    // T-023: 供 LibmTan 复用的只读转发（不改 RemPio2 本身）
+    public static int RemPio2Public(double x, double[] y) { return RemPio2(x, y); }
+
     public static double Sin(double x)
     {
         if (!Enabled) return Math.Sin(x);
