@@ -6,7 +6,7 @@ libm: expm1=True v8hypot=True sincos=True exactParse=True
 NEG control: (off)
 DIAG r11Launch fed from JS record: False   (default config = false; r11Launch is computed by the C# launch state machine)
 track: TOTAL=762.3429575151174 N=763
-WINDOW: T023_WINDOW=4 (s=norm(447), v=5; t025_*)   ref=t025_state_run1.jsonl ctrl=t025_ctrls.json input=t025_input.jsonl env=t025_env.json
+WINDOW: T023_WINDOW=5 (s=norm(447), v=5; t025w5_*)   ref=t025w5_state_run1.jsonl ctrl=t025w5_ctrls.json input=t025w5_input.jsonl env=t025w5_env.json
 T-023: ol / hook / r12GripK / r11Lock / r12Scrub / r12ShedK / axle7.front SELF-COMPUTED by T023R12 (no per-tick feeding); soft wall + kerb count self-computed. pedal / ctrlR columns are ECHOES of ctrl[N+1] (pedal state machine still follows ctrl).
 
 --- FIRST DIVERGENCE (ref tick N = (N+1)-th advanceToTick) ---

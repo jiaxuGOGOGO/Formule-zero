@@ -21,6 +21,10 @@ const WRITE = args.includes('--write'), BRIEF = args.includes('--brief');
 const argVal = (k, d) => { const i = args.indexOf(k); return i >= 0 ? parseFloat(args[i + 1]) : d; };
 const START_S = argVal('--start', 200), START_V = argVal('--v', 30);
 const NT = 600;
+// T-025: JSON.stringify(-0) === '0' drops the sign bit, which the C# side reads back as +0 (T022Num keeps '-0' as -0.0). The real engine
+// does produce -0 (v==0 with delta<0 -> aLat = 0*0*tan(delta)/L = -0, window 4 standstill), so serialize it as a bare -0 (valid JSON number text).
+const NZ = '__NEGZERO__';
+const jstr = o => JSON.stringify(o, (k, v) => (Object.is(v, -0) ? NZ : v)).split('"' + NZ + '"').join('-0');
 const PFX = (() => { const i = args.indexOf('--prefix'); return i >= 0 ? args[i + 1] : 't025'; })();   // output file prefix (window 4 = t025, window 5 = t025w5)
 
 const appSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
@@ -105,9 +109,17 @@ function readInputs(p) { return fs.readFileSync(p, 'utf8').split('\n').filter(Bo
 const inputs = readInputs(inputPath);
 const sha = b => crypto.createHash('sha256').update(b).digest('hex');
 const R1 = runOnce(inputs);
-const ser = a => a.map(s => JSON.stringify(s)).join('\n') + '\n';
+const ser = a => a.map(s => jstr(s)).join('\n') + '\n';
 const s1 = ser(R1.states);
 
+if (args.includes('--audit-negzero')) {   // usage: node qa/t025_gen.cjs <inputs.jsonl> --start S --v V --audit-negzero <stored_ref.jsonl>   (qa/-relative)
+  const ref = fs.readFileSync(path.resolve(__dirname, args[args.indexOf('--audit-negzero') + 1]), 'utf8').split('\n').filter(Boolean);
+  const mine = s1.split('\n').filter(Boolean); let onlySign = 0, other = 0, firstOther = null, firstSign = null;
+  for (let i = 0; i < Math.max(ref.length, mine.length); i++) { if (ref[i] === mine[i]) continue;
+    if (ref[i] !== undefined && mine[i] !== undefined && mine[i].replace(/-0([,}\]])/g, '0$1') === ref[i]) { onlySign++; if (!firstSign) firstSign = i; } else { other++; if (!firstOther) firstOther = i; } }
+  console.log('audit-negzero: rows ref=' + ref.length + ' regenerated=' + mine.length + ' identical=' + (ref.length - onlySign - other) + ' differ-only-by-(-0 vs 0)=' + onlySign + (firstSign !== null ? ' (first tick ' + firstSign + ')' : '') + ' other-differences=' + other + (firstOther !== null ? ' (first tick ' + firstOther + ')' : ''));
+  process.exit(0);
+}
 if (args.includes('--r12trace')) {
   const f64 = new Float64Array(1), u64 = new BigUint64Array(f64.buffer); const hx = v => { f64[0] = v; return u64[0].toString(16).padStart(16, '0'); };
   const out = R1.diag.map(d => { const o = { tick: d.tick }; for (const k of Object.keys(d.r12)) o[k] = typeof d.r12[k] === 'number' ? hx(d.r12[k]) : d.r12[k]; return o; });
@@ -179,10 +191,10 @@ const s2 = ser(R2.states);
 const qa = __dirname, ex = path.join(qa, 'expect');
 fs.writeFileSync(path.join(qa, PFX + '_state_run1.jsonl'), s1);
 fs.writeFileSync(path.join(qa, PFX + '_state_run2.jsonl'), s2);
-const ctrlsTxt = JSON.stringify(R1.ctrls) + '\n';
+const ctrlsTxt = jstr(R1.ctrls) + '\n';
 fs.writeFileSync(path.join(ex, PFX + '_ctrls.json'), ctrlsTxt);
-fs.writeFileSync(path.join(ex, PFX + '_env.json'), JSON.stringify(R1.env) + '\n');
-fs.writeFileSync(path.join(ex, PFX + '_ctrl_tail.json'), JSON.stringify(R1.tail) + '\n');
+fs.writeFileSync(path.join(ex, PFX + '_env.json'), jstr(R1.env) + '\n');
+fs.writeFileSync(path.join(ex, PFX + '_ctrl_tail.json'), jstr(R1.tail) + '\n');
 const dump = { start: { s: START_S, norm: R1.T.norm(START_S), v: START_V }, k0: 372, kGo: 360, h: H, TOTAL: R1.T.TOTAL, grip: P_grip, coverage: cov, openSeq: openSeq.join('') };
 fs.writeFileSync(path.join(ex, PFX + '_scene.json'), JSON.stringify(dump) + '\n');
 // self-check of the ctrl[N+1] rule on the REAL engine data

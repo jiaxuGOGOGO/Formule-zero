@@ -767,20 +767,23 @@ public static class MultiTickProbeV6
         // 两个窗口只在"输入文件"和"起点参数"上不同（外部输入 / 场景常数），物理代码是同一份。
         // T-024: T023_WINDOW=3 = 窗口 3（s=norm(200), v=30, t024_*）。WIN2 保留为"非窗口 1"（窗口 2 或 3），用于选 t023_ / t024_ 前缀的文件。
         string WINV = Environment.GetEnvironmentVariable("T023_WINDOW") ?? "";
-        // T-025: T023_WINDOW=4 = 窗口 4（s=norm(447), v=5, t025_*；loopGP T3 右弯 + T4 左弯，ArrowRight / ArrowLeft 同按等 hook 分支）。WIN2 仍 = "非窗口 1"。
-        bool WIN4 = WINV == "4", WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3 || WIN4;
-        string WP = WIN4 ? "t025_" : WIN3 ? "t024_" : "t023_";   // 窗口 2 / 3 / 4 的输入文件前缀
-        string WT = WIN4 ? "win4" : WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
+        // T-025: 窗口 4 = s=norm(405) v=25 右弯 T3 (t025_*)；窗口 5 = s=norm(447) v=5 (t025w5_*，上一轮误占 t025_ 的序列，改名保留)。WIN2 仍 = "非窗口 1"。
+        // T-025 第 6 条：所有输出文件统一 <TAG>_<种类>_win<N>，TAG = 本轮 T 号；窗口 1 也带 win1，不再有无窗口号的文件（t022_cs_aero.tsv 式覆盖事故的根源）。
+        const string TAG = "t025";
+        bool WIN5 = WINV == "5", WIN4 = WINV == "4", WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3 || WIN4 || WIN5;
+        string WP = WIN5 ? "t025w5_" : WIN4 ? "t025_" : WIN3 ? "t024_" : "t023_";   // 窗口 2..5 的输入文件前缀
+        string WT = WIN5 ? "win5" : WIN4 ? "win4" : WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
         string refPath = Path.Combine(qaDir, WIN2 ? WP + "state_run1.jsonl" : "t004_state_run1.jsonl");
         string ctrlPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrls.json" : "t011_ctrls.json");
         string inputPath = Path.Combine(qaDir, WIN2 ? WP + "input.jsonl" : "t004_input.jsonl");
         string envPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "env.json" : "t022_env.json");
         string tailPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrl_tail.json" : "t022_ctrl_tail.json");
         // 起点参数（场景常数，与 JS 导出脚本里的 setup() 一一对应：Object.assign(P, { s: norm(START_S), v: START_V, lat: 0, th: poseAt(s).th, ... })）
-        double START_S = WIN4 ? 447.0 : WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN4 ? 5.0 : WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
+        double START_S = WIN5 ? 447.0 : WIN4 ? 405.0 : WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN5 ? 5.0 : WIN4 ? 25.0 : WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
         string negTag = Environment.GetEnvironmentVariable("T022_NEG") ?? "";
-        string reportPath = Path.Combine(qaDir, WIN2 ? "t023_v6_" + WT + ".txt" : (negTag != "" ? "t022_v6_neg" + negTag + ".txt" : (Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "t022_v6_diag_launch.txt" : "t022_v6.txt")));
-        string winTag = WIN4 ? "T023_WINDOW=4 (s=norm(447), v=5; t025_*)" : WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
+        string diagTag = Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "_diaglaunch" : "";
+        string reportPath = Path.Combine(qaDir, TAG + "_v6_" + WT + (negTag != "" ? "_neg" + negTag : "") + diagTag + ".txt");
+        string winTag = WIN5 ? "T023_WINDOW=5 (s=norm(447), v=5; t025w5_*)" : WIN4 ? "T023_WINDOW=4 (s=norm(405), v=25; t025_*)" : WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
 
         var refLines = ReadJSONL(refPath);
         var ctrlList = ParseJsonArray(ctrlPath);
@@ -847,6 +850,7 @@ public static class MultiTickProbeV6
         int held = 0;
         int evIdx = 0;
         var aeroOut = new List<string>();
+        var ctl7 = new List<string>();   // T-025：控制器七量（u du dir steerTier ins insKey hook），每个 tick 一行，只写文件
         var r12Dump = Environment.GetEnvironmentVariable("T023_DUMP") == "1" ? new List<string>() : null;   // 诊断输出（只写文件，不影响计算）
         StepTrace = Environment.GetEnvironmentVariable("T023_STEP") == "1" ? new List<string>() : null;
 
@@ -920,6 +924,7 @@ public static class MultiTickProbeV6
                 else if (T023NEG == "lock") c.r11Lock = 0.0;
                 else if (T023NEG == "scrub1ulp") c.r12Scrub = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(c.r12Scrub) + (c.r12Scrub != 0 ? 1 : 0));
                 else if (T023NEG == "lock1ulp") c.r11Lock = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(c.r11Lock) + (c.r11Lock != 0 ? 1 : 0));
+                ctl7.Add(tick + "	" + H17(c.r12.u) + "	" + H17(c.r12.du) + "	" + c.r12.dir + "	" + H17(c.r12.steerTier) + "	" + H17(c.r12.ins) + "	" + c.r12.insKey + "	" + H17(c.r12.hook));
                 if (r12Dump != null) r12Dump.Add(tick + "\t" + H17(c.r12.u) + "\t" + H17(c.r12.hook) + "\t" + H17(c.r12.gk) + "\t" + H17(c.r12.vAhead) + "\t" + (c.r12.guard ? 1 : 0) + "\t" + H17(c.r12.ol) + "\t" + H17(c.r12.olT) + "\t" + H17(c.r11Lock) + "\t" + H17(c.r12Scrub) + "\t" + H17(c.r12GripK) + "\t" + H17(c.r12ShedK) + "\t" + H17(c.r12.axFront) + "\t" + c.r12.wallN + "\t" + c.@out + "\t" + c.kerb + "\t" + H17(c.q13.tempC) + "\t" + H17(c.q13.gripK) + "\t" + H17(c.en.E) + "\t" + H17(c.en.lapH) + "\t" + H17(c.wear) + "\t" + H17(c.v) + "\t" + H17(c.aLon));
                 c.r12HarvK = harvestK; c.hasR12HarvK = true;                     // q18_r12.js:77
                 // ---- launch (q18_r12.js:236-241, verbatim logic). r.k / r.t at the time of playerCtl(N): k = k0 + N + 1, t = k*h (bit-exact, verified 600/600)
@@ -976,9 +981,10 @@ public static class MultiTickProbeV6
         string report = sb.ToString();
         Debug.Log(report);
         File.WriteAllText(reportPath, report);
-        if (StepTrace != null) File.WriteAllLines(Path.Combine(qaDir, "t023_cs_step_" + WT + ".tsv"), StepTrace.ToArray());
-        if (r12Dump != null) File.WriteAllText(Path.Combine(qaDir, "t023_cs_r12dump_" + WT + ".tsv"), "tick\tu\thook\tgk\tvAhead\tguard\tol\tolT\tr11Lock\tr12Scrub\tr12GripK\tr12ShedK\taxFront\twallN\tout\tkerb\ttempC\tq13gripK\tenE\tlapH\twear\tv\taLon" + Environment.NewLine + string.Join(Environment.NewLine, r12Dump) + Environment.NewLine);
-        File.WriteAllText(Path.Combine(qaDir, "expect", "t024_cs_aero_" + WT + ".tsv"), "tick\tlatK\tsoon\topen\taero\tdragK\tdfCut\tdfAdd" + Environment.NewLine + string.Join(Environment.NewLine, aeroOut) + Environment.NewLine);
+        if (StepTrace != null) File.WriteAllLines(Path.Combine(qaDir, TAG + "_cs_step_" + WT + ".tsv"), StepTrace.ToArray());
+        if (r12Dump != null) File.WriteAllText(Path.Combine(qaDir, TAG + "_cs_r12dump_" + WT + ".tsv"), "tick\tu\thook\tgk\tvAhead\tguard\tol\tolT\tr11Lock\tr12Scrub\tr12GripK\tr12ShedK\taxFront\twallN\tout\tkerb\ttempC\tq13gripK\tenE\tlapH\twear\tv\taLon" + Environment.NewLine + string.Join(Environment.NewLine, r12Dump) + Environment.NewLine);
+        File.WriteAllText(Path.Combine(qaDir, "expect", TAG + "_cs_aero_" + WT + ".tsv"), "tick\tlatK\tsoon\topen\taero\tdragK\tdfCut\tdfAdd" + Environment.NewLine + string.Join(Environment.NewLine, aeroOut) + Environment.NewLine);
+        File.WriteAllText(Path.Combine(qaDir, "expect", TAG + "_cs_ctl7_" + WT + ".tsv"), "tick	u	du	dir	steerTier	ins	insKey	hook" + Environment.NewLine + string.Join(Environment.NewLine, ctl7) + Environment.NewLine);
         EditorApplication.Exit(0);
     }
 }

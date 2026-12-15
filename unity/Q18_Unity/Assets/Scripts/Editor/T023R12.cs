@@ -118,6 +118,8 @@ public static class T023R12
         public bool guard, late;        // S.guard / S.late（late 不进物理）
         public int dir;                 // q18_r12.js:90  dir = want === 0 ? 0 : -want
         public double steerTier;        // q18_inputs.js:7-13  steering(r, dir) 的返回（dir==0 时 = 0，不被使用）
+        public double ins;              // T-025 诊断：q18_r12.js:76 ins = kap ? sign(kap) : 0（只记录，不参与计算）
+        public int insKey;              // T-025 诊断：q18_r12.js:103 insKey（0/1，只记录，不参与计算）
         public int steerStart = -1, steerDir;   // q18_inputs.js:6  s.steerStart(null = -1) / s.steerDir
         public double axFront, axRear;  // c.axle7.front / rear
         public bool axFrontBroken;
@@ -155,6 +157,7 @@ public static class T023R12
         }
         else S.u += (dir * uMaxR12 * steerTier - S.u) * k;       // q18_r12.js:100（tiered 分支；:101 的 clamp 分支只在 tiered=false 时走）
         bool insKey = ins > 0 ? Ak : ins < 0 ? Dk : false;      // q18_r12.js:103
+        S.ins = ins; S.insKey = insKey ? 1 : 0;                  // T-025 诊断记录（不参与计算）
         S.hook = insKey && S.u * ins >= hookU && v > 6 ? 1 : 0;   // q18_r12.js:104
         S.r12GripK = S.hook != 0 ? kerbGripK : 0;                 // q18_r12.js:105
         // ---- T-024 分支计数（诊断）
