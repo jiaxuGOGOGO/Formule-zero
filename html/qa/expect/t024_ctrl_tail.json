@@ -1,0 +1,1 @@
+{"tick":599,"pedal":"throttle","tv":1,"r":-1,"note":"playerCtl(599) output = ctrl[600], not present in t024_ctrls.json (600 rows). captured from the real engine after the last advance."}

@@ -1,0 +1,7 @@
+{"tick":0,"type":"keydown","code":"KeyW"}
+{"tick":110,"type":"keydown","code":"ArrowLeft"}
+{"tick":170,"type":"keyup","code":"KeyW"}
+{"tick":170,"type":"keydown","code":"KeyS"}
+{"tick":190,"type":"keyup","code":"ArrowLeft"}
+{"tick":210,"type":"keyup","code":"KeyS"}
+{"tick":210,"type":"keydown","code":"KeyW"}
