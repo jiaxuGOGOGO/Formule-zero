@@ -44,6 +44,7 @@ function besideOf(r, c) {
 // run NT ticks with `events` (array of {tick,type,code}); returns stats. verbose range prints.
 function run(startS, startV, events, NT, T0, T1) {
   const { r, P } = setup(startS, startV);
+  let cushionN = 0; { const proto = Object.getPrototypeOf(r), oc = proto._cushion; proto._cushion = function () { const v0 = P.v; const rv = oc.apply(this, arguments); if (P.v !== v0) cushionN++; return rv; }; r.__restore = () => { proto._cushion = oc; }; }
   const byTick = {}; for (const e of events) (byTick[e.tick] = byTick[e.tick] || []).push(e);
   let sdPos = 0, sdNeg = 0, clipN = 0, besideN = 0, firstBeside = -1, maxRun = 0, curRun = 0, minAbsDlat = 1e9, minAbsDs = 1e9, kerbOrOut = 0;
   const per = [];
@@ -58,7 +59,7 @@ function run(startS, startV, events, NT, T0, T1) {
     }
     r.advanceToTick(r.k + 1);
   }
-  return { sdPos, sdNeg, clipN, besideN, firstBeside, maxRun, minAbsDlat, minAbsDs, endS: P.s, endV: P.v, cars: r.cars.length };
+  r.__restore(); return { cushionN, sdPos, sdNeg, clipN, besideN, firstBeside, maxRun, minAbsDlat, minAbsDs, endS: P.s, endV: P.v, cars: r.cars.length };
 }
 
 const mode = process.argv[2];
@@ -95,10 +96,10 @@ if (mode === 'layout') {
   for (const d1 of ['ArrowRight', 'ArrowLeft']) for (const a of [40, 60, 100]) for (const l1 of [10, 30]) for (const d2 of ['ArrowRight', 'ArrowLeft']) for (const b of [200, 280, 360, 440, 500, 520]) for (const l2 of [10, 30, 60]) {
     const ev = [{ tick: 0, type: 'keydown', code: 'KeyW' }, ...hold(a, a + l1, d1), ...hold(b, b + l2, d2)].sort((x, y) => x.tick - y.tick);
     const res = run(15, 0, ev, 600, -1, -1); n++;
-    out.push({ d1, a, l1, d2, b, l2, besideN: res.besideN, sdPos: res.sdPos, sdNeg: res.sdNeg, clip: res.clipN, first: res.firstBeside });
+    out.push({ d1, a, l1, d2, b, l2, cushion: res.cushionN, besideN: res.besideN, sdPos: res.sdPos, sdNeg: res.sdNeg, clip: res.clipN, first: res.firstBeside });
   }
-  console.log('combinations tried: ' + n + ' ; beside>0: ' + out.filter(x => x.besideN > 0).length + ' ; with BOTH sd signs >=3 ticks: ' + out.filter(x => x.sdPos >= 3 && x.sdNeg >= 3).length + ' ; with sdNeg>0: ' + out.filter(x => x.sdNeg > 0).length + ' ; with clip>0: ' + out.filter(x => x.clip > 0).length);
-  out.sort((x, y) => Math.min(y.sdPos, y.sdNeg) - Math.min(x.sdPos, x.sdNeg) || y.besideN - x.besideN);
+  console.log('combinations tried: ' + n + ' ; beside>0: ' + out.filter(x => x.besideN > 0).length + ' ; with BOTH sd signs >=3 ticks: ' + out.filter(x => x.sdPos >= 3 && x.sdNeg >= 3).length + ' ; with sdNeg>0: ' + out.filter(x => x.sdNeg > 0).length + ' ; with clip>0: ' + out.filter(x => x.clip > 0).length + ' ; beside>=10 AND cushion==0: ' + out.filter(x => x.besideN >= 10 && x.cushion === 0).length + ' ; cushion>0: ' + out.filter(x => x.cushion > 0).length);
+  out.sort((x, y) => (y.besideN >= 10 && y.cushion === 0) - (x.besideN >= 10 && x.cushion === 0) || Math.min(y.sdPos, y.sdNeg) - Math.min(x.sdPos, x.sdNeg) || y.besideN - x.besideN);
   for (const x of out.slice(0, 6)) console.log(JSON.stringify(x));
   fs.writeFileSync(path.join(__dirname, 't026_scan2_out.json'), JSON.stringify({ n, top: out.slice(0, 40) }) + '\n');
 } else console.log('usage: layout | run <file> [T0 T1] | scan | scan2');

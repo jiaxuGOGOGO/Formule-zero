@@ -80,7 +80,7 @@ add('xDfCutBase', 'V6', R12.xDfCut, 'M2.Q18R12.xDfCut');
 for (const k of ['harvestS', 'harvestK', 'runoffDecel']) add(k, 'V6', R12[k], 'M2.Q18R12.' + k);
 for (const k of ['launchWinS', 'launchBoostS', 'launchBoostK', 'jumpPenS']) add(k, 'V6', R11[k], 'M2.Q18R11.' + k);
 add('h (dt)', 'V6', M2.TIME.h_s, 'M2.TIME.h_s');
-for (const k of ['cornerK0', 'cornerK1', 'cornerR0', 'cornerR1', 'gripLo', 'gripHi', 'axleBrokenK', 'axleWearK', 'laneFrac', 'relaxRate', 'hookU', 'kerbGripK', 'brakeUse', 'fastR', 'heatShedS', 'wallM', 'wallDecel', 'wallVFloor', 'wallYawK', 'towLoM', 'towHiM', 'towLatM'])   // T-025: tow* = q18_r12.js:96 soft tow attraction
+for (const k of ['cornerK0', 'cornerK1', 'cornerR0', 'cornerR1', 'gripLo', 'gripHi', 'axleBrokenK', 'axleWearK', 'laneFrac', 'relaxRate', 'hookU', 'kerbGripK', 'brakeUse', 'fastR', 'heatShedS', 'wallM', 'wallDecel', 'wallVFloor', 'wallYawK', 'towLoM', 'towHiM', 'towLatM', 'besideM', 'besideGapM', 'besidePredS'])   // T-025: tow* = q18_r12.js:96 soft tow attraction; T-026: beside* = q18_r12.js:81/:97
   add(k, 'T023R12', R12[k], 'M2.Q18R12.' + k);
 add('uMaxR12', 'T023R12', R12.uMax, 'M2.Q18R12.uMax');
 add('R11_uMax', 'T023R12', R11.uMax, 'M2.Q18R11.uMax');

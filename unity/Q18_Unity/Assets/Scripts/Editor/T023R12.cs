@@ -38,6 +38,7 @@ public static class T023R12
     public static readonly double R11_uMax = T024Consts.Get("R11_uMax");     // config.js:798  envelopes() 用 A().uMax（Q18R11）
     public static readonly double kapSmoothM = T024Consts.Get("kapSmoothM");
     public static readonly double towLoM = T024Consts.Get("towLoM"), towHiM = T024Consts.Get("towHiM"), towLatM = T024Consts.Get("towLatM");   // T-025: config.js:824, q18_r12.js:96 soft tow attraction
+    public static readonly double besideM = T024Consts.Get("besideM"), besideGapM = T024Consts.Get("besideGapM"), besidePredS = T024Consts.Get("besidePredS");   // T-026: config.js:818, q18_r12.js:81 / :97 beside
     public static readonly double duRate = T024Consts.Get("duRate"), duEase = T024Consts.Get("duEase");   // config.js:798 Q18R11（q18_r12.js:92 的 C = A() = Q18R11）
     // Q18L12.old（config.js:836）：T-004 spec 没有 q18_ol13 键 -> legacy 'old'（真引擎实测 L12of = old，见 t023_probe_ol.cjs）
     public static readonly double olK0 = T024Consts.Get("olK0"), olSpan = T024Consts.Get("olSpan"), tauUp = T024Consts.Get("tauUp"), tauDn = T024Consts.Get("tauDn"), steerCut = T024Consts.Get("steerCut"), steerRampS = T024Consts.Get("steerRampS"), gripLock = T024Consts.Get("gripLock"), scrubMax = T024Consts.Get("scrubMax"), scrubVLo = T024Consts.Get("scrubVLo");
@@ -141,11 +142,24 @@ public static class T023R12
     /// <summary>T-025 诊断：tow 分支（q18_r12.js:96）被执行的 tick 数（只计数，不影响计算）。</summary>
     public static int TowBranchTicks;
 
+    /// <summary>T-026：别的车（环境量）。q18_r12.js:80-81 只用 o.s / o.lat / o.latV（pit / crash 的车真引擎已跳过，导出时不含）。</summary>
+    public struct Rival { public double s, lat, latV; }
+    /// <summary>T-026 诊断：beside 分支（q18_r12.js:97）被执行的 tick 数；其中玩家在旁车左侧（sd=+1）/ 右侧（sd=-1）的 tick 数；旁车 latV 超过 ±4 被夹紧的 tick 数。只计数，不影响计算。</summary>
+    public static int BesideTicks, BesideSdPos, BesideSdNeg, BesideClipTicks;
+    /// <summary>T-026 诊断：C# 自己选出的 beside 车在 rivals 数组里的下标（-1 = 无），供和真引擎的 jsId 做校验。</summary>
+    public static int LastBesideIdx = -1;
+    /// <summary>T-026 负对照开关：环境变量 T026_NOBESIDE=1 时不执行 beside 分支（只用于证明这条分支在比对里"有牙齿"；默认关）。</summary>
+    public static readonly bool NoBeside = Environment.GetEnvironmentVariable("T026_NOBESIDE") == "1";
+    /// <summary>q18_r12.js sgap(T, a, b)：a→b 的有符号弧长，落在 (-L/2, L/2]。</summary>
+    public static double SGap(double a, double b) { double L = T022Track.TOTAL, g = b - a; g = ((g % L) + L) % L; return g > L / 2 ? g - L : g; }
+
     /// <param name="hasAhead">q18_r12.js:80-82 的 `ahead`（最近的前车，0 &lt; g &lt; 60）是否存在。**环境量**：别的车的位置由真引擎导出（expect/t025_tow_win&lt;N&gt;.json），C# 没有对手车模型。</param>
     /// <param name="aheadG">ahead.g（前车与玩家的 s 间距）</param>
     /// <param name="aheadLat">ahead.o.lat（前车横向位置）</param>
     /// <param name="cLat">玩家自己的 c.lat（C# 自算）</param>
-    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk, bool hasAhead = false, double aheadG = 0, double aheadLat = 0, double cLat = 0)
+    /// <param name="rivals">T-026：别的车（pit / crash 的已由真引擎导出时剔除）的 s / lat / latV，**环境量**（expect/t026_beside_win&lt;N&gt;.json）。null = 没有别的车。
+    /// beside 的选择（q18_r12.js:80-81）完全在 C# 里做：g = sgap(c.s, o.s)，|g| &lt; besideM 且 |o.lat - c.lat| &lt; 3.2，取 |g| 最小者；c.s / c.lat 是 C# 自己的状态。</param>
+    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk, bool hasAhead = false, double aheadG = 0, double aheadLat = 0, double cLat = 0, Rival[] rivals = null)
     {
         double uE = T022Track.HW - halfW;                       // r12: uE = T.HW - half（注意：不乘 uMax）
         double kap = T022Track.KapAt(c_s), ins = kap != 0 ? Math.Sign(kap) : 0;
@@ -162,8 +176,27 @@ public static class T023R12
             double tgt = ins * laneFrac * uE;                   // q18_r12.js:95 natural line
             // q18_r12.js:96 soft tow attraction：直道上前方 [towLoM, towHiM] 内有车且横向差 < towLatM 时，目标横向位置牵向前车。
             // T-025 起：ahead 是环境量（真引擎导出）。窗口 1 场上有 5 辆 AI（AI-5 在前方约 15 m、lat=1.6），tow 条件在 355/600 tick 成立；窗口 2~5 前方 60 m 内无车。
-            // `beside`（:97，besideM=4.5 内且横向差 < 3.2 的旁车）五个窗口全程 0 tick 触发，**没有移植**。
             if (ins == 0 && hasAhead && aheadG >= towLoM && aheadG <= towHiM && Math.Abs(aheadLat - cLat) < towLatM) { tgt = Clamp(aheadLat, -laneFrac * uE, laneFrac * uE); TowBranchTicks++; }
+            // q18_r12.js:97 beside（T-026 移植；T-025 之前五个窗口全程 0 tick 触发所以没有移植）：旁车在 besideM 内、横向差 < 3.2 时，目标被推到旁车（含 latV 预测）的外侧一个车身 + besideGapM。
+            // 选车（:80-81）：|g| 最小者，同值取先出现者（严格 < 才替换，与 JS 一致）。
+            if (rivals != null && !NoBeside)   // NoBeside = 负对照开关（T026_NOBESIDE=1，默认关）：关掉 beside 分支，预期 beside 窗口的 u / 21 列出现差异
+            {
+                int bi = -1; double bg = 0;
+                for (int i = 0; i < rivals.Length; i++)
+                {
+                    double g = SGap(c_s, rivals[i].s);
+                    if (Math.Abs(g) < besideM && Math.Abs(rivals[i].lat - cLat) < 3.2 && (bi < 0 || Math.Abs(g) < Math.Abs(bg))) { bi = i; bg = g; }
+                }
+                LastBesideIdx = bi;
+                if (bi >= 0)
+                {
+                    double oLat = rivals[bi].lat, oLatV = rivals[bi].latV;
+                    double oL = oLat + Clamp(oLatV, -4.0, 4.0) * besidePredS;      // JS: o.lat + clamp(o.latV || 0, -4, 4) * D.besidePredS（latV 缺省 = 0，导出时已补 0）
+                    double sd = cLat >= oLat ? 1.0 : -1.0, lim = oL + sd * (2 * halfW + besideGapM);
+                    tgt = sd > 0 ? Math.Max(tgt, lim) : Math.Min(tgt, lim);
+                    BesideTicks++; if (sd > 0) BesideSdPos++; else BesideSdNeg++; if (Math.Abs(oLatV) > 4.0) BesideClipTicks++;
+                }
+            }
             double tu = Clamp(tgt / uE, -uMaxR12, uMaxR12), step = relaxRate * h, du = tu - S.u;
             S.u = Math.Abs(du) <= step ? tu : S.u + Math.Sign(du) * step;
         }

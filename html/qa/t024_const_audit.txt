@@ -134,6 +134,9 @@
 | towLoM | T023R12 | `T024Consts.Get("towLoM")` | 4024000000000000 | 4024000000000000 | M2.Q18R12.towLoM | 读真引擎位模式（t024_consts.json） |
 | towHiM | T023R12 | `T024Consts.Get("towHiM")` | 4049000000000000 | 4049000000000000 | M2.Q18R12.towHiM | 读真引擎位模式（t024_consts.json） |
 | towLatM | T023R12 | `T024Consts.Get("towLatM")` | 3ff999999999999a | 3ff999999999999a | M2.Q18R12.towLatM | 读真引擎位模式（t024_consts.json） |
+| besideM | T023R12 | `T024Consts.Get("besideM")` | 4012000000000000 | 4012000000000000 | M2.Q18R12.besideM | 读真引擎位模式（t024_consts.json） |
+| besideGapM | T023R12 | `T024Consts.Get("besideGapM")` | 3fd851eb851eb852 | 3fd851eb851eb852 | M2.Q18R12.besideGapM | 读真引擎位模式（t024_consts.json） |
+| besidePredS | T023R12 | `T024Consts.Get("besidePredS")` | 3fd999999999999a | 3fd999999999999a | M2.Q18R12.besidePredS | 读真引擎位模式（t024_consts.json） |
 | uMaxR12 | T023R12 | `T024Consts.Get("uMaxR12")` | 3fea3d70a3d70a3d | 3fea3d70a3d70a3d | M2.Q18R12.uMax | 读真引擎位模式（t024_consts.json） |
 | R11_uMax | T023R12 | `T024Consts.Get("R11_uMax")` | 3fed70a3d70a3d71 | 3fed70a3d70a3d71 | M2.Q18R11.uMax | 读真引擎位模式（t024_consts.json） |
 | kapSmoothM | T023R12 | `T024Consts.Get("kapSmoothM")` | 4018000000000000 | 4018000000000000 | M2.Q18R12.kapSmoothM | 读真引擎位模式（t024_consts.json） |
@@ -162,4 +165,4 @@
 | HW | T022Track | `T024Consts.Get("HW")` | 4010cccccccccccd | 4010cccccccccccd | r.T.HW | 读真引擎位模式（t024_consts.json） |
 | KERB_W | T022Track | `T024Consts.Get("KERB_W")` | 3fe0000000000000 | 3fe0000000000000 | track.js:348 KERB_W | 读真引擎位模式（t024_consts.json） |
 
-合计 157 项：十进制字面量且同 0；差 0；读位模式且同 4；读位模式但不同 0；读 t024_consts.json 152；未解析 0。
+合计 160 项：十进制字面量且同 0；差 0；读位模式且同 4；读位模式但不同 0；读 t024_consts.json 155；未解析 0。

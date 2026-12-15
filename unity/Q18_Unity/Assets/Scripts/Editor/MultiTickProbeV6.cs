@@ -771,26 +771,31 @@ public static class MultiTickProbeV6
         // T-025: 窗口 4 = s=norm(405) v=25 右弯 T3 (t025_*)；窗口 5 = s=norm(447) v=5 (t025w5_*，上一轮误占 t025_ 的序列，改名保留)。WIN2 仍 = "非窗口 1"。
         // T-025 第 6 条：所有输出文件统一 <TAG>_<种类>_win<N>，TAG = 本轮 T 号；窗口 1 也带 win1，不再有无窗口号的文件（t022_cs_aero.tsv 式覆盖事故的根源）。
         const string TAG = "t025";
-        bool WIN5 = WINV == "5", WIN4 = WINV == "4", WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3 || WIN4 || WIN5;
-        string WP = WIN5 ? "t025w5_" : WIN4 ? "t025_" : WIN3 ? "t024_" : "t023_";   // 窗口 2..5 的输入文件前缀
-        string WT = WIN5 ? "win5" : WIN4 ? "win4" : WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
+        // T-026: 窗口 6 = beside（T-004 场景 s=norm(15) v=0 完整 6 车，t026w6_*）；窗口 7 = 弯内 A+D（s=norm(210) v=22，t026w7_*）。
+        bool WIN7 = WINV == "7", WIN6 = WINV == "6", WIN5 = WINV == "5", WIN4 = WINV == "4", WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3 || WIN4 || WIN5 || WIN6 || WIN7;
+        string WP = WIN7 ? "t026w7_" : WIN6 ? "t026w6_" : WIN5 ? "t025w5_" : WIN4 ? "t025_" : WIN3 ? "t024_" : "t023_";   // 窗口 2..7 的输入文件前缀（窗口 6 的起点与窗口 1 相同，但参考文件按窗口 2..7 的规则命名）
+        string WT = WIN7 ? "win7" : WIN6 ? "win6" : WIN5 ? "win5" : WIN4 ? "win4" : WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
         string refPath = Path.Combine(qaDir, WIN2 ? WP + "state_run1.jsonl" : "t004_state_run1.jsonl");
         string ctrlPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrls.json" : "t011_ctrls.json");
         string inputPath = Path.Combine(qaDir, WIN2 ? WP + "input.jsonl" : "t004_input.jsonl");
         string envPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "env.json" : "t022_env.json");
         string tailPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrl_tail.json" : "t022_ctrl_tail.json");
         // 起点参数（场景常数，与 JS 导出脚本里的 setup() 一一对应：Object.assign(P, { s: norm(START_S), v: START_V, lat: 0, th: poseAt(s).th, ... })）
-        double START_S = WIN5 ? 447.0 : WIN4 ? 405.0 : WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN5 ? 5.0 : WIN4 ? 25.0 : WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
+        double START_S = WIN7 ? 210.0 : WIN6 ? 15.0 : WIN5 ? 447.0 : WIN4 ? 405.0 : WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN7 ? 22.0 : WIN6 ? 0.0 : WIN5 ? 5.0 : WIN4 ? 25.0 : WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
         string negTag = Environment.GetEnvironmentVariable("T022_NEG") ?? "";
         string diagTag = Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "_diaglaunch" : "";
         string reportPath = Path.Combine(qaDir, TAG + "_v6_" + WT + (negTag != "" ? "_neg" + negTag : "") + diagTag + ".txt");
-        string winTag = WIN5 ? "T023_WINDOW=5 (s=norm(447), v=5; t025w5_*)" : WIN4 ? "T023_WINDOW=4 (s=norm(405), v=25; t025_*)" : WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
+        string winTag = WIN7 ? "T023_WINDOW=7 (s=norm(210), v=22, in-corner A+D; t026w7_*)" : WIN6 ? "T023_WINDOW=6 (s=norm(15), v=0, 6 cars, beside; t026w6_*)" : WIN5 ? "T023_WINDOW=5 (s=norm(447), v=5; t025w5_*)" : WIN4 ? "T023_WINDOW=4 (s=norm(405), v=25; t025_*)" : WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
 
         var refLines = ReadJSONL(refPath);
         var ctrlList = ParseJsonArray(ctrlPath);
         var envList = ParseJsonArray(envPath);
         // T-025: q18_r12.js:80-82 的 `ahead`（最近的前车）是环境量，真引擎导出（t025_tow_dump.cjs）；C# 没有对手车模型。has / g(hex) / lat(hex)
         var towList = ParseJsonArray(Path.Combine(qaDir, "expect", "t025_tow_win" + WT.Substring(3) + ".json"));
+        // T-026: q18_r12.js:79-83 / :97 beside 用的"别的车"（真引擎在 playerCtl 执行瞬间导出的 s / lat / latV，hex）。C# 自己用 c.s / c.lat 算 g、筛选、选最近的车。
+        //        jsId = 真引擎选出的 beside 车 id，**只用于校验 C# 的选择**，不进计算。
+        var besideList = ParseJsonArray(Path.Combine(qaDir, "expect", "t026_beside_win" + WT.Substring(3) + ".json"));
+        int besideIdMismatch = 0, besideIdChecked = 0;
         var ctrls = new List<Ctrl>();
         for (int i = 0; i < ctrlList.Count; i++) ctrls.Add(ParseCtrl(ctrlList[i]));
         int tickCount = Math.Min(refLines.Count, ctrls.Count);
@@ -918,8 +923,12 @@ public static class MultiTickProbeV6
                 c.r11Runoff = runoffDecel * Clamp((v - 3.0) / 6.0, 0.0, 1.0);    // q18_r12.js:240
                 // ---- T-023: R12 控制器替物理准备好的系数（边界规则：必须自算）。顺序同 q18_r12.js：hook(:103-105) -> envelope/over/ol(:120-212) -> ShedK(:228)
                 //      输入全部是 C# 自己的状态 + 键 + 场景常数；踏板 / 转向仍读 ctrl。
+                var bl = (List<object>)besideList[tick]["cars"]; var rivals = new T023R12.Rival[bl.Count];
+                for (int bi = 0; bi < bl.Count; bi++) { var bo = (Dictionary<string, object>)bl[bi]; rivals[bi] = new T023R12.Rival { s = HexD(GetS(bo, "s")), lat = HexD(GetS(bo, "lat")), latV = HexD(GetS(bo, "latV")) }; }
                 T023R12.StepULaneAndHook(c.r12, c.s, v, dt, (held & 4) != 0, (held & 8) != 0, K0_SETUP_END + tick + 1,
-                    GetD(towList[tick], "has") != 0, HexD(GetS(towList[tick], "g")), HexD(GetS(towList[tick], "lat")), c.lat);   // rk = r.k 在 playerCtl(N) 时 = k0 + N + 1
+                    GetD(towList[tick], "has") != 0, HexD(GetS(towList[tick], "g")), HexD(GetS(towList[tick], "lat")), c.lat, rivals);   // rk = r.k 在 playerCtl(N) 时 = k0 + N + 1
+                { string jsId = GetS(besideList[tick], "jsId"); string csId = T023R12.LastBesideIdx >= 0 ? GetS((Dictionary<string, object>)bl[T023R12.LastBesideIdx], "id") : "";
+                  besideIdChecked++; if (jsId != csId) { besideIdMismatch++; if (besideIdMismatch <= 3) Debug.LogWarning("beside id mismatch @tick " + tick + ": js='" + jsId + "' cs='" + csId + "'"); } }
                 T023R12.StepOverload(c.r12, c.s, v, c.mu, c.q13.gripK, dt, W, Sk, false);
                 T023R12.StepShed(c.r12, Sk);
                 c.r12GripK = c.r12.r12GripK; c.r11Lock = c.r12.r11Lock; c.r12Scrub = c.r12.r12Scrub; c.r12ShedK = c.r12.r12ShedK;
@@ -982,6 +991,8 @@ public static class MultiTickProbeV6
         sb.AppendLine();
         for (int hb = 0; hb < T023R12.HookBr.Length; hb++) sb.AppendLine("hook-branch[" + hb.ToString("00") + "] " + T023R12.HookBrNames[hb] + ": " + T023R12.HookBr[hb] + " tick");
         sb.AppendLine("tow branch (q18_r12.js:96) executed: " + T023R12.TowBranchTicks + " tick   (ahead = environment input, t025_tow_win" + WT.Substring(3) + ".json)");
+        sb.AppendLine("beside branch (q18_r12.js:97) executed: " + T023R12.BesideTicks + " tick   (sd=+1 player left of rival: " + T023R12.BesideSdPos + ", sd=-1: " + T023R12.BesideSdNeg + ", rival latV clamped at +-4: " + T023R12.BesideClipTicks + "; rivals = environment input, t026_beside_win" + WT.Substring(3) + ".json)");
+        sb.AppendLine("beside car chosen by C# vs real engine id: checked " + besideIdChecked + " tick, mismatch " + besideIdMismatch);
         sb.AppendLine("libm fallback counters: expm1=" + LibmExpm1.FallbackCount + " sincos=" + LibmSinCos.FallbackCount + " exactParse=" + T022Num.FallbackCount);
         string report = sb.ToString();
         Debug.Log(report);

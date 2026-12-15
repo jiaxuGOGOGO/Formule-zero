@@ -53,4 +53,6 @@ hook-branch[13] steerTier=0.45: 18 tick
 hook-branch[14] steerTier=0.72: 31 tick
 hook-branch[15] steerTier=1: 71 tick
 tow branch (q18_r12.js:96) executed: 331 tick   (ahead = environment input, t025_tow_win1.json)
+beside branch (q18_r12.js:97) executed: 0 tick   (sd=+1 player left of rival: 0, sd=-1: 0, rival latV clamped at +-4: 0; rivals = environment input, t026_beside_win1.json)
+beside car chosen by C# vs real engine id: checked 594 tick, mismatch 0
 libm fallback counters: expm1=0 sincos=0 exactParse=0
