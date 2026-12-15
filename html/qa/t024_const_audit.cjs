@@ -22,6 +22,22 @@ while (r.phase !== 'RUNNING') r.advanceToTick(r.k + 1);
 for (let i = 0; i < 12; i++) r.advanceToTick(r.k + 1);
 const f64 = new Float64Array(1), u64 = new BigUint64Array(f64.buffer);
 const H = v => { f64[0] = v; return u64[0].toString(16).padStart(16, '0'); };
+
+// ---- T-025 第 5 条：自校验元数据（t024_consts.json 的 `_` 前缀键；C# T024Consts.Load() 与 `--check` 共用同一套定义）
+// 指纹只覆盖"取值闭包"：tests/load.js 加载的模块 + q12_strategy.js（审计脚本自己 require）+ app.js（只读 Q11_QUICK_SPEC 文本）+ driver.js / load.js / 本脚本。
+// build_info.js 每次构建都会变（构建号 / 时间），不影响常数，排除。哈希对"去 BOM、\r\n/\r -> \n"之后的文本算，所以工作区是 CRLF 还是 LF 都一样。
+const crypto = require('crypto');
+const REPO = path.resolve(ROOT, '..');
+const SRC_FILES = ['html/src/arbiter.js', 'html/src/q18_modes.js', 'html/src/q18_inputs.js']
+  .concat(['config', 'q17_tune', 'q13_tyres', 'q13_pit', 'q14_balance', 'track', 'sim', 'weather2', 'ai', 'shadow13', 'raceline', 'q11_duel', 'q18_r7', 'q18_r11', 'q18_r12', 'replay', 'camera', 'insight'].map(n => 'html/src/' + n + '.js'))
+  .concat(['html/src/q12_strategy.js', 'html/src/app.js', 'html/tests/driver.js', 'html/tests/load.js', 'html/qa/t024_const_audit.cjs']);
+const sha256 = s => crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+const normText = s => s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+const fileSha = rel => sha256(normText(fs.readFileSync(path.join(REPO, rel), 'utf8')));
+const manifestOf = () => SRC_FILES.slice().sort().map(p => p + ':' + fileSha(p)).join(';');
+const valsSha = o => sha256(Object.keys(o).filter(k => !k.startsWith('_')).sort().map(k => k + '=' + o[k]).join('\n') + '\n');
+const specSha = () => sha256(JSON.stringify({ driver: 'D2', seed: 42, track: 'loopGP', laps: 8, q: 'Q11_QUICK_SPEC+flags(see script)' }) + '|Q17_CANDIDATE=' + (process.env.Q17_CANDIDATE || '') + '|node=' + process.version);
+const META_SCHEMA = 't024-consts/2';
 const Pp = P.P, q = P.q13Tyre, R11 = M2.Q18R11, R12 = M2.Q18R12, R9 = M2.Q18R9, L12 = M2.Q18L12.old, A7 = M2.axle7Rules;
 const base17 = P.q14Balance ? P.q14Balance.baseDownforce17 : Pp.downforce_k;
 
@@ -124,8 +140,29 @@ const out = ['# T-024 常数位模式审计（真引擎运行时 vs C# 写法）
   '| C# 名 | 文件 | C# 写法 | C# hex | 真引擎 hex | 真引擎出处 | 判定 |', '|---|---|---|---|---|---|---|'];
 for (const x of rows) out.push('| ' + x.n + ' | ' + x.file + ' | `' + x.csRaw + '` | ' + x.csHex + ' | ' + x.eng + ' | ' + x.src + ' | ' + x.status + ' |');
 out.push('', '合计 ' + rows.length + ' 项：十进制字面量且同 ' + nSame + '；差 ' + nDiff + '；读位模式且同 ' + nBitsSame + '；读位模式但不同 ' + nBitsBad + '；读 t024_consts.json ' + nGetSame + '；未解析 ' + nMiss + '。');
-console.log(out.join('\n'));
+if (!process.argv.includes('--check')) console.log(out.join('\n'));   // --check stays quiet: only the CHECK lines below
 if (process.argv.includes('--write')) {
   fs.writeFileSync(path.join(__dirname, BEFORE ? 't024_const_audit_before.txt' : 't024_const_audit.txt'), out.join('\n') + '\n');
-  if (!BEFORE) { const o = {}; for (const t of T) o[t.n] = H(t.v); fs.writeFileSync(path.join(__dirname, 'expect', 't024_consts.json'), JSON.stringify(o, null, 1) + '\n'); }
+  if (!BEFORE) { const vals = {}; for (const t of T) vals[t.n] = H(t.v);
+    const meta = { _schema: META_SCHEMA, _count: String(T.length), _node: process.version, _spec_sha256: specSha(), _src_manifest: manifestOf(), _vals_sha256: valsSha(vals) };
+    fs.writeFileSync(path.join(__dirname, 'expect', 't024_consts.json'), JSON.stringify(Object.assign(meta, vals), null, 1) + '\n'); }
+}
+// ---- T-025 第 5 条：--check。真引擎现算全部常数，与 json 逐项（位模式）比对，再校验元数据；任何不一致 exit 1；不写任何文件。
+if (process.argv.includes('--check')) {
+  const jp = path.join(__dirname, 'expect', 't024_consts.json'); const bad = [];
+  let J; try { J = JSON.parse(fs.readFileSync(jp, 'utf8')); } catch (e) { console.error('CHECK FAIL: cannot read ' + jp + ': ' + e.message); process.exit(1); }
+  const eng = {}; for (const t of T) eng[t.n] = H(t.v);
+  const jk = Object.keys(J).filter(k => !k.startsWith('_'));
+  for (const k of Object.keys(eng)) { if (!(k in J)) bad.push('missing in json: ' + k); else if (J[k] !== eng[k]) bad.push('value differs: ' + k + ' json=' + J[k] + ' engine=' + eng[k]); }
+  for (const k of jk) if (!(k in eng)) bad.push('extra in json (engine has no such constant): ' + k);
+  if (J._schema !== META_SCHEMA) bad.push('_schema ' + J._schema + ' != ' + META_SCHEMA);
+  if (J._count !== String(T.length)) bad.push('_count ' + J._count + ' != ' + T.length);
+  if (J._vals_sha256 !== valsSha(J)) bad.push('_vals_sha256 does not match the json values (hand-edited?)');
+  if (J._src_manifest !== manifestOf()) { const a = new Map((J._src_manifest || '').split(';').map(x => x.split(':'))), b = new Map(manifestOf().split(';').map(x => x.split(':')));
+    for (const [p, h] of b) if (a.get(p) !== h) bad.push('source file changed since --write: ' + p);
+    for (const p of a.keys()) if (!b.has(p)) bad.push('manifest lists a file the checker does not know: ' + p); }
+  if (J._spec_sha256 !== specSha()) bad.push('_spec_sha256 differs (Q17_CANDIDATE / node version / spec changed)');
+  console.log('CHECK: engine constants=' + T.length + ' json constants=' + jk.length + ' mismatches=' + bad.length);
+  for (const b of bad.slice(0, 40)) console.log('  ' + b);
+  process.exit(bad.length ? 1 : 0);
 }
