@@ -1,0 +1,35 @@
+=== T-022 MultiTickProbeV6: aero self-computed, no per-tick feeding ===
+Numbering: ref tick=N row = output of the (N+1)-th advanceToTick. Every tick below is ref's N.
+Compare set = ref 21 columns: x y th delta v s lat out wear beta slip mu aLat aLon gripUse ur deploy pedal ctrlR enE spin   TOL=0 (Int64 bit compare)
+External inputs = ctrl(t011_ctrls.json) + environment(draft, r7Tow: t022_env.json) + key events(t004_input.jsonl). Everything else computed in C#.
+libm: expm1=True v8hypot=True exactParse=True
+track: TOTAL=762.3429575151174 N=763
+
+--- FIRST DIVERGENCE (ref tick N = (N+1)-th advanceToTick) ---
+tick 6 pedal: C#=coast ref=throttle
+
+TOTAL: 600 ticks x 21 columns, fails=7841
+--- BIT-EXACT per column (ref tick N numbering): ticks differing / first ---
+       x:  593 / 600  maxUlp=569435673424894  tick 7 field x: C#=15.000491666666667 [402e0040719881fb]  ref=15.000518464316201 [402e0043f4c69080]  diff=-2.680E-005  ulp=15085735557
+       y:  570 / 600  maxUlp=9182536235265999354  tick 30 field y: C#=2.3438182633863815E-07 [3e8f754c58e16bf5]  ref=2.621492477711223E-07 [3e9197b095a4f578]  diff=-2.777E-008  ulp=600763864942979
+      th:  570 / 600  maxUlp=9142798653959358058  tick 30 field th: C#=2.079801485150473E-05 [3ef5ceecb29f4862]  ref=2.199551955654155E-05 [3ef71060982ea936]  diff=-1.198E-006  ulp=353441005134036
+   delta:    0 / 600  maxUlp=0  
+       v:  593 / 600  maxUlp=944309368592648  tick 7 field v: C#=0.059 [3fae353f7ced9168]  ref=0.062215717944229185 [3fafdabd13bc394e]  diff=-3.216E-003  ulp=463433796331494
+       s:  593 / 600  maxUlp=565277111116872  tick 7 field s: C#=15.500491666666676 [402f004071988200]  ref=15.500518464316201 [402f0043f4c69080]  diff=-2.680E-005  ulp=15085735552
+     lat:  570 / 600  maxUlp=9182658977924654066  tick 30 field lat: C#=1.0633389251341308E-05 [3ee64cc1e3fc0d64]  ref=1.1259909025155107E-05 [3ee79d1e1cd3d415]  diff=-6.265E-007  ulp=369831997589169
+     out:    0 / 600  maxUlp=0  
+    wear:  593 / 600  maxUlp=1246314158725110  tick 7 field wear: C#=5.4176216318206096E-08 [3e6d15ec273efc00]  ref=5.7801250085710856E-08 [3e6f0824b0b1f2e5]  diff=-3.625E-009  ulp=547799614813925
+    beta:  570 / 600  maxUlp=4573518144881382526  tick 30 field beta: C#=0 [0000000000000000]  ref=8.4702793767844588E-07 [3eac6bea22100897]  diff=-8.470E-007  ulp=4516103179683760279
+    slip:    0 / 600  maxUlp=0  
+      mu:  592 / 600  maxUlp=723213707312373  tick 8 field mu: C#=9.3207660555746266 [4022a43b72ccb84a]  ref=9.32077892263494 [4022a43d228bed26]  diff=-1.287E-005  ulp=7243511004
+    aLat:  570 / 600  maxUlp=9177563262171899962  tick 30 field aLat: C#=0.0031004009677243218 [3f6966031858fcc3]  ref=0.0034669035316545311 [3f6c669fa92dd19b]  diff=-3.665E-004  ulp=845097374897368
+    aLon:  593 / 600  maxUlp=1806960028677976  tick 7 field aLon: C#=7.08 [401c51eb851eb852]  ref=7.465886153307502 [401ddd11428075b9]  diff=-3.859E-001  ulp=434469184060775
+ gripUse:  593 / 600  maxUlp=1267562207177375  tick 7 field gripUse: C#=0.75948568612719969 [3fe84db4ecf64944]  ref=0.80815384615384611 [3fe9dc65746bc19d]  diff=-4.867E-002  ulp=438363814721625
+      ur:  593 / 600  maxUlp=1510422785526426  tick 7 field ur: C#=0.96797195290721538 [3feef9a05125d0d5]  ref=1.03 [3ff07ae147ae147b]  diff=-6.203E-002  ulp=423590990726054
+  deploy:    0 / 600  maxUlp=0  
+   pedal:    4 / 600  maxUlp=0  tick 6 pedal: C#=coast ref=throttle
+   ctrlR:    5 / 600  maxUlp=9214364837600034816  tick 29 field ctrlR: C#=0 [0000000000000000]  ref=1 [3ff0000000000000]  diff=-1.000E+000  ulp=4607182418800017408
+     enE:  239 / 600  maxUlp=79238860277017  tick 361 field enE: C#=277.50936190644643 [4071582658aba040]  ref=277.50998185235755 [40715828e2bb16de]  diff=-6.199E-004  ulp=10906203806
+    spin:    0 / 600  maxUlp=0  
+
+libm fallback counters: expm1=0 exactParse=0

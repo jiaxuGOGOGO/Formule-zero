@@ -1,0 +1,17 @@
+after construct: phase=COUNTDOWN k=0 t=0 kGo=360
+phase RUNNING: k=360 t=3 kGo=360
+after 12 extra: k=372 t=3.1   (setup() 结束，tick 0 的 keydown 在此之后)
+launch: {"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}
+k0(setup end)=372 kGo=360 h=0.008333333333333333 launchBoostK=1.25 launchWinS=0.35 launchBoostS=1.5 jumpPenS=0.25
+tick 0..9 launch record:
+{"tick":0,"kBefore":372,"tBefore":3.1,"kAfter":373,"tAfter":3.1083333333333334,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":1,"kBefore":373,"tBefore":3.1083333333333334,"kAfter":374,"tAfter":3.1166666666666667,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":2,"kBefore":374,"tBefore":3.1166666666666667,"kAfter":375,"tAfter":3.125,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":3,"kBefore":375,"tBefore":3.125,"kAfter":376,"tAfter":3.1333333333333333,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":4,"kBefore":376,"tBefore":3.1333333333333333,"kAfter":377,"tAfter":3.1416666666666666,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":5,"kBefore":377,"tBefore":3.1416666666666666,"kAfter":378,"tAfter":3.15,"L":{"kGo":360,"armed":true,"bite":null,"jump":false,"boostUntil":0}}
+{"tick":6,"kBefore":378,"tBefore":3.15,"kAfter":379,"tAfter":3.158333333333333,"launchNow":1.25,"L":{"kGo":360,"armed":false,"bite":true,"jump":false,"boostUntil":4.658333333333333}}
+{"tick":7,"kBefore":379,"tBefore":3.158333333333333,"kAfter":380,"tAfter":3.1666666666666665,"launchNow":1.25,"L":{"kGo":360,"armed":false,"bite":true,"jump":false,"boostUntil":4.658333333333333}}
+{"tick":8,"kBefore":380,"tBefore":3.1666666666666665,"kAfter":381,"tAfter":3.175,"launchNow":1.25,"L":{"kGo":360,"armed":false,"bite":true,"jump":false,"boostUntil":4.658333333333333}}
+{"tick":9,"kBefore":381,"tBefore":3.175,"kAfter":382,"tAfter":3.183333333333333,"launchNow":1.25,"L":{"kGo":360,"armed":false,"bite":true,"jump":false,"boostUntil":4.658333333333333}}
+r11Launch 变化点: tick 0: r11Launch=undefined | tick 6: r11Launch=1.25 | tick 186: r11Launch=1

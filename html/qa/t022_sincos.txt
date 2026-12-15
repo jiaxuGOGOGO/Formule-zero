@@ -1,0 +1,5 @@
+Math.Sin  C# vs V8: differ 3 / 600  first: tick 86 th=0.05425151283864988 C#=0.054224904338338493 [3fabc35ddd8616c1] V8=0.0542249043383385 [3fabc35ddd8616c2]
+Math.Cos  C# vs V8: differ 2 / 600  first: tick 426 th=-0.1111225034516829 C#=0.993832245261732 V8=0.99383224526173186
+LibmSinCos.Sin vs V8 on 200611 points: differ 0     (Mono Math.Sin differs 6575)
+LibmSinCos.Cos vs V8 on 200611 points: differ 0     (Mono Math.Cos differs 6321)
+LibmSinCos.FallbackCount = 0

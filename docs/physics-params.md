@@ -140,7 +140,7 @@ n4 恒 0 与真引擎一致（out=0, kerb=0 全 600 tick），非分歧来源。
 ### r12DfCut（T-019 钉死）
 - **JS**: sim.js:313 — `if (c.r12DfCut) mu = Math.max(0, mu - P.downforce_k * v * v * c.r12DfCut);`
 - **来源**: `q18R12.wall` (sim.js:1441) 在每 tick carStepG1 之后设置
-- **C#**: **未实现** — C# 侧 r12DfCut 恒为 0
+- **C#**: ~~未实现~~ → **T-022 起 C# 自算**（MultiTickProbeV6.cs，S.aero 状态机；见下方 T-022 小节）
 - **效果**: tick 8 入口 r12DfCut=0.008571，mu 被减 1.018e-6
 - **验证**: 加入后 mu 逐位相等 (diff=0.0000)
 - **钉死 commit**: T-019 (本轮)
@@ -150,3 +150,33 @@ n4 恒 0 与真引擎一致（out=0, kerb=0 全 600 tick），非分歧来源。
 - C# 常量 hex: `3f6e14bdfd2630ec` (0.0036719999999999999)
 - ulp 距离: 2
 - 效果: 3.5e-21 量级，排除为分歧来源
+
+## T-022：care(c) 的取值来源（回答"tick 8 的 wear 是怎么变同的"）
+
+- JS：`q13_tyres.js:18-24`
+  `const rt = c.isPlayer && q.pilot === 'driver' && c.agent && c.agent.rt;`
+  `if (rt) return clamp(1 - (rt.tyr - 73) * 0.0025, 0.93, 1.07);`
+- 本场景实测（`qa/t022_care_probe.cjs`）：玩家车 `q13Tyre.pilot='driver'`，车手 D2（卡洛斯），`M2.DRIVERS.D2.tyr = 48`，
+  `care = clamp(1 - (48 - 73) * 0.0025, 0.93, 1.07) = 1.0625`，与 `q13Tyre.careK` 逐位同（`3ff1000000000000`）。
+- `wearMul = 1.05`：`run.wearMul(=1) × Q18R12.wearLapK(1.05)`（`q13_tyres.js` init 里 R12 分支）。
+- C# 现在由公式算 careK（`MultiTickProbeV6.cs: Q13_careK`），输入只有 `tyr = 48`；不是硬编码 1.0625。
+- 消融（C#，其余全开）：`T022_CAREK=1.0` → 7763 处不同，**tick 7** 的 wear 就分歧（5.4401176551257276e-8 对 5.7801250085710856e-8，差 5.9%）；`1.0625` → 600×21 全同。
+  所以 wear 对得上靠的是 care，量级 6.25%，不是 ulp 级。
+- 回答"那条 2.186e-7 本来就不是 V4 跑出来的？"：仓库里搜不到 `2.186e-7`（全部 .txt/.md/.log/.json/.cjs/.js/.cs），我不知道它的出处，不对它下结论。
+  V4 的 tick 8 wear 是真跑出来的：C# 2.2863639558316698e-07，ref 2.2863638634416471e-07，差 9.2e-15（t016-seg.log:643），不是 care 造成的（V4 的 careK 一直是 1.0625），而是当时 r12DfCut / r12DragK / r11Launch 缺失使 v 偏小、ds 偏小。
+
+## T-022：C# 自算的 R12 玩家状态
+
+| 量 | 来源（JS 原文） | C# |
+|---|---|---|
+| S.aero | q18_r12.js:231-233 | 自算（latK / soon / open / 累加器） |
+| r12DragK | q18_r12.js:234 `1 - (1 - 0.78) * aero` | 自算 |
+| r12DfCut | q18_r12.js:234 `0.18 * aero` | 自算 |
+| r12DfAdd | q18_r12.js:234 `Sk ? 0.12 : 0` | 自算（玩家路径，键 S） |
+| r11Harvest | q18_r12.js:228 `Sk ? 2.2 : 1` | 自算 |
+| r12HarvK | q18_r12.js:77 `0.35` | 自算（playerCtl 首调 tick 6 起） |
+| r11Runoff | q18_r12.js:240 `12 * clamp((v-3)/6, 0, 1)` | 自算 |
+| r11Launch | q18_r12.js:236-241 发车状态机 | 自算；场景常数 k0=372, kGo=360（见验收定义） |
+| kapAt / E.kap | q18_r11.js:26-41, 61；config.js:816 kapSmoothM=6 | 自建 loopGP + 平滑，float32 存储 |
+| s / lat / out | sim.js _updTrack / setSurface | 自算（赛道 nearest / onRoad） |
+

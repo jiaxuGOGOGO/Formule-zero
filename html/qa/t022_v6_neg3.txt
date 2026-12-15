@@ -1,0 +1,37 @@
+=== T-022 MultiTickProbeV6: aero self-computed, no per-tick feeding ===
+Numbering: ref tick=N row = output of the (N+1)-th advanceToTick. Every tick below is ref's N.
+Compare set = ref 21 columns: x y th delta v s lat out wear beta slip mu aLat aLon gripUse ur deploy pedal ctrlR enE spin   TOL=0 (Int64 bit compare)
+External inputs = ctrl(t011_ctrls.json) + environment(draft, r7Tow: t022_env.json) + key events(t004_input.jsonl). Everything else computed in C#.
+libm: expm1=True v8hypot=True sincos=True exactParse=True
+NEG control: 3
+DIAG r11Launch fed from JS record: False   (default config = false; r11Launch is computed by the C# launch state machine)
+track: TOTAL=762.3429575151174 N=763
+
+--- FIRST DIVERGENCE (ref tick N = (N+1)-th advanceToTick) ---
+600 ticks x 21 columns: NO divergence (bit-exact)
+
+TOTAL: 600 ticks x 21 columns, fails=0
+--- BIT-EXACT per column (ref tick N numbering): ticks differing / first ---
+       x:    0 / 600  maxUlp=0  
+       y:    0 / 600  maxUlp=0  
+      th:    0 / 600  maxUlp=0  
+   delta:    0 / 600  maxUlp=0  
+       v:    0 / 600  maxUlp=0  
+       s:    0 / 600  maxUlp=0  
+     lat:    0 / 600  maxUlp=0  
+     out:    0 / 600  maxUlp=0  
+    wear:    0 / 600  maxUlp=0  
+    beta:    0 / 600  maxUlp=0  
+    slip:    0 / 600  maxUlp=0  
+      mu:    0 / 600  maxUlp=0  
+    aLat:    0 / 600  maxUlp=0  
+    aLon:    0 / 600  maxUlp=0  
+ gripUse:    0 / 600  maxUlp=0  
+      ur:    0 / 600  maxUlp=0  
+  deploy:    0 / 600  maxUlp=0  
+   pedal:    0 / 600  maxUlp=0  
+   ctrlR:    0 / 600  maxUlp=0  
+     enE:    0 / 600  maxUlp=0  
+    spin:    0 / 600  maxUlp=0  
+
+libm fallback counters: expm1=0 sincos=3272 exactParse=0
