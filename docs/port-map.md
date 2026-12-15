@@ -191,31 +191,44 @@ C# 写入点统一在 `MultiTickProbeV6.cs:916`（`c.r12GripK = …; c.r11Lock =
 ### 5. 常数位模式
 见 `docs/physics-params.md` 的"T-024：常数位模式审计"一节。结论：154 项常数里没有再差 ulp 的；所有物理常数现在都读真引擎运行时的位模式（`T024Consts.Get`，数据 `html/qa/expect/t024_consts.json`），C# 里不再有十进制字面量声明的物理常数。
 
-## T-025：窗口 4（右弯 T3 + D 键 + A+D 同按 + v≤6 置位）
+## T-025：窗口 4（右弯 T3）、窗口 5（447）、七量直比、tow、常数自校验
 
-### 1. 窗口 4
-起点 s=norm(447)、v=5（loopGP 的 T3 入口，T3 是右弯 s=450..466，T4 是左弯 s=481..496；用 `html/qa/t025_scout.cjs` 查的 kap 符号）。键序列（`t025_input.jsonl`，写死）：ArrowRight(0..210) → W(70..150) → ArrowLeft(90..100，与 ArrowRight 重叠) → W(270..285) → ArrowLeft(320..590) → W(340..355)。`T023_WINDOW=4`，输入前缀 `t025_`。三个旧窗口默认配置回归不变（600×21 fails=0，输出文件 sha 与改动前相同）。
+### 1. 窗口 4（规格窗口）与窗口 5（上一轮的 447 序列）
+- **窗口 4**：起点 `s=norm(405)`、`v=25`（loopGP T3 入口前；T3 右弯 s=450..466，T4 左弯 481..496，用 `html/qa/t025_scout.cjs` 查 kap 符号）。键序列（`t025_input.jsonl`，写死）：W(0) → 直道上 ArrowLeft(20..30)+ArrowRight(25..35) 同按 5 tick → S(60..200) → ArrowRight(170..) → W(200..225) → S(225..) 刹到 v<6 并继续按 ArrowRight。`T023_WINDOW=4`，输入前缀 `t025_`。
+- **窗口 5**：起点 `s=norm(447)`、`v=5`，键序列 ArrowRight(0..210) / W / ArrowLeft(90..100，与 ArrowRight 重叠) / ArrowLeft(320..590)。上一轮误占了 `t025_` 前缀，这一轮 `git mv` 为 `t025w5_*`，`T023_WINDOW=5`。
+- 五个窗口默认配置均 600×21、TOL=0、fails=0。
 
-### 2. hook 分支表（窗口 4 的 C# `HookBr` 计数，输出在 `t023_v6_win4.txt`）
+### 2. hook 分支表（C# `HookBr` 计数；输出在 `t025_v6_win<N>.txt`）
 
-| 分支 | JS | 窗口 4 | 判定 |
-|---|---|---|---|
-| ins<0（右弯），D 未按 | q18_r12.js:103 | 134 | 已测 |
-| ins<0，D 按住，u·ins < hookU | :104 | 119 | 已测 |
-| ins<0，D 按住，u 够，v ≤ 6 | :104 | 34 | 已测 |
-| ins<0，hook=1（r12GripK=1.07） | :104-105 | 51 | 已测 |
-| ins>0，A 按住，u 够，v ≤ 6 | :104 | 30 | 已测 |
-| ins>0，hook=1 | :104-105 | 63 | 已测 |
-| A 与 D 同时按住（dir=0） | :90 | 10 | 已测（这 10 tick 在弯内，ins≠0） |
-| u 更新：dir=−1（D，tiered） | :100 | 194 | 已测 |
-| steerTier 0.45 / 0.72 / 1 | q18_inputs.js:11 | 54 / 93 / 317 | 已测 |
-| ins>0，A 按住，u·ins < hookU | :104 | 0 | **窗口 4 未走到**（窗口 3 已测 7 tick） |
+| 分支 | JS | 窗口 4 | 窗口 5 | 判定 |
+|---|---|---|---|---|
+| ins<0（右弯），D 未按 | q18_r12.js:103 | 0 | 134 | 已测（窗口 5） |
+| ins<0，D 按住，u·ins < hookU | :104 | 4 | 119 | 已测 |
+| ins<0，D 按住，u 够，v ≤ 6 | :104 | **12** | 34 | 已测 |
+| ins<0，hook=1（r12GripK=1.07） | :104-105 | **184** | 51 | 已测 |
+| ins>0，A 按住，u 够，v ≤ 6 | :104 | 0 | 30 | 已测（窗口 5） |
+| ins>0，hook=1 | :104-105 | 0 | 63 | 已测（窗口 5） |
+| A 与 D 同时按住，直道（ins==0，insKey=false） | :90 | **5** | 0 | 已测（窗口 4） |
+| A 与 D 同时按住，弯内（ins≠0） | :90 | 0 | 10 | 已测（窗口 5） |
+| u 更新：dir=−1（D，tiered） | :100 | 435 | 194 | 已测 |
+| steerTier 0.45 / 0.72 / 1 | q18_inputs.js:11 | 28 / 31 / 381 | 54 / 93 / 317 | 已测 |
+| ins>0，A 按住，u·ins < hookU | :104 | 0 | 0 | 窗口 4/5 未走到（窗口 3 已测 7 tick） |
 
-### 3. 窗口 4 没覆盖的
-`ol` / `olT` / `r11Lock` / `r12Scrub` 全程 0（v≤8.7，没有过载），所以这四个量在窗口 4 里**没被检验**（窗口 2/3 已检验）。窗口 4 没有 kerb / out（`kerbPos=0`、`outPos=0`）、`r12DfAdd` 也是 0。窗口 4 不覆盖高速（vMax=8.66）。
+### 3. 窗口 4 / 5 没覆盖的
+`ol` / `olT` / `r11Lock` / `r12Scrub` 在窗口 4、5 全程 0（没有过载），这四个量由窗口 2/3 检验；窗口 4/5 没有 kerb / out、窗口 4 的 vMax=26.4（不是高速）；窗口 4 在 tick 510 之后车停住（v==0 共 90 tick）。**`beside`（q18_r12.js:97）分支五个窗口全程 0 tick 触发，没有移植。**
 
-### 4. 直比
-窗口 4 的 11 个 R12 量 594 tick 与真引擎按 hex 逐 tick 直比（`t024_r12cmp.cjs`，trace=`html/qa/expect/t025_r12trace.jsonl`）：0 不同。
+### 4. 控制器七量按 hex 直比（不进 21 列）
+`u du dir steerTier ins insKey hook`，五个窗口各 594 tick（tick 6..599；C# 从 tick 6 才有 playerCtl），按 tick 号 join，**全部 0 不同**。脚本：`t025_ctl7_dump.cjs`（真引擎）+ `t025_ctl7_cmp.cjs`；C# 每次运行写 `expect/t025_cs_ctl7_win<N>.tsv`。`u/du/hook/steerTier` 是直读引擎状态，`dir/ins/insKey` 是 playerCtl 的局部量，由引擎状态复算（取 playerCtl 执行时刻的 `s`，即**本 tick 积分之后**的 `s`，`t025_ins_probe.cjs` 实测）。注意：窗口 1 的 `ins/insKey/hook` 与窗口 2 的 `du/dir/steerTier/insKey/hook` 全程为 0，这些格子没有被检验到，由其它窗口覆盖。
+
+### 5. q18_r12.js:96 soft tow attraction（本轮补的物理分支）
+`dir==0 且 ins==0` 时，前方 [towLoM=10, towHiM=50] m 内有车且横向差 < towLatM=1.6，则 `tgt = clamp(ahead.lat, ±laneFrac·uE)`。窗口 1 场上有 5 辆 AI（AI-5 在前方 ≈15 m），该分支在 C# 里执行 331 tick；窗口 2~5 玩家被传送走，前方 60 m 内无车，0 tick。前车（`g`、`lat`）是**环境量**，由真引擎导出（`t025_tow_dump.cjs` → `expect/t025_tow_win<N>.json`），C# 自算 `u`。**只影响 R12 内部的 `u`，不进 21 列**（输出去掉 `tow branch` 一行后与改前逐字节相同）。
+
+### 6. 参考序列化与负零
+`JSON.stringify(-0)` 输出 `0`，会丢符号位。窗口 4 的静止段（v==0 且 delta<0）真引擎 `aLat = 0*0*tan(δ)/L = -0`，C# 也是 `-0`，参考里原先是 `+0` 导致 89 tick 的 `-0/+0` 分歧。`t025_gen.cjs` 现在保留 `-0`；`--audit-negzero` 对五个窗口的入库参考逐行重生成比对：窗口 1/2/3/5 逐字节相同（没有被丢掉的负零），窗口 4 恰好 89 行只差符号。
+
+### 7. 常数自校验
+`t024_consts.json` 增加 `_schema / _count / _vals_sha256 / _src_manifest / _spec_sha256 / _node`；`T024Consts.Load()` 校验后才生效（失败 = LogError + 批处理 Exit(1) + 抛异常，Unity 退出码实测为 1）；`node html/qa/t024_const_audit.cjs --check` 在真引擎里现算 157 项逐项位模式比对，**是强制门禁**。已知盲区：蓄意伪造 `_vals_sha256` 时 C# 层放行（实测 exit=0），由 `--check` 抓住。常数表 154→157（新增 `towLoM/towHiM/towLatM`）。
+
 
 ### T-025 起的文件命名规则与"文件 → 哪一轮产物"表
 
