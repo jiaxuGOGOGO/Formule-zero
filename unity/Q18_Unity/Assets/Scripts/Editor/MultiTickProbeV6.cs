@@ -767,19 +767,20 @@ public static class MultiTickProbeV6
         // 两个窗口只在"输入文件"和"起点参数"上不同（外部输入 / 场景常数），物理代码是同一份。
         // T-024: T023_WINDOW=3 = 窗口 3（s=norm(200), v=30, t024_*）。WIN2 保留为"非窗口 1"（窗口 2 或 3），用于选 t023_ / t024_ 前缀的文件。
         string WINV = Environment.GetEnvironmentVariable("T023_WINDOW") ?? "";
-        bool WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3;
-        string WP = WIN3 ? "t024_" : "t023_";   // 窗口 2 / 3 的输入文件前缀
-        string WT = WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
+        // T-025: T023_WINDOW=4 = 窗口 4（s=norm(447), v=5, t025_*；loopGP T3 右弯 + T4 左弯，ArrowRight / ArrowLeft 同按等 hook 分支）。WIN2 仍 = "非窗口 1"。
+        bool WIN4 = WINV == "4", WIN3 = WINV == "3", WIN2 = WINV == "2" || WIN3 || WIN4;
+        string WP = WIN4 ? "t025_" : WIN3 ? "t024_" : "t023_";   // 窗口 2 / 3 / 4 的输入文件前缀
+        string WT = WIN4 ? "win4" : WIN3 ? "win3" : WIN2 ? "win2" : "win1";   // 输出文件的窗口标记
         string refPath = Path.Combine(qaDir, WIN2 ? WP + "state_run1.jsonl" : "t004_state_run1.jsonl");
         string ctrlPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrls.json" : "t011_ctrls.json");
         string inputPath = Path.Combine(qaDir, WIN2 ? WP + "input.jsonl" : "t004_input.jsonl");
         string envPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "env.json" : "t022_env.json");
         string tailPath = Path.Combine(qaDir, "expect", WIN2 ? WP + "ctrl_tail.json" : "t022_ctrl_tail.json");
         // 起点参数（场景常数，与 JS 导出脚本里的 setup() 一一对应：Object.assign(P, { s: norm(START_S), v: START_V, lat: 0, th: poseAt(s).th, ... })）
-        double START_S = WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
+        double START_S = WIN4 ? 447.0 : WIN3 ? 200.0 : WIN2 ? 210.0 : 15.0, START_V = WIN4 ? 5.0 : WIN3 ? 30.0 : WIN2 ? 22.0 : 0.0;
         string negTag = Environment.GetEnvironmentVariable("T022_NEG") ?? "";
         string reportPath = Path.Combine(qaDir, WIN2 ? "t023_v6_" + WT + ".txt" : (negTag != "" ? "t022_v6_neg" + negTag + ".txt" : (Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "t022_v6_diag_launch.txt" : "t022_v6.txt")));
-        string winTag = WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
+        string winTag = WIN4 ? "T023_WINDOW=4 (s=norm(447), v=5; t025_*)" : WIN3 ? "T023_WINDOW=3 (s=norm(200), v=30; t024_*)" : WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
 
         var refLines = ReadJSONL(refPath);
         var ctrlList = ParseJsonArray(ctrlPath);
