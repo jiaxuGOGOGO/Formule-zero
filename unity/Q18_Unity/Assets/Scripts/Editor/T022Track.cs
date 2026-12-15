@@ -135,7 +135,7 @@ public static class T022Track
             r.inRange = u >= -EPS && u <= p.length + EPS; r.s = p.s0 + u; r.lat = lat; r.u = u; return r;
         }
         double ddx = qx - p.cx, ddy = qy - p.cy, rr = LibmHypot.Hypot(ddx, ddy);
-        double d = WrapPi((Math.Atan2(ddy, ddx) - p.alpha0) * p.sg);
+        double d = WrapPi((LibmAtan2.Atan2(ddy, ddx) - p.alpha0) * p.sg);   // T-023: V8 fdlibm atan2 移植（t023_atan2.txt 已验 120001 对 0 不一致）
         r.inRange = rr > 0 && d >= -EPS / p.R && d <= p.ang + EPS / p.R; r.s = p.s0 + d * p.R; r.lat = p.sg * (p.R - rr); r.u = d * p.R; return r;
     }
 

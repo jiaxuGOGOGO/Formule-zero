@@ -37,6 +37,7 @@ public static class T023R12
     public const double uMaxR12 = 0.82;      // config.js:818（R12 表里的 uMax，覆盖 R11 的 0.92）
     public const double R11_uMax = 0.92;     // config.js:798  envelopes() 用 A().uMax（Q18R11）
     public const double kapSmoothM = 6.0;
+    public const double duRate = 1.65, duEase = 0.08;   // config.js:798 Q18R11（q18_r12.js:92 的 C = A() = Q18R11）
     // Q18L12.old（config.js:836）：T-004 spec 没有 q18_ol13 键 -> legacy 'old'（真引擎实测 L12of = old，见 t023_probe_ol.cjs）
     public const double olK0 = 1.05, olSpan = 0.20, tauUp = 0.15, tauDn = 0.90, steerCut = 0.55, steerRampS = 0.0, gripLock = 0.30, scrubMax = 20.0, scrubVLo = 6.0;
     // sim.js:191 AXLE7
@@ -125,14 +126,21 @@ public static class T023R12
     /// <summary>q18_r12.js:92-105：dir == 0 的 S.u 松弛 + hook。ins 由 kap 符号决定；本窗口没有 A / D（insKey = false）。</summary>
     public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk)
     {
-        if (Ak || Dk) throw new InvalidOperationException("T-023 window has no A/D keys; steering-key branch is not ported (state this in the receipt)");
         double uE = T022Track.HW - halfW;                       // r12: uE = T.HW - half（注意：不乘 uMax）
         double kap = T022Track.KapAt(c_s), ins = kap != 0 ? Math.Sign(kap) : 0;
-        S.du = 0;                                               // q18_r12.js:93  (dir === 0)
-        double tgt = ins * laneFrac * uE;                       // q18_r12.js:95 natural line（场上无旁车: ahead / beside = null）
-        double tu = Clamp(tgt / uE, -uMaxR12, uMaxR12), step = relaxRate * h, du = tu - S.u;
-        S.u = Math.Abs(du) <= step ? tu : S.u + Math.Sign(du) * step;
-        bool insKey = false;
+        // q18_r12.js:90  want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0, dir = want === 0 ? 0 : -want   // A -> +lat (left)
+        int want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0; double dir = want == 0 ? 0 : -want;
+        // q18_r12.js:92  k = 1 - exp(-h / C.duEase); S.du += (dir * C.duRate - S.du) * k   （C = Q18R11：duRate 1.65, duEase 0.08；steerTier = 1：q18Inputs 未启用）
+        double k = 1 - LibmExp.Exp(-h / duEase); S.du += (dir * duRate - S.du) * k;
+        if (dir == 0)
+        {
+            S.du = 0;                                           // q18_r12.js:94
+            double tgt = ins * laneFrac * uE;                   // q18_r12.js:95 natural line（场上无旁车: ahead / beside = null）
+            double tu = Clamp(tgt / uE, -uMaxR12, uMaxR12), step = relaxRate * h, du = tu - S.u;
+            S.u = Math.Abs(du) <= step ? tu : S.u + Math.Sign(du) * step;
+        }
+        else S.u = Clamp(S.u + S.du * h, -uMaxR12, uMaxR12);    // q18_r12.js:101（tiered 分支不走：q18Inputs 未启用，真引擎 channels.on(...) = false）
+        bool insKey = ins > 0 ? Ak : ins < 0 ? Dk : false;      // q18_r12.js:103
         S.hook = insKey && S.u * ins >= hookU && v > 6 ? 1 : 0;   // q18_r12.js:104
         S.r12GripK = S.hook != 0 ? kerbGripK : 0;                 // q18_r12.js:105
     }

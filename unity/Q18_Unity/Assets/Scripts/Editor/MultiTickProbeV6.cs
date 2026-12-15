@@ -60,12 +60,14 @@ public static class MultiTickProbeV6
 
     // ─── Car params (T-004 P.P) ───
     const double P_wheelbase = 1.0;
-    static readonly double P_delta_max_rad = Math.Atan(0.5); // ≈ 0.4636476…
+    static readonly double P_delta_max_rad = LibmAtan2.Atan(0.5); // ≈ 0.4636476…  T-023: V8 fdlibm atan 移植（位模式 3fddac670561bb4f，t023_atan2.txt 已验）
     const double P_t_build_s = 0.15;
     const double P_grip = 10.0;
     const double P_wear_rate = 1.15;
     const double P_downforce_k = 0.030675;
-    const double P_drag_k = 0.003672;
+    // T-023: 真引擎的 P.P.drag_k 是 config 基准 0.012 逐级相乘出来的（R11 dragK 0.45 × R12 dragK 0.85 ...），位模式 3f6e14bdfd2630ee = 0.003672000000000001；
+    //        T-004 起 V6 抄成十进制字面量 0.003672（位模式 …30ec，差 2 ulp）。窗口 1 的阻力项小到吸收了它，窗口 2 在 v=16..26 才露出（见 t023_pconst_check.cjs）。
+    static readonly double P_drag_k = BitConverter.Int64BitsToDouble(0x3f6e14bdfd2630eeL);
     const double P_accel_max = 7.08;
     const double P_power = 149.205;
     const double P_gear = 1.0;
@@ -155,7 +157,11 @@ public static class MultiTickProbeV6
         public double aero;                          // S.aero (q18_r12.js:233)
         public double r12DfCut, r12DfAdd, r12DragK = 1.0, r11Runoff, r11Harvest = 1.0, r12HarvK;
         public bool hasR12HarvK;                     // c.r12HarvK != null（tick 6 起，playerCtl 首调之后）
+        public bool hasR7HarvK;                      // c.r7HarvK != null：玩家是领跑者（环境事实，场上只有它领先）；第一个 tick 入口为 false，之后 true
         public double r7Tow;                         // 环境输入（旁车尾流），不进比对集
+        // T-023: 控制器替物理准备好的四个入参（T023R12 自算，不喂入）。JS 写入处 q18_r12.js:105 / 209-210 / 228；读取处 sim.js:312 / 363 / 410。
+        public double r12GripK, r11Lock, r12Scrub, r12ShedK = 1.0;
+        public T023R12.State r12 = T023R12.NewState();
         public Q13State q13;
         public EnState en;
     }
@@ -300,7 +306,7 @@ public static class MultiTickProbeV6
             else if (!thr && v > EN_coast_v)
                 h = EN_k_coast * en.hK * (-aTyre) * v * dt;
             // r7HarvK
-            h *= C_r7HarvK;
+            if (c.hasR7HarvK) h *= C_r7HarvK;   // T-023: sim.js:484 `c.r7HarvK != null`。q18_r7.js:228 air() 在每 tick 的 _postGrid 里把领跑者的 r7HarvK 置 0.97；传送到起点后的第一个 advance 入口仍是 null（实测 t023_r12trace.r7hEntry: tick0 = -1, tick1.. = 0.97，两个窗口都是）
             if (c.hasR12HarvK) h *= c.r12HarvK;   // sim.js:484 Q18 R12.1
             // lap cap and battery cap
             h = Math.Min(h, Math.Max(0.0, en.lapCap - en.lapH));
@@ -364,6 +370,8 @@ public static class MultiTickProbeV6
         // ─── mu ───
         double mu = P_grip * (1.0 - (1.0 - S_grass_grip) * n4) * tyreG
                    + dfK * v * v * (1.0 - DIRTY_loss * dirty);
+        // sim.js:312 — T-023: Q18 R12 kerb hook (inside wheels on the apex kerb)；T023R12.StepULaneAndHook 自算
+        if (c.r12GripK != 0) mu *= c.r12GripK;
         // sim.js:313-314 — Q18 R12 X-mode wing: flat wing sheds downforce / air brake adds it (P.downforce_k = groundDownforce(v))
         if (c.r12DfCut != 0) mu = Math.Max(0.0, mu - dfK * v * v * c.r12DfCut);
         if (c.r12DfAdd != 0) mu += dfK * v * v * c.r12DfAdd;
@@ -392,7 +400,7 @@ public static class MultiTickProbeV6
             // taper block: eDep=false, skip
         }
 
-        double tanD = Math.Tan(c.delta + SL_steer_couple * beta0);
+        double tanD = LibmTan.Tan(c.delta + SL_steer_couple * beta0);   // T-023: V8 fdlibm tan 移植（Mono Math.Tan 与 node 在 5740/147467 点上差 1ulp，见 t023_tan.txt）
         double aD = v * v * tanD / P_wheelbase;
         double absD = Math.Abs(aD);
 
@@ -434,6 +442,9 @@ public static class MultiTickProbeV6
 
         // ─── q13Tyre driveK ───
         if (aReq > 0) aReq *= c.q13.driveK;
+
+        // sim.js:363 — T-023: Q18 R11/R12 locked fronts (ploughing)；T023R12.StepOverload 自算
+        if (c.r11Lock != 0) mu *= (1.0 - c.r11Lock * 0.45);
 
         // ─── Friction circle ───
         double aTyre = Math.Max(-mu, Math.Min(mu, aReq));
@@ -477,8 +488,10 @@ public static class MultiTickProbeV6
               + (S_grass_roll * Math.Min(1.0, v / S_grass_ramp_v) + S_grass_lin * v) * n4
               + P_scrub_k * slipC + SL_scrub * sb + (spin != 0 ? SL_spin_decel : 0.0)
               + (c.r11Runoff != 0 && c.@out > 0.5 ? (c.@out - 0.5) / 3.5 * c.r11Runoff : 0.0)
+              + c.r12Scrub   // sim.js:410 — T-023: R12 front-tyre overload scrub drag（c.r12Scrub || 0）；T023R12.StepOverload 自算
             : 0.0;
 
+        if (StepTrace != null) StepTrace.Add(string.Join("\t", new[] { "mu", H17(mu), "aReq", H17(aReq), "aTyre", H17(aTyre), "resist", H17(resist), "aD", H17(aD), "absD", H17(absD), "latCap", H17(latCap), "f", H17(f), "slipC", H17(slipC), "ur", H17(ur), "rb", H17(rb), "tanD", H17(tanD), "dfK", H17(dfK), "v", H17(v) }));   // 诊断：T023_STEP=1 时按 tick 记录中间量，不影响计算
         double v1 = Math.Max(0.0, v + (aTyre - resist) * dt);
         c.v = v1;
         c.th = c.th + v1 / P_wheelbase * tanD * f * (1.0 - SL_lat_loss * sb) * dt;
@@ -519,6 +532,8 @@ public static class MultiTickProbeV6
         }
         c.beta = beta1;
         c.ur = ur;
+        // sim.js:449-455 — T-023: axle7 前轴累积（只为 q18_r12.js:51 gripK 的 axK 服务，进 R12 包络线；不直接进 mu）
+        T023R12.StepAxle(c.r12, dt, v, spin != 0, pedal == "brake", brk, mu, aLat, v1);
 
         // ─── Energy accounting ───
         if (en != null) EnAcct(c, en, ctrl, eDep, thr, aTyre, v, dt, eW);
@@ -699,6 +714,8 @@ public static class MultiTickProbeV6
     };
 
     // 两个 double 之间的 ulp 距离（把位模式映射到单调有序整数再做差；符号不同则越过 0，距离 = 各自到 0 的 ulp 之和；NaN/Inf 返回 long.MaxValue）
+    static string H17(double d) { return BitConverter.DoubleToInt64Bits(d).ToString("x16"); }
+    static List<string> StepTrace;   // T023_STEP=1 诊断：CarStepG1 中间量（只写文件）
     static long OrderedBits(double v) { long b = BitConverter.DoubleToInt64Bits(v); return b < 0 ? long.MinValue - b : b; }
     static long UlpDistance(double a, double b)
     {
@@ -744,12 +761,19 @@ public static class MultiTickProbeV6
     public static void Run()
     {
         string qaDir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "html", "qa"));
-        string refPath = Path.Combine(qaDir, "t004_state_run1.jsonl");
-        string ctrlPath = Path.Combine(qaDir, "expect", "t011_ctrls.json");
-        string inputPath = Path.Combine(qaDir, "t004_input.jsonl");
-        string envPath = Path.Combine(qaDir, "expect", "t022_env.json");
+        // T-023: 窗口选择。默认 = 窗口 1（T-004: s=norm(15), v=0）；T023_WINDOW=2 = 窗口 2（T-023: s=norm(210), v=22）。
+        // 两个窗口只在"输入文件"和"起点参数"上不同（外部输入 / 场景常数），物理代码是同一份。
+        bool WIN2 = Environment.GetEnvironmentVariable("T023_WINDOW") == "2";
+        string refPath = Path.Combine(qaDir, WIN2 ? "t023_state_run1.jsonl" : "t004_state_run1.jsonl");
+        string ctrlPath = Path.Combine(qaDir, "expect", WIN2 ? "t023_ctrls.json" : "t011_ctrls.json");
+        string inputPath = Path.Combine(qaDir, WIN2 ? "t023_input.jsonl" : "t004_input.jsonl");
+        string envPath = Path.Combine(qaDir, "expect", WIN2 ? "t023_env.json" : "t022_env.json");
+        string tailPath = Path.Combine(qaDir, "expect", WIN2 ? "t023_ctrl_tail.json" : "t022_ctrl_tail.json");
+        // 起点参数（场景常数，与 JS 导出脚本里的 setup() 一一对应：Object.assign(P, { s: norm(START_S), v: START_V, lat: 0, th: poseAt(s).th, ... })）
+        double START_S = WIN2 ? 210.0 : 15.0, START_V = WIN2 ? 22.0 : 0.0;
         string negTag = Environment.GetEnvironmentVariable("T022_NEG") ?? "";
-        string reportPath = Path.Combine(qaDir, negTag != "" ? "t022_v6_neg" + negTag + ".txt" : (Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "t022_v6_diag_launch.txt" : "t022_v6.txt"));
+        string reportPath = Path.Combine(qaDir, WIN2 ? "t023_v6_win2.txt" : (negTag != "" ? "t022_v6_neg" + negTag + ".txt" : (Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1" ? "t022_v6_diag_launch.txt" : "t022_v6.txt")));
+        string winTag = WIN2 ? "T023_WINDOW=2 (s=norm(210), v=22; t023_*)" : "window 1 (T-004: s=norm(15), v=0)";
 
         var refLines = ReadJSONL(refPath);
         var ctrlList = ParseJsonArray(ctrlPath);
@@ -763,7 +787,8 @@ public static class MultiTickProbeV6
         foreach (var ln in ReadJSONL(inputPath)) keyEv.Add(ParseObj(ln));
 
         T022Track.Init();
-        string tailPedal = GetS((Dictionary<string, object>)T022Json.Parse(File.ReadAllText(Path.Combine(qaDir, "expect", "t022_ctrl_tail.json"))), "pedal");
+        T023R12.Init();
+        string tailPedal = GetS((Dictionary<string, object>)T022Json.Parse(File.ReadAllText(tailPath)), "pedal");
         double[] DIAG_LAUNCH = null;
         if (Environment.GetEnvironmentVariable("T022_DIAG_LAUNCH") == "1")
         {
@@ -779,6 +804,8 @@ public static class MultiTickProbeV6
         sb.AppendLine("NEG control: " + (Environment.GetEnvironmentVariable("T022_NEG") ?? "(off)"));
         sb.AppendLine("DIAG r11Launch fed from JS record: " + (DIAG_LAUNCH != null) + "   (default config = false; r11Launch is computed by the C# launch state machine)");
         sb.AppendLine("track: TOTAL=" + T022Track.TOTAL.ToString("R") + " N=" + T022Track.N);
+        sb.AppendLine("WINDOW: " + winTag + "   ref=" + Path.GetFileName(refPath) + " ctrl=" + Path.GetFileName(ctrlPath) + " input=" + Path.GetFileName(inputPath) + " env=" + Path.GetFileName(envPath));
+        sb.AppendLine("T-023: ol / hook / r12GripK / r11Lock / r12Scrub / r12ShedK / axle7.front SELF-COMPUTED by T023R12 (no per-tick feeding); soft wall + kerb count self-computed. pedal / ctrlR columns are ECHOES of ctrl[N+1] (pedal state machine still follows ctrl).");
         sb.AppendLine();
 
         const double dt = 1.0 / 120.0;
@@ -792,16 +819,18 @@ public static class MultiTickProbeV6
         const int K0_SETUP_END = 372, K_GO = 360;     // setup() ends at k=372; countdown ends at kGo=360 (JS: r.kGo)
         const int FIRST_PLAYERCTL_TICK = 6;   // external fact: in JS the first playerCtl call happens in the 7th advance (after the countdown)
 
+        // T-023: 起点 = 赛道上 s = norm(START_S) 处的位姿（JS: p = T.poseAt(sn); x = p.x; y = p.y; th = p.th）。窗口 1: poseAt(15) = (15, 0, 0)，与原硬编码逐位相同。
+        double sn0 = T022Track.Norm(START_S), px0, py0, pth0; T022Track.PoseAt(sn0, out px0, out py0, out pth0);
         var c = new CarState
         {
-            x = 15, y = 0, th = 0, delta = 0, v = 0,
+            x = px0, y = py0, th = pth0, delta = 0, v = START_V,
             @out = 0, kerb = 0, draft = 0, wear = 0, boost = 0, ers = EN_E_init,
             deploy = false, beta = 0, spin = 0, ur = 0, aLat = 0, aLon = 0, slip = 0, mu = 0, gripUse = 0,
             q13 = new Q13State { tempC = Q13_tempC_init },
             en = new EnState { E = EN_E_init, cap = EN_cap, dW = EN_dW, dA = EN_dA, lockFlag = EN_lock, lapCap = EN_lapCap, lapH = EN_lapH_init, hK = EN_hK, used = 0, harvested = 0 }
         };
         Q13Publish(c);
-        c.s = 15.5; c.lat = 0;   // scenario initial values (JS setup() places the car at norm(15)+body_center)
+        c.s = START_S + 0.5; c.lat = 0;   // scenario initial values (JS setup() places the car at norm(START_S); _postGrid s = nearest(bodyCenter) = START_S + 0.5 on a straight)
 
         var bitDiffCount = new Dictionary<string, int>(); var bitFirst = new Dictionary<string, string>();
         var maxUlp = new Dictionary<string, long>();
@@ -811,6 +840,8 @@ public static class MultiTickProbeV6
         int held = 0;
         int evIdx = 0;
         var aeroOut = new List<string>();
+        var r12Dump = Environment.GetEnvironmentVariable("T023_DUMP") == "1" ? new List<string>() : null;   // 诊断输出（只写文件，不影响计算）
+        StepTrace = Environment.GetEnvironmentVariable("T023_STEP") == "1" ? new List<string>() : null;
 
         for (int tick = 0; tick < tickCount; tick++)
         {
@@ -832,7 +863,10 @@ public static class MultiTickProbeV6
 
             // _substep: carStepG1 (uses the r12*/r11* left by the previous playerCtl)
             CarStepG1(c, ctrl, dt);
+            // sim.js:1441 — T-023: R12 soft wall, right after carStepG1 and BEFORE _postGrid / setSurface (q18_r12.js:254-261; moves x / y / th / v only when |lat| > HW + wallM)
+            if (T023R12.Wall(ref c.x, ref c.y, ref c.th, ref c.v, dt)) c.r12.wallN++;
 
+            c.hasR7HarvK = true;   // q18_r7.js:228 air() 在 _postGrid 里把领跑者（玩家）的 r7HarvK 置 0.97；下一 tick 的入口起生效
             // _postGrid: s / lat = nearest(bodyCenter)
             {
                 double cth = LibmSinCos.Cos(c.th), sth = LibmSinCos.Sin(c.th);
@@ -843,8 +877,9 @@ public static class MultiTickProbeV6
             {
                 int outN = 0; double cth = LibmSinCos.Cos(c.th), sth = LibmSinCos.Sin(c.th);
                 double[][] wh = { new[] { 0.0, 0.3 }, new[] { 0.0, -0.3 }, new[] { 1.0, 0.3 }, new[] { 1.0, -0.3 } };
-                foreach (var w in wh) { double wx = c.x + w[0] * cth - w[1] * sth, wy = c.y + w[0] * sth + w[1] * cth; if (!T022Track.OnRoad(wx, wy)) outN++; }
-                c.@out = outN;
+                int kerbN = 0;   // sim.js:504 — T-023: 路外车轮里压在路肩带上的个数（kerbAt）；窗口 1 里恒为 0（实测）
+                foreach (var w in wh) { double wx = c.x + w[0] * cth - w[1] * sth, wy = c.y + w[0] * sth + w[1] * cth; if (!T022Track.OnRoad(wx, wy)) { outN++; if (T022Track.KerbAt(wx, wy)) kerbN++; } }
+                c.@out = outN; c.kerb = kerbN;
             }
 
             // _onGrid -> _aiDecide -> playerCtl(N): updates aero etc.; consumed by carStepG1 of tick N+1
@@ -867,6 +902,13 @@ public static class MultiTickProbeV6
                 c.r12DfAdd = Sk ? brakeDfK : 0.0;                                // q18_r12.js:234 (player path)
                 c.r11Harvest = Sk ? harvestS : 1.0;                              // q18_r12.js:228
                 c.r11Runoff = runoffDecel * Clamp((v - 3.0) / 6.0, 0.0, 1.0);    // q18_r12.js:240
+                // ---- T-023: R12 控制器替物理准备好的系数（边界规则：必须自算）。顺序同 q18_r12.js：hook(:103-105) -> envelope/over/ol(:120-212) -> ShedK(:228)
+                //      输入全部是 C# 自己的状态 + 键 + 场景常数；踏板 / 转向仍读 ctrl。
+                T023R12.StepULaneAndHook(c.r12, c.s, v, dt, (held & 4) != 0, (held & 8) != 0);
+                T023R12.StepOverload(c.r12, c.s, v, c.mu, c.q13.gripK, dt, W, Sk, false);
+                T023R12.StepShed(c.r12, Sk);
+                c.r12GripK = c.r12.r12GripK; c.r11Lock = c.r12.r11Lock; c.r12Scrub = c.r12.r12Scrub; c.r12ShedK = c.r12.r12ShedK;
+                if (r12Dump != null) r12Dump.Add(tick + "\t" + H17(c.r12.u) + "\t" + H17(c.r12.hook) + "\t" + H17(c.r12.gk) + "\t" + H17(c.r12.vAhead) + "\t" + (c.r12.guard ? 1 : 0) + "\t" + H17(c.r12.ol) + "\t" + H17(c.r12.olT) + "\t" + H17(c.r11Lock) + "\t" + H17(c.r12Scrub) + "\t" + H17(c.r12GripK) + "\t" + H17(c.r12ShedK) + "\t" + H17(c.r12.axFront) + "\t" + c.r12.wallN + "\t" + c.@out + "\t" + c.kerb + "\t" + H17(c.q13.tempC) + "\t" + H17(c.q13.gripK) + "\t" + H17(c.en.E) + "\t" + H17(c.en.lapH) + "\t" + H17(c.wear) + "\t" + H17(c.v) + "\t" + H17(c.aLon));
                 c.r12HarvK = harvestK; c.hasR12HarvK = true;                     // q18_r12.js:77
                 // ---- launch (q18_r12.js:236-241, verbatim logic). r.k / r.t at the time of playerCtl(N): k = k0 + N + 1, t = k*h (bit-exact, verified 600/600)
                 {
@@ -921,6 +963,8 @@ public static class MultiTickProbeV6
         string report = sb.ToString();
         Debug.Log(report);
         File.WriteAllText(reportPath, report);
+        if (StepTrace != null) File.WriteAllLines(Path.Combine(qaDir, WIN2 ? "t023_cs_step_win2.tsv" : "t023_cs_step_win1.tsv"), StepTrace.ToArray());
+        if (r12Dump != null) File.WriteAllText(Path.Combine(qaDir, WIN2 ? "t023_cs_r12dump_win2.tsv" : "t023_cs_r12dump_win1.tsv"), "tick\tu\thook\tgk\tvAhead\tguard\tol\tolT\tr11Lock\tr12Scrub\tr12GripK\tr12ShedK\taxFront\twallN\tout\tkerb\ttempC\tq13gripK\tenE\tlapH\twear\tv\taLon" + Environment.NewLine + string.Join(Environment.NewLine, r12Dump) + Environment.NewLine);
         File.WriteAllText(Path.Combine(qaDir, "expect", "t022_cs_aero.tsv"), "tick\tlatK\tsoon\topen\taero\tdragK\tdfCut\tdfAdd" + Environment.NewLine + string.Join(Environment.NewLine, aeroOut) + Environment.NewLine);
         EditorApplication.Exit(0);
     }
