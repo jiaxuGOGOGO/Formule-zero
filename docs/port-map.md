@@ -67,7 +67,7 @@
 | 公式块 | JS 文件:行 | C# | 状态 | 说明 |
 |---|---|---|---|---|
 | **r12DfCut** | sim.js:313 + q18_r12.js:234,399 | — | **✗ 缺口** | 每 tick 由 q18R12 设置，tick 7-48 线性递增到 0.18 封顶，tick 361-374 衰减归零 |
-| **q18R7.wear** | q13_tyres.js:93 + q18_r7.js:238-245 | — | **✗ 缺口** | c.r7s 存在时 dw += dw0 × R7.heatWearK × h（有 wearBudget 上限） |
+| **q18R7.wear** | q13_tyres.js:93 + q18_r7.js:238-245 | — | **— 本窗口贡献恒 0（T-021 更正）** | c.r7s 存在时 dw += dw0 × R7.heatWearK × h；此窗口 h≡0，Σextra=0 |
 
 ### r12DfCut 600 tick 序列
 
@@ -90,9 +90,21 @@ c.r7s 在 T-004 中存在（`h=0, gripK=1, base=5.78e-8, extra=0`）。
 当 `h=0` 时 `extra = dw0 × 0 = 0` → 不影响 dw。
 但 `q.base += dw0` 会累积 → 后续 tick `room` 增大 → 若 `h` 变非零则 extra > 0。
 
-### tick 对齐规则
+### tick 对齐规则（T-021 按值重验，覆盖 T-020 的写法）
 
-T-004 ref tick N = setup 后第 N+1 次 `advanceToTick` 的输出。已用值对齐验证（PASS）。
+- ref（`html/qa/t004_state_run1.jsonl`）里 `tick = N` 那一行 = setup 完成后**第 N+1 次** `advanceToTick(r.k+1)` 返回后的玩家车输出。
+  例：`tick = 7` = 第 8 次；`tick = 8` = 第 9 次。
+- 这是按值验证出来的，不是按调用次数推断：对 ref 每一行 N，在真引擎逐次 advance 的输出里找 21 个字段逐位（IEEE hex）全同的那一次，N = 0,1,2,7,8,9,15,29 都恰好唯一命中第 N+1 次（`html/qa/t021_replay.txt` 第 0 节）。
+- 同一 tick 内 `_substep` 恰好 1 次（600 个 advance min=max=1），`_postGrid`（写 `c.s`/`c.lat`/`c.dist`）在 `_substep` 之后、同一次 advance 内。
+- 快照重放口径：取"第 N+1 次 advance 之后"的状态为 tick N 的输出快照；喂 tick N+1 的输入后调一次 `_substep`（再加 `_postGrid` 得到 s/lat），对 ref 第 N+1 行。
+- ref 只有 21 列，没有 `kerb` / `draft` / `boost`；这三列的期望值取真引擎逐 tick 输出（`qa/expect/t021_extra_out.json`）。
+
+### T-021 更正与结论
+
+- **q18R7.wear 缺口撤回**：此窗口内 `r7s.h` 恒为 0，Σextra = 0，对 wear 的贡献恒为 0.0000%（`t021_probe.txt` ③）。上表"✗ 缺口"不成立；仅当 `h > 0`（表面热）时才需要它。
+- **r12DfCut**：C# 仍是按真引擎记录值逐 tick 喂入（`expect/t021_entry.json`），未自算；它是 `S.aero`（开度 0..1，每步 +h/xOpenS 封顶 1 / −h/xCloseS 夹零）× xDfCut，逐位复核 600 tick 全同。触发条件与全部原文见 `docs/receipts/T-021.md`。
+- **libm 级差异**（逐位对齐必需，C# 默认写法会差 1ulp）：`-Math.expm1(-dt/tau)`（fdlibm 移植）、`Math.hypot`（V8 缩放 + Kahan 算法）、十进制解析（Mono `double.Parse` 对 `6.892867533757705` 错 1ulp，需精确解析）。
+- 全序列（C# V5，draft 注入 + expm1 + V8 hypot，TOL=0）：600 tick × 20 字段 **逐位全同，fails=0**。单独关任一开关都不全同（见回执消融表）。
 
 ## 范围三数（T-016 交付）
 

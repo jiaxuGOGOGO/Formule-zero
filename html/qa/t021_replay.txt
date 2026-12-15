@@ -1,0 +1,129 @@
+=== 0. 按值对齐：ref 行 N <-> 第几次 advanceToTick 的输出 ===
+ref tick 0: 21 字段逐位全同的 advance 次序 = [1]
+ref tick 1: 21 字段逐位全同的 advance 次序 = [2]
+ref tick 2: 21 字段逐位全同的 advance 次序 = [3]
+ref tick 7: 21 字段逐位全同的 advance 次序 = [8]
+ref tick 8: 21 字段逐位全同的 advance 次序 = [9]
+ref tick 9: 21 字段逐位全同的 advance 次序 = [10]
+ref tick 15: 21 字段逐位全同的 advance 次序 = [16]
+ref tick 29: 21 字段逐位全同的 advance 次序 = [30]
+结论(按值): ref tick 7 = 第 8 次 advanceToTick 输出; ref tick 8 = 第 9 次 advanceToTick 输出
+
+=== 1. 快照重放: B 为全新引擎，只写入快照，_substep 一步 ===
+A 取快照点: 第 8 次 advance 之后 (== ref tick 7)；A.k=380 A.t=3.1666666666666665
+  [L0 = ref 第7行21字段+k/t+W键回放] 20 字段(16 个有 ref 的 + ers + kerb/draft/boost)中不同: 7；ref 其余列(s/lat/pedal/ctrlR，_postGrid/ctrl 产物)不同: 2
+     [tail] s: B=15.500518464316201 [402f0043f4c69080]  ref=15.501532401844543 [402f00c8dadf9d00]
+     [tail] pedal: B="coast"  ref="throttle"
+     x: B=15.000958455324422 [402e007da06c8bd0]  ref=15.001532401844509 [402e00c8dadf9ced]
+     v: B=0.052798920986583994 [3fab0875cdcd8cfe]  ref=0.12167250339701904 [3fbf25eddee9a326]
+     wear: B=1.4318820679088631e-7 [3e8337e8c95fa70a]  ref=2.2863638634416471e-7 [3e8eafe2ec2be4b4]
+     mu: B=9.3324393271588697 [4022aa357ccc1a6a]  ref=9.3207789226349398 [4022a43d228bed26]
+     aLon: B=-1.1300156349174229 [bff2148b463f062c]  ref=7.1348142543347830 [401c8a0cbf759c2e]
+     gripUse: B=0.085722496761578074 [3fb5f1e8d81f5879]  ref=0.80815384615384611 [3fe9dc65746bc19d]
+     ur: B=0.0000000000000000 [0000000000000000]  ref=1.0300000000000000 [3ff07ae147ae147b]
+  L0 判定: 不同 → 快照不完整，缺字段见下
+
+=== 2. 缺失字段: L0 恢复后 B 玩家车与 A(tick 7 输出处)的深比对 ===
+玩家车对象(普通对象/数组, 深度<=6)中 A≠B 的字段共 58 个:
+   car.agent.lapSeen: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=2.0000000000000000 [4000000000000000]
+   car.agent.mem.q11Clearance: 快照(B)=undefined  真值(A)=null
+   car.agent.mem.q11Cruise: 快照(B)=undefined  真值(A)=null
+   car.agent.mem.q14Force: 快照(B)=undefined  真值(A)=null
+   car.ctrl.bv: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.ctrl.ers: 快照(B)=undefined  真值(A)=false
+   car.ctrl.pedal: 快照(B)="coast"  真值(A)="throttle"
+   car.ctrl.r11: 快照(B)=undefined  真值(A)=true
+   car.ctrl.sa.cap: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.ctrl.sa.rin: 快照(B)=undefined  真值(A)=3.0909840600053742 [4008ba55d9d1716d]
+   car.ctrl.sa.rout: 快照(B)=undefined  真值(A)=3.0909840600053742 [4008ba55d9d1716d]
+   car.ctrl.src: 快照(B)=undefined  真值(A)="player"
+   car.ctrl.tc: 快照(B)=undefined  真值(A)=true
+   car.ctrl.tv: 快照(B)=undefined  真值(A)=1.0000000000000000 [3ff0000000000000]
+   car.dist: 快照(B)=777.34295751511740 [40884abe60827ac6]  真值(A)=762.34295751511740 [4087d2be60827ac6]
+   car.en.effT.save: 快照(B)=12.000000000000000 [4028000000000000]  真值(A)=20.000000000000000 [4034000000000000]
+   car.en.lap: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=2.0000000000000000 [4000000000000000]
+   car.en.lapCap: 快照(B)=636.58500000000004 [4083e4ae147ae148]  真值(A)=1000000000000.0000 [426d1a94a2000000]
+   car.en.lineGap: 快照(B)=null  真值(A)=3.0000000000000000 [4008000000000000]
+   car.en.lineLap: 快照(B)=null  真值(A)=2.0000000000000000 [4000000000000000]
+   car.en.passK: 快照(B)=null  真值(A)=373.00000000000000 [4077500000000000]
+   car.en.passVs: 快照(B)=null  真值(A)="AI-5"
+   car.ers: 快照(B)=555.00000000000000 [4081580000000000]  真值(A)=277.50000000000000 [4071580000000000]
+   car.q13Tyre.gripK: 快照(B)=0.93323206228702760 [3feddd097c633ed2]  真值(A)=0.93206612037239045 [3fedd37c5416b043]
+   car.q13Tyre.load: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=0.74658861533075016 [3fe7e40dcecd2afa]
+   car.q13Tyre.remaining: 快照(B)=1.0000000000000000 [3ff0000000000000]  真值(A)=0.99999994219874988 [3fefffffe0f7db4f]
+   car.q13Tyre.rollingM: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=0.00025923215810095494 [3f30fd31a4201e90]
+   car.q13Tyre.targetC: 快照(B)=30.000000000000000 [403e000000000000]  真值(A)=30.393365846774781 [403e64b39fc742d3]
+   car.q13Tyre.tempC: 快照(B)=61.646412457405518 [404ed2bda4b62450]  真值(A)=61.413224720973147 [404eb4e48c333d3c]
+   car.q13Tyre.thermalAgeS: 快照(B)=0.099999999999999992 [3fb9999999999999]  真值(A)=0.16666666666666666 [3fc5555555555555]
+   car.q13Tyre.thermalK: 快照(B)=0.93323206228702760 [3feddd097c633ed2]  真值(A)=0.93206612360486574 [3fedd37c55d2f4e0]
+   car.q13Tyre.wearDelta: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=5.7801250085710856e-8 [3e6f0824b0b1f2e5]
+   car.q13Tyre.wearGripK: 快照(B)=1.0000000000000000 [3ff0000000000000]  真值(A)=0.99999999653192495 [3feffffffe2359f5]
+   car.q14Balance.eventCursor: 快照(B)=33.000000000000000 [4040800000000000]  真值(A)=40.000000000000000 [4044000000000000]
+   car.q16Physics.actualTyreAccel: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=7.4658861533075020 [401ddd11428075b9]
+   car.q16Physics.driveRequest: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=7.5336893575252288 [401e227f76832d2b]
+   car.q16Physics.mu: 快照(B)=9.3337864130599648 [4022aae60d7fe226]  真值(A)=9.3220980056946487 [4022a4ea07a12174]
+   car.q16Physics.rearUse: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=1.0300000000000000 [3ff07ae147ae147b]
+   car.q16Physics.speedAfter: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=0.062215717944229185 [3fafdabd13bc394e]
+   car.q16Physics.tcOn: 快照(B)=false  真值(A)=true
+   car.q16Physics.throttle: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=1.0000000000000000 [3ff0000000000000]
+   car.r11Harvest: 快照(B)=undefined  真值(A)=1.0000000000000000 [3ff0000000000000]
+   car.r11Launch: 快照(B)=undefined  真值(A)=1.2500000000000000 [3ff4000000000000]
+   car.r11Lock: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r11Runoff: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12DfAdd: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12DfCut: 快照(B)=undefined  真值(A)=0.0085714285714285719 [3f818de5ab277f45]
+   car.r12DragK: 快照(B)=undefined  真值(A)=0.98952380952380947 [3fefaa2dd610943c]
+   car.r12Drain: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12GripK: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12HarvK: 快照(B)=undefined  真值(A)=0.34999999999999998 [3fd6666666666666]
+   car.r12PulseK: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12Scrub: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   car.r12ShedK: 快照(B)=undefined  真值(A)=1.0000000000000000 [3ff0000000000000]
+   car.r7HarvK: 快照(B)=null  真值(A)=0.96999999999999997 [3fef0a3d70a3d70a]
+   car.r7s.base: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=5.7801250085710856e-8 [3e6f0824b0b1f2e5]
+   car.tcOn: 快照(B)=undefined  真值(A)=true
+   car.vMaxSeen: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=0.062215717944229185 [3fafdabd13bc394e]
+r.r11 中 A≠B 的字段共 21 个:
+   r11.aero: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=0.047619047619047623 [3fa8618618618619]
+   r11.gk: 快照(B)=1.0000000000000000 [3ff0000000000000]  真值(A)=0.93206612037239045 [3fedd37c5416b043]
+   r11.lastAutoV: 快照(B)=null  真值(A)=36.686557181312772 [404257e11b104941]
+   r11.launch.armed: 快照(B)=true  真值(A)=false
+   r11.launch.bite: 快照(B)=null  真值(A)=true
+   r11.launch.boostUntil: 快照(B)=0.0000000000000000 [0000000000000000]  真值(A)=4.6583333333333332 [4012a22222222222]
+   r11.ol: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   r11.olMax: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   r11.olT: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   r11.releaseK: 快照(B)=undefined  真值(A)=null
+   r11.rescueK: 快照(B)=undefined  真值(A)=null
+   r11.rescueOn: 快照(B)=undefined  真值(A)=false
+   r11.risk: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   r11.riskTB: 快照(B)=undefined  真值(A)=null
+   r11.sc.dive: 快照(B)=undefined  真值(A)=null
+   r11.sc.door: 快照(B)=undefined  真值(A)=null
+   r11.sc.feint: 快照(B)=undefined  真值(A)=null
+   r11.sc.lat0: 快照(B)=undefined  真值(A)=0.0000000000000000 [0000000000000000]
+   r11.sc.ole: 快照(B)=undefined  真值(A)=null
+   r11.tvLast: 快照(B)=undefined  真值(A)=1.0000000000000000 [3ff0000000000000]
+   r11.vAhead: 快照(B)=undefined  真值(A)=36.686557181312772 [404257e11b104941]
+Run 标量(r.*)中 A≠B 的字段共 2 个:
+   run.driverTicks: B=12.000000000000000 [4028000000000000] A=20.000000000000000 [4034000000000000]
+   run.enOvN: B=0.0000000000000000 [0000000000000000] A=5.0000000000000000 [4014000000000000]
+
+=== 3. 补全差异字段后重放 ===
+  [L0+玩家车全部差异字段+r11全部差异字段, 仅 _substep] 20 字段(16 个有 ref 的 + ers + kerb/draft/boost)中不同: 0；ref 其余列(s/lat/pedal/ctrlR，_postGrid/ctrl 产物)不同: 1
+     [tail] s: B=15.500518464316201 [402f0043f4c69080]  ref=15.501532401844543 [402f00c8dadf9d00]
+  [同上, _substep + _postGrid] 20 字段(16 个有 ref 的 + ers + kerb/draft/boost)中不同: 0；ref 其余列(s/lat/pedal/ctrlR，_postGrid/ctrl 产物)不同: 0
+  判定(20字段): 全同 → 补全后快照完整
+
+=== 4. 消融: 从"全集"里逐个拿掉一个字段，tick 8 是否仍逐位全同 ===
+全集 79 个字段: 全同
+单项必需(拿掉它就不再逐位全同): 8 个
+   car.ctrl.pedal: 快照缺省值="coast"  真值="throttle"
+   car.ctrl.sa.cap: 快照缺省值=undefined  真值=0.0000000000000000 [0000000000000000]
+   car.ctrl.sa.rout: 快照缺省值=undefined  真值=3.0909840600053742 [4008ba55d9d1716d]
+   car.ctrl.tc: 快照缺省值=undefined  真值=true
+   car.q13Tyre.tempC: 快照缺省值=61.646412457405518 [404ed2bda4b62450]  真值=61.413224720973147 [404eb4e48c333d3c]
+   car.r11Launch: 快照缺省值=undefined  真值=1.2500000000000000 [3ff4000000000000]
+   car.r12DfCut: 快照缺省值=undefined  真值=0.0085714285714285719 [3f818de5ab277f45]
+   car.r12DragK: 快照缺省值=undefined  真值=0.98952380952380947 [3fefaa2dd610943c]
+只补必需集(其余全不补): 逐位全同
