@@ -1,0 +1,8 @@
+LibmExp enabled = True
+arguments compared = 162628
+LibmExp.Exp vs node: mismatches 0
+(reference: Mono Math.Exp mismatches 10448)
+LibmExp.FallbackCount = 0
+-h/0.15: arg=bfac71c71c71c71d C#=3fee454ccac9798a JS=3fee454ccac9798a MATCH
+-h/0.9 : arg=bf82f684bda12f68 C#=3fefb47f8c2f187b JS=3fefb47f8c2f187b MATCH
+RESULT: PASS

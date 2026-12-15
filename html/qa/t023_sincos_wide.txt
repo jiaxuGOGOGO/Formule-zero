@@ -1,0 +1,7 @@
+LibmSinCos enabled = True
+arguments compared = 438216 (each for sin and cos => 876432 results)
+LibmSinCos.Sin vs node: mismatches 0  
+LibmSinCos.Cos vs node: mismatches 0  
+(reference: Mono Math.Sin mismatches 9278, Math.Cos mismatches 9947)
+LibmSinCos.FallbackCount = 0
+RESULT: PASS
