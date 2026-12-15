@@ -56,6 +56,8 @@ asm, mtl = parse(CAR / (STEM + '.obj'))
 check('assembled OBJ references mtllib ' + STEM + '.mtl', mtl == STEM + '.mtl', str(mtl))
 names = list(asm)
 check('10 handoff names all present, exact case', all(n in asm for n in PART10), 'missing=' + str([n for n in PART10 if n not in asm]))
+glines = [l.split(None, 1)[1].strip() for l in (CAR / (STEM + '.obj')).read_text().splitlines() if l.startswith('g ')]
+check("assembled OBJ has a 'g NAME' line for each of the 15 objects (Unity splits children on 'g', not on 'o')", sorted(glines) == sorted(names) and len(glines) == 15, str(len(glines)))
 check('no stray object names (only 10 + BODY + 4 WHEEL_*)', sorted(set(names) - set(PART10)) == ['BODY', 'WHEEL_FL', 'WHEEL_FR', 'WHEEL_RL', 'WHEEL_RR'], str(sorted(set(names) - set(PART10))))
 allpts = [car(p) for o in asm.values() for p in o['v']]
 mn, mx = bbox(allpts); size = [mx[i] - mn[i] for i in range(3)]

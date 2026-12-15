@@ -509,9 +509,7 @@ def to_unity(p): return [round(-p[1], 6), round(p[2], 6), round(p[0], 6)]
 # ---------------------------------------------------------------- export helpers
 def lf(path):
     """repo is eol=lf: make every generated text file LF-only so the sha256 in the receipt equals the committed blob"""
-    b = Path(path).read_bytes().replace(b'
-', b'
-')
+    b = Path(path).read_bytes().replace(b'\r\n', b'\n')
     Path(path).write_bytes(b)
 
 
@@ -525,6 +523,16 @@ def fix_mtl(mtl_path):
             line = 'Kd %.6f %.6f %.6f' % kd[cur]
         out.append(line)
     Path(mtl_path).write_text('\n'.join(out) + '\n')
+
+
+def add_groups(obj_path):
+    """Unity's OBJ importer splits children on 'g' lines only (an 'o' line alone is merged into one mesh called 'default'),
+    so write a 'g NAME' line right after every 'o NAME'.  The 'o' line is kept for every other reader."""
+    out = []
+    for l in Path(obj_path).read_text().splitlines():
+        out.append(l)
+        if l.startswith('o '): out.append('g ' + l[2:])
+    Path(obj_path).write_text('\n'.join(out) + '\n')
 
 
 def patch_mtllib(obj_path, mtl_name):
@@ -595,6 +603,7 @@ def main():
     assembled = OUT_CAR / (STEM + '.obj')
     export_obj(assembled, [objs[n] for n in ORDER], True)
     fix_mtl(OUT_CAR / (STEM + '.mtl'))
+    add_groups(assembled)
     part_files = {}
     for nm in ORDER:
         p = OUT_CAR / (STEM + '_' + nm + '.obj')
@@ -608,7 +617,7 @@ def main():
     export_obj(sm, [objs[n] for n in ORDER], True)
     mt = OUT_CAR / (STEM + '_smoothnormals.mtl')
     if mt.exists(): mt.unlink()
-    patch_mtllib(sm, STEM + '.mtl')
+    patch_mtllib(sm, STEM + '.mtl'); add_groups(sm)
     for nm in ORDER: objs[nm].data.polygons.foreach_set('use_smooth', [False] * len(objs[nm].data.polygons)); objs[nm].data.update()
 
     # ---- read back the assembled OBJ: bbox / triangles / objects, independent of Blender's in-memory mesh
