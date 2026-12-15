@@ -1,0 +1,19 @@
+=== T-023 step A: R12 envelope-derived coefficients, C# self-computed vs real engine (per tick, bit-exact) ===
+Numbering: trace row tick=N = state after the (N+1)-th advanceToTick; playerCtl(N) runs inside it (first call at N=6).
+Diagnostic inputs fed per tick (NOT in the delivery config): s, v, q13 tyreGripK, axle7.front.  Self-evolving state: S.u, S.ol, S.olT.
+trace=t025_r12trace_win3.jsonl  input=t024_input.jsonl  ticks=600  compared ticks=594
+        u: mismatches    0
+     hook: mismatches    0
+       gk: mismatches    0
+   vAhead: mismatches    0
+    guard: mismatches    0
+       ol: mismatches    0
+      olT: mismatches    0
+  r11Lock: mismatches    0
+ r12Scrub: mismatches    0
+ r12GripK: mismatches    0
+ r12ShedK: mismatches    0
+coverage in this window: ol != 0 ticks=468  hook != 0 ticks=21  guard ticks=362
+T-025 coverage: dir ticks 0=514  +1(A)=80  -1(D)=0   steerTier ticks 0.45=18  0.72=31  1=31   tow branch ticks=0
+libm fallback: sincos=0 exp=0
+RESULT: PASS (all fields bit-identical)
