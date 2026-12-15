@@ -52,4 +52,5 @@ hook-branch[12] u 更新：dir=-1（D）tiered 分支: 194 tick
 hook-branch[13] steerTier=0.45: 54 tick
 hook-branch[14] steerTier=0.72: 93 tick
 hook-branch[15] steerTier=1: 317 tick
+tow branch (q18_r12.js:96) executed: 0 tick   (ahead = environment input, t025_tow_win5.json)
 libm fallback counters: expm1=0 sincos=0 exactParse=0

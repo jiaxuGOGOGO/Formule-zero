@@ -37,6 +37,7 @@ public static class T023R12
     public static readonly double uMaxR12 = T024Consts.Get("uMaxR12");      // config.js:818（R12 表里的 uMax，覆盖 R11 的 0.92）
     public static readonly double R11_uMax = T024Consts.Get("R11_uMax");     // config.js:798  envelopes() 用 A().uMax（Q18R11）
     public static readonly double kapSmoothM = T024Consts.Get("kapSmoothM");
+    public static readonly double towLoM = T024Consts.Get("towLoM"), towHiM = T024Consts.Get("towHiM"), towLatM = T024Consts.Get("towLatM");   // T-025: config.js:824, q18_r12.js:96 soft tow attraction
     public static readonly double duRate = T024Consts.Get("duRate"), duEase = T024Consts.Get("duEase");   // config.js:798 Q18R11（q18_r12.js:92 的 C = A() = Q18R11）
     // Q18L12.old（config.js:836）：T-004 spec 没有 q18_ol13 键 -> legacy 'old'（真引擎实测 L12of = old，见 t023_probe_ol.cjs）
     public static readonly double olK0 = T024Consts.Get("olK0"), olSpan = T024Consts.Get("olSpan"), tauUp = T024Consts.Get("tauUp"), tauDn = T024Consts.Get("tauDn"), steerCut = T024Consts.Get("steerCut"), steerRampS = T024Consts.Get("steerRampS"), gripLock = T024Consts.Get("gripLock"), scrubMax = T024Consts.Get("scrubMax"), scrubVLo = T024Consts.Get("scrubVLo");
@@ -137,7 +138,14 @@ public static class T023R12
         "A 与 D 同时按住", "u 更新：dir==0 松弛分支", "u 更新：dir=+1（A）tiered 分支", "u 更新：dir=-1（D）tiered 分支",
         "steerTier=0.45", "steerTier=0.72", "steerTier=1" };
 
-    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk)
+    /// <summary>T-025 诊断：tow 分支（q18_r12.js:96）被执行的 tick 数（只计数，不影响计算）。</summary>
+    public static int TowBranchTicks;
+
+    /// <param name="hasAhead">q18_r12.js:80-82 的 `ahead`（最近的前车，0 &lt; g &lt; 60）是否存在。**环境量**：别的车的位置由真引擎导出（expect/t025_tow_win&lt;N&gt;.json），C# 没有对手车模型。</param>
+    /// <param name="aheadG">ahead.g（前车与玩家的 s 间距）</param>
+    /// <param name="aheadLat">ahead.o.lat（前车横向位置）</param>
+    /// <param name="cLat">玩家自己的 c.lat（C# 自算）</param>
+    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk, bool hasAhead = false, double aheadG = 0, double aheadLat = 0, double cLat = 0)
     {
         double uE = T022Track.HW - halfW;                       // r12: uE = T.HW - half（注意：不乘 uMax）
         double kap = T022Track.KapAt(c_s), ins = kap != 0 ? Math.Sign(kap) : 0;
@@ -151,7 +159,11 @@ public static class T023R12
         if (dir == 0)
         {
             S.du = 0;                                           // q18_r12.js:94
-            double tgt = ins * laneFrac * uE;                   // q18_r12.js:95 natural line（场上无旁车: ahead / beside = null）
+            double tgt = ins * laneFrac * uE;                   // q18_r12.js:95 natural line
+            // q18_r12.js:96 soft tow attraction：直道上前方 [towLoM, towHiM] 内有车且横向差 < towLatM 时，目标横向位置牵向前车。
+            // T-025 起：ahead 是环境量（真引擎导出）。窗口 1 场上有 5 辆 AI（AI-5 在前方约 15 m、lat=1.6），tow 条件在 355/600 tick 成立；窗口 2~5 前方 60 m 内无车。
+            // `beside`（:97，besideM=4.5 内且横向差 < 3.2 的旁车）五个窗口全程 0 tick 触发，**没有移植**。
+            if (ins == 0 && hasAhead && aheadG >= towLoM && aheadG <= towHiM && Math.Abs(aheadLat - cLat) < towLatM) { tgt = Clamp(aheadLat, -laneFrac * uE, laneFrac * uE); TowBranchTicks++; }
             double tu = Clamp(tgt / uE, -uMaxR12, uMaxR12), step = relaxRate * h, du = tu - S.u;
             S.u = Math.Abs(du) <= step ? tu : S.u + Math.Sign(du) * step;
         }

@@ -619,6 +619,7 @@ public static class MultiTickProbeV6
         if (v == null) return def;
         return (double)v;
     }
+    static double HexD(string h) { return BitConverter.Int64BitsToDouble(Convert.ToInt64(h, 16)); }   // 16 位 hex -> IEEE-754 double（位模式）
     static string GetS(Dictionary<string, object> d, string key)
     {
         if (!d.ContainsKey(key)) return "";
@@ -788,6 +789,8 @@ public static class MultiTickProbeV6
         var refLines = ReadJSONL(refPath);
         var ctrlList = ParseJsonArray(ctrlPath);
         var envList = ParseJsonArray(envPath);
+        // T-025: q18_r12.js:80-82 的 `ahead`（最近的前车）是环境量，真引擎导出（t025_tow_dump.cjs）；C# 没有对手车模型。has / g(hex) / lat(hex)
+        var towList = ParseJsonArray(Path.Combine(qaDir, "expect", "t025_tow_win" + WT.Substring(3) + ".json"));
         var ctrls = new List<Ctrl>();
         for (int i = 0; i < ctrlList.Count; i++) ctrls.Add(ParseCtrl(ctrlList[i]));
         int tickCount = Math.Min(refLines.Count, ctrls.Count);
@@ -915,7 +918,8 @@ public static class MultiTickProbeV6
                 c.r11Runoff = runoffDecel * Clamp((v - 3.0) / 6.0, 0.0, 1.0);    // q18_r12.js:240
                 // ---- T-023: R12 控制器替物理准备好的系数（边界规则：必须自算）。顺序同 q18_r12.js：hook(:103-105) -> envelope/over/ol(:120-212) -> ShedK(:228)
                 //      输入全部是 C# 自己的状态 + 键 + 场景常数；踏板 / 转向仍读 ctrl。
-                T023R12.StepULaneAndHook(c.r12, c.s, v, dt, (held & 4) != 0, (held & 8) != 0, K0_SETUP_END + tick + 1);   // rk = r.k 在 playerCtl(N) 时 = k0 + N + 1
+                T023R12.StepULaneAndHook(c.r12, c.s, v, dt, (held & 4) != 0, (held & 8) != 0, K0_SETUP_END + tick + 1,
+                    GetD(towList[tick], "has") != 0, HexD(GetS(towList[tick], "g")), HexD(GetS(towList[tick], "lat")), c.lat);   // rk = r.k 在 playerCtl(N) 时 = k0 + N + 1
                 T023R12.StepOverload(c.r12, c.s, v, c.mu, c.q13.gripK, dt, W, Sk, false);
                 T023R12.StepShed(c.r12, Sk);
                 c.r12GripK = c.r12.r12GripK; c.r11Lock = c.r12.r11Lock; c.r12Scrub = c.r12.r12Scrub; c.r12ShedK = c.r12.r12ShedK;
@@ -977,6 +981,7 @@ public static class MultiTickProbeV6
         foreach (var f in FIELDS) sb.AppendLine(f.PadLeft(8) + ": " + bitDiffCount[f].ToString().PadLeft(4) + " / " + tickCount + "  maxUlp=" + maxUlp[f] + "  " + (bitFirst.ContainsKey(f) ? bitFirst[f] : ""));
         sb.AppendLine();
         for (int hb = 0; hb < T023R12.HookBr.Length; hb++) sb.AppendLine("hook-branch[" + hb.ToString("00") + "] " + T023R12.HookBrNames[hb] + ": " + T023R12.HookBr[hb] + " tick");
+        sb.AppendLine("tow branch (q18_r12.js:96) executed: " + T023R12.TowBranchTicks + " tick   (ahead = environment input, t025_tow_win" + WT.Substring(3) + ".json)");
         sb.AppendLine("libm fallback counters: expm1=" + LibmExpm1.FallbackCount + " sincos=" + LibmSinCos.FallbackCount + " exactParse=" + T022Num.FallbackCount);
         string report = sb.ToString();
         Debug.Log(report);
