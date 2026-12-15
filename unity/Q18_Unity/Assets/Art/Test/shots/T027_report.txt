@@ -1,0 +1,48 @@
+graphics=Direct3D11 Intel(R) UHD Graphics batch=True bg=normal
+effect settings: radii=1 halfWidthPx=1.5 depthRel=0.04 normal1-dot=0.3
+body-box bounds center=(0.00, 0.18, 0.50) size=(0.75, 0.35, 1.50) minY=0.000   (the floor contact ring is measured on THIS box, not on the car+wheels bounds)
+car bounds center=(0.00, 0.25, 0.44) size=(0.75, 0.51, 1.63) minY=0.000 (floor y=0)
+  closure[side] outside seed (545,507) -> body-centre seed (960,482): NOT reached = the outline is a CLOSED loop  (filled 966696 px)
+[side] outline px M=15271  pure-black share=100.00%  rewritten-but-not-black=0  | width median=3 px  p10=3  p90=3  min=1  max=115  (n=2186 sampled px)  | components=7  car-outline px=15271  sky/ground-border px (component spanning >=50% width, not touching the car)=0  STRAY px (other components)=0 in 0 component(s)  | car box on screen x 565..1423 y 374..640
+  ring[side] south(z=min): faces away from the camera (hidden behind the body) - not counted
+  ring[side] east(x=max): faces away from the camera (hidden behind the body) - not counted
+  ring[side] north(z=max): faces away from the camera (hidden behind the body) - not counted
+  ring[side] west(x=min): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[side] TOTAL on-screen=201 covered=201 uncovered=0 offscreen=0
+  closure[iso] outside seed (400,624) -> body-centre seed (981,672): NOT reached = the outline is a CLOSED loop  (filled 1452180 px)
+[iso] outline px M=20265  pure-black share=100.00%  rewritten-but-not-black=0  | width median=3 px  p10=3  p90=3  min=1  max=31  (n=2894 sampled px)  | components=5  car-outline px=20265  sky/ground-border px (component spanning >=50% width, not touching the car)=0  STRAY px (other components)=0 in 0 component(s)  | car box on screen x 421..1286 y 356..893
+  ring[iso] south(z=min): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[iso] east(x=max): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[iso] north(z=max): faces away from the camera (hidden behind the body) - not counted
+  ring[iso] west(x=min): faces away from the camera (hidden behind the body) - not counted
+  ring[iso] TOTAL on-screen=402 covered=402 uncovered=0 offscreen=0
+  closure[under] outside seed (379,755) -> body-centre seed (1053,633): NOT reached = the outline is a CLOSED loop  (filled 727575 px)
+[under] outline px M=15462  pure-black share=100.00%  rewritten-but-not-black=0  | width median=3 px  p10=2  p90=7  min=1  max=252  (n=2205 sampled px)  | components=2  car-outline px=15462  sky/ground-border px (component spanning >=50% width, not touching the car)=0  STRAY px (other components)=0 in 0 component(s)  | car box on screen x 400..1510 y 496..1015
+  ring[under] south(z=min): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[under] east(x=max): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[under] north(z=max): faces away from the camera (hidden behind the body) - not counted
+  ring[under] west(x=min): faces away from the camera (hidden behind the body) - not counted
+  ring[under] TOTAL on-screen=402 covered=402 uncovered=0 offscreen=0
+  closure[d1] outside seed (400,624) -> body-centre seed (981,672): NOT reached = the outline is a CLOSED loop  (filled 1452180 px)
+[d1] outline px M=20265  pure-black share=100.00%  rewritten-but-not-black=0  | width median=3 px  p10=3  p90=3  min=1  max=31  (n=2894 sampled px)  | components=5  car-outline px=20265  sky/ground-border px (component spanning >=50% width, not touching the car)=0  STRAY px (other components)=0 in 0 component(s)  | car box on screen x 421..1286 y 356..893
+  ring[d1] south(z=min): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[d1] east(x=max): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[d1] north(z=max): faces away from the camera (hidden behind the body) - not counted
+  ring[d1] west(x=min): faces away from the camera (hidden behind the body) - not counted
+  ring[d1] TOTAL on-screen=402 covered=402 uncovered=0 offscreen=0
+  closure[d2] outside seed (712,539) -> body-centre seed (960,540): NOT reached = the outline is a CLOSED loop  (filled 1369635 px)
+[d2] outline px M=11893  pure-black share=100.00%  rewritten-but-not-black=0  | width median=3 px  p10=3  p90=3  min=1  max=52  (n=1695 sampled px)  | components=3  car-outline px=6102  sky/ground-border px (component spanning >=50% width, not touching the car)=5791  STRAY px (other components)=0 in 0 component(s)  | car box on screen x 732..1123 y 416..662
+  ring[d2] south(z=min): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[d2] east(x=max): on-screen samples=201 covered=201 uncovered=0 gap segments=0 longest gap=0 samples (of 200) offscreen=0
+  ring[d2] north(z=max): faces away from the camera (hidden behind the body) - not counted
+  ring[d2] west(x=min): faces away from the camera (hidden behind the body) - not counted
+  ring[d2] TOTAL on-screen=402 covered=402 uncovered=0 offscreen=0
+distance invariance: median line width d1=3.0 px, d2=3.0 px, |diff|=0.00 px  PASS (<=0.5)   [d2 camera is 2x farther from the car centre]
+zoom crop origin=(480,210) size=960x540 -> T027_under_zoom2x.png
+perf GPU-synchronised (cam.Render + 1-pixel ReadPixels per frame, 1920x1080, Intel UHD, 12 interleaved rounds x 60 frames): outline cost per frame  median=2.09 ms  min=0.11  max=3.10  (q1=1.84 q3=2.32);  effect-off baseline median=6.01 ms (min 4.30 max 8.21)  effect-on median=8.31 ms
+perf CPU submission only (stopwatch around cam.Render, not synchronised with the GPU; this is the same kind of number as T-002's 0.08 ms): off=0.368 ms  on=0.255 ms  delta=-0.113 ms
+dark-background check bg=RGBA(0.150, 0.180, 0.220, 1.000): outline px that replaced SKY=1458 (mean sky luminance 0.175)  replaced GROUND=10083 (0.420)  replaced CAR=8712 (0.569)   [the line is luminance 0.000, so the contrast against X equals X's luminance]
+dark-background check bg=RGBA(0.030, 0.040, 0.060, 1.000): outline px that replaced SKY=1447 (mean sky luminance 0.039)  replaced GROUND=10203 (0.413)  replaced CAR=8603 (0.572)   [the line is luminance 0.000, so the contrast against X equals X's luminance]
+stand-in box on screen x 1410..1789 y 442..899
+TRANSPARENT stand-in (Standard, Rendering Mode Transparent, alpha 0.35, ZWrite off) at screen (1580,689): outline px on the middle 60% of its two vertical edges (+-10 px) = 0  (0 = no line of its own; any px here come from the car/ground edges behind it)
+SUBSTITUTE Cutout material (alpha 1.0 + clip, RenderType=TransparentCutout) same box: outline px on the same band = 230  (> transparent case = it now gets its own outline)
