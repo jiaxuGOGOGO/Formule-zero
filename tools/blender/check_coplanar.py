@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CAR = ROOT / 'unity/Q18_Unity/Assets/Art/Production/car'
-STEM = 'q18_car_v1'
+STEM = sys.argv[1] if len(sys.argv) > 1 else 'q18_car_v1'      # T-029: pass q18_car_v2
 
 
 def load(name):
