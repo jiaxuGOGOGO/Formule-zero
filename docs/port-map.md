@@ -106,6 +106,54 @@ c.r7s 在 T-004 中存在（`h=0, gripK=1, base=5.78e-8, extra=0`）。
 - **libm 级差异**（逐位对齐必需，C# 默认写法会差 1ulp）：`-Math.expm1(-dt/tau)`（fdlibm 移植）、`Math.hypot`（V8 缩放 + Kahan 算法）、十进制解析（Mono `double.Parse` 对 `6.892867533757705` 错 1ulp，需精确解析）。
 - 全序列（C# V5，draft 注入 + expm1 + V8 hypot，TOL=0）：600 tick × 20 字段 **逐位全同，fails=0**。单独关任一开关都不全同（见回执消融表）。
 
+## T-023：R12 控制器系数搬进 C#（自算，不喂入）
+
+### 边界规则
+
+**外部输入 = 驾驶员指令 + 环境；必须自算 = 进入 car step 的车体、轮胎、空气状态。**
+
+- 外部输入：踏板 / 转向 / bv / tv（来自 ctrl）、键事件、环境（路面、旁车的 draft / r7Tow）。
+- 自算：任何写进车体、再被 `carStepG1` 读取的量，包括控制器"替物理准备好"的系数（aero 三系数、ol、hook → r12GripK、r12ShedK、launch、runoff、harvest）。
+- 不因此把整个 `playerCtl` 搬进来：踏板状态机、转向、刹车分配仍读 ctrl。
+- 依据与代码内说明：`T023R12.cs:4-7`。
+
+### 四个新入参
+
+C# 写入点统一在 `MultiTickProbeV6.cs:911`（`c.r12GripK = …; c.r11Lock = …; c.r12Scrub = …; c.r12ShedK = …`），由 `T023R12` 在每 tick 的 playerCtl 阶段算出；车体字段声明在 `MultiTickProbeV6.cs:163`。
+
+| 入参 | 公式 | JS 文件:行（定义） | C# 文件:行（计算） | JS 消费点 | C# 消费点 |
+|---|---|---|---|---|---|
+| `r12Scrub` | `ol > 0 ? scrubMax × ol × clamp((v − scrubVLo)/6, 0, 1) : 0`（scrubMax=20，scrubVLo=6） | q18_r12.js:210 | T023R12.cs:180 | sim.js:410（`+ (c.r12Scrub \|\| 0)`，进 resist） | MultiTickProbeV6.cs:491 |
+| `r11Lock` | `ol > 0 ? gripLock × ol : 0`（gripLock=0.30） | q18_r12.js:209 | T023R12.cs:179 | sim.js:363（`mu *= 1 − r11Lock × 0.45`） | MultiTickProbeV6.cs:446-447 |
+| `r12GripK` | `hook ? kerbGripK : 0`（kerbGripK=1.07） | q18_r12.js:105 | T023R12.cs:145 | sim.js:312（`mu *= r12GripK`） | MultiTickProbeV6.cs:373-374 |
+| `r12ShedK` | `Sk ? heatShedS : 1`（heatShedS=2.0） | q18_r12.js:228 | T023R12.cs:204 | q18_r7.js:276（散热加速） | **无**（本 spec 无 `c.r7s`，只算不消费） |
+
+`ol` 的来源（两个入参共用）：`olT = W && !Sk && !guard && nearArc != 0 && v > 8 ? clamp((over − olK0)/olSpan, 0, 1) : 0`；`ol += (olT − ol) × (1 − exp(−h / (olT > ol ? tauUp : tauDn)))`，`ol < 1e-4` 归零。JS q18_r12.js:193-212，C# T023R12.cs:176-178。常数取 `Q18L12.old`（olK0=1.05，olSpan=0.20，tauUp=0.15，tauDn=0.90），因为 T-004 spec 没有 `q18_ol13` 键（真引擎实测 `L12of = old`）。
+
+`hook` 的来源：`hook = insKey && u × ins ≥ hookU && v > 6 ? 1 : 0`（hookU=0.74）。JS q18_r12.js:104，C# T023R12.cs:144。**置位分支未被检验**：窗口 1、2 都没有 A/D 键，`hook` 全程为 0。
+
+### 同时补上的口径与缺口（此前表里标 ✗ 的项）
+
+| 公式块 | JS 文件:行 | C# 文件:行 | 状态 | 备注 |
+|---|---|---|---|---|
+| r12GripK / r12DfAdd（carStepG1 内） | sim.js:312,314 | MultiTickProbeV6.cs:373-374 | ✓（r12GripK） | r12DfAdd 在 T-022 已自算 |
+| r11Lock（carStepG1 内） | sim.js:363 | MultiTickProbeV6.cs:446-447 | ✓ | 上文 |
+| axle7 前轴累积 | sim.js:451-454 | T023R12.cs:207-224，调用 MultiTickProbeV6.cs:535-536 | ✓（只做前轴） | 只为 `q18_r12.js:51` 的 `gripK` 的 `axK` 服务，不直接进 mu；后轴、deploy gain（sim.js:411-424）仍未实现 |
+| gripK(c) | q18_r12.js:50-55 | T023R12.cs:149-153 | ✓ | `tyreGrip × axK × (1 − dmgG)`，夹在 [0.45, 1.15] |
+| 软墙 wall() | q18_r12.js:254-261 | T023R12.cs:227-240，调用 MultiTickProbeV6.cs:868 | ✓ | carStepG1 之后、`_postGrid` / setSurface 之前；只在 \|lat\| > HW + 0.05 时动 x / y / th / v |
+| kerb 计数 | — | T022Track.cs `KerbAt`；MultiTickProbeV6.cs:882 | ✓ | 82683 点 0 不一致 |
+| 包络线 vin / vopt / vout / kap（float32） | q18_r11.js:26-46 | T023R12.cs:62-99 | ✓ | 763 点 × 4 逐位 |
+| vSafeUi / kapAt | q18_r11.js:58-61 | T023R12.cs:102-109 | ✓ | 15606 采样逐位 |
+| 起点参数化 | — | MultiTickProbeV6.cs（`T023_WINDOW`） | ✓ | 默认仍是窗口 1 |
+
+### 本次未搬（仍读 ctrl / 不进物理）
+
+踏板状态机、rescue、risk / tB（只给 HUD）、follow / geo（场上只有玩家）、S.lock 分支（N12 路径不走）、pulse（无 E 键）。
+
+### 结果
+
+窗口 1（T-004）与窗口 2（T1 发卡弯，s=norm(210)，v=22）默认配置均 600 tick × 21 列，TOL=0，fails=0。窗口 2 的 vMax=26.22（要求 ≥30，**未覆盖**）；`r12Scrub` +1 ulp 的负对照未被捕获（盲区）。详见 `docs/receipts/T-023.md`。
+
 ## 范围三数（T-016 交付）
 
 - **首次分歧 tick**: 8
