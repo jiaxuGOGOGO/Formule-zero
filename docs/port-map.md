@@ -119,29 +119,29 @@ c.r7s 在 T-004 中存在（`h=0, gripK=1, base=5.78e-8, extra=0`）。
 
 ### 四个新入参
 
-C# 写入点统一在 `MultiTickProbeV6.cs:911`（`c.r12GripK = …; c.r11Lock = …; c.r12Scrub = …; c.r12ShedK = …`），由 `T023R12` 在每 tick 的 playerCtl 阶段算出；车体字段声明在 `MultiTickProbeV6.cs:163`。
+C# 写入点统一在 `MultiTickProbeV6.cs:916`（`c.r12GripK = …; c.r11Lock = …; c.r12Scrub = …; c.r12ShedK = …`），由 `T023R12` 在每 tick 的 playerCtl 阶段算出；车体字段声明在 `MultiTickProbeV6.cs:163`。
 
 | 入参 | 公式 | JS 文件:行（定义） | C# 文件:行（计算） | JS 消费点 | C# 消费点 |
 |---|---|---|---|---|---|
-| `r12Scrub` | `ol > 0 ? scrubMax × ol × clamp((v − scrubVLo)/6, 0, 1) : 0`（scrubMax=20，scrubVLo=6） | q18_r12.js:210 | T023R12.cs:180 | sim.js:410（`+ (c.r12Scrub \|\| 0)`，进 resist） | MultiTickProbeV6.cs:491 |
-| `r11Lock` | `ol > 0 ? gripLock × ol : 0`（gripLock=0.30） | q18_r12.js:209 | T023R12.cs:179 | sim.js:363（`mu *= 1 − r11Lock × 0.45`） | MultiTickProbeV6.cs:446-447 |
-| `r12GripK` | `hook ? kerbGripK : 0`（kerbGripK=1.07） | q18_r12.js:105 | T023R12.cs:145 | sim.js:312（`mu *= r12GripK`） | MultiTickProbeV6.cs:373-374 |
-| `r12ShedK` | `Sk ? heatShedS : 1`（heatShedS=2.0） | q18_r12.js:228 | T023R12.cs:204 | q18_r7.js:276（散热加速） | **无**（本 spec 无 `c.r7s`，只算不消费） |
+| `r12Scrub` | `ol > 0 ? scrubMax × ol × clamp((v − scrubVLo)/6, 0, 1) : 0`（scrubMax=20，scrubVLo=6） | q18_r12.js:210 | T023R12.cs:212 | sim.js:410（`+ (c.r12Scrub \|\| 0)`，进 resist） | MultiTickProbeV6.cs:492 |
+| `r11Lock` | `ol > 0 ? gripLock × ol : 0`（gripLock=0.30） | q18_r12.js:209 | T023R12.cs:211 | sim.js:363（`mu *= 1 − r11Lock × 0.45`） | MultiTickProbeV6.cs:447-448 |
+| `r12GripK` | `hook ? kerbGripK : 0`（kerbGripK=1.07） | q18_r12.js:105 | T023R12.cs:159 | sim.js:312（`mu *= r12GripK`） | MultiTickProbeV6.cs:374-375 |
+| `r12ShedK` | `Sk ? heatShedS : 1`（heatShedS=2.0） | q18_r12.js:228 | T023R12.cs:236 | q18_r7.js:276（散热加速） | **无**（本 spec 无 `c.r7s`，只算不消费） |
 
-`ol` 的来源（两个入参共用）：`olT = W && !Sk && !guard && nearArc != 0 && v > 8 ? clamp((over − olK0)/olSpan, 0, 1) : 0`；`ol += (olT − ol) × (1 − exp(−h / (olT > ol ? tauUp : tauDn)))`，`ol < 1e-4` 归零。JS q18_r12.js:193-212，C# T023R12.cs:176-178。常数取 `Q18L12.old`（olK0=1.05，olSpan=0.20，tauUp=0.15，tauDn=0.90），因为 T-004 spec 没有 `q18_ol13` 键（真引擎实测 `L12of = old`）。
+`ol` 的来源（两个入参共用）：`olT = W && !Sk && !guard && nearArc != 0 && v > 8 ? clamp((over − olK0)/olSpan, 0, 1) : 0`；`ol += (olT − ol) × (1 − exp(−h / (olT > ol ? tauUp : tauDn)))`，`ol < 1e-4` 归零。JS q18_r12.js:193-212，C# T023R12.cs:208-210。常数取 `Q18L12.old`（olK0=1.05，olSpan=0.20，tauUp=0.15，tauDn=0.90），因为 T-004 spec 没有 `q18_ol13` 键（真引擎实测 `L12of = old`）。
 
-`hook` 的来源：`hook = insKey && u × ins ≥ hookU && v > 6 ? 1 : 0`（hookU=0.74）。JS q18_r12.js:104，C# T023R12.cs:144。**置位分支未被检验**：窗口 1、2 都没有 A/D 键，`hook` 全程为 0。
+`hook` 的来源：`hook = insKey && u × ins ≥ hookU && v > 6 ? 1 : 0`（hookU=0.74）。JS q18_r12.js:104，C# T023R12.cs:158（T-024 起窗口 3 覆盖置位分支，见下方 T-024 节）。~~置位分支未被检验~~（T-024 更正：窗口 3 起检验，见下）。
 
 ### 同时补上的口径与缺口（此前表里标 ✗ 的项）
 
 | 公式块 | JS 文件:行 | C# 文件:行 | 状态 | 备注 |
 |---|---|---|---|---|
-| r12GripK / r12DfAdd（carStepG1 内） | sim.js:312,314 | MultiTickProbeV6.cs:373-374 | ✓（r12GripK） | r12DfAdd 在 T-022 已自算 |
-| r11Lock（carStepG1 内） | sim.js:363 | MultiTickProbeV6.cs:446-447 | ✓ | 上文 |
-| axle7 前轴累积 | sim.js:451-454 | T023R12.cs:207-224，调用 MultiTickProbeV6.cs:535-536 | ✓（只做前轴） | 只为 `q18_r12.js:51` 的 `gripK` 的 `axK` 服务，不直接进 mu；后轴、deploy gain（sim.js:411-424）仍未实现 |
-| gripK(c) | q18_r12.js:50-55 | T023R12.cs:149-153 | ✓ | `tyreGrip × axK × (1 − dmgG)`，夹在 [0.45, 1.15] |
-| 软墙 wall() | q18_r12.js:254-261 | T023R12.cs:227-240，调用 MultiTickProbeV6.cs:868 | ✓ | carStepG1 之后、`_postGrid` / setSurface 之前；只在 \|lat\| > HW + 0.05 时动 x / y / th / v |
-| kerb 计数 | — | T022Track.cs `KerbAt`；MultiTickProbeV6.cs:882 | ✓ | 82683 点 0 不一致 |
+| r12GripK / r12DfAdd（carStepG1 内） | sim.js:312,314 | MultiTickProbeV6.cs:374-375 | ✓（r12GripK） | r12DfAdd 在 T-022 已自算 |
+| r11Lock（carStepG1 内） | sim.js:363 | MultiTickProbeV6.cs:447-448 | ✓ | 上文 |
+| axle7 前轴累积 | sim.js:451-454 | T023R12.cs:239-256，调用 MultiTickProbeV6.cs:536-537 | ✓（只做前轴） | 只为 `q18_r12.js:51` 的 `gripK` 的 `axK` 服务，不直接进 mu；后轴、deploy gain（sim.js:411-424）仍未实现 |
+| gripK(c) | q18_r12.js:50-55 | T023R12.cs:180-185 | ✓ | `tyreGrip × axK × (1 − dmgG)`，夹在 [0.45, 1.15] |
+| 软墙 wall() | q18_r12.js:254-261 | T023R12.cs:259-272，调用 MultiTickProbeV6.cs:873 | ✓ | carStepG1 之后、`_postGrid` / setSurface 之前；只在 \|lat\| > HW + 0.05 时动 x / y / th / v |
+| kerb 计数 | — | T022Track.cs `KerbAt`；MultiTickProbeV6.cs:887 | ✓ | 82683 点 0 不一致 |
 | 包络线 vin / vopt / vout / kap（float32） | q18_r11.js:26-46 | T023R12.cs:62-99 | ✓ | 763 点 × 4 逐位 |
 | vSafeUi / kapAt | q18_r11.js:58-61 | T023R12.cs:102-109 | ✓ | 15606 采样逐位 |
 | 起点参数化 | — | MultiTickProbeV6.cs（`T023_WINDOW`） | ✓ | 默认仍是窗口 1 |
@@ -153,6 +153,43 @@ C# 写入点统一在 `MultiTickProbeV6.cs:911`（`c.r12GripK = …; c.r11Lock =
 ### 结果
 
 窗口 1（T-004）与窗口 2（T1 发卡弯，s=norm(210)，v=22）默认配置均 600 tick × 21 列，TOL=0，fails=0。窗口 2 的 vMax=26.22（要求 ≥30，**未覆盖**）；`r12Scrub` +1 ulp 的负对照未被捕获（盲区）。详见 `docs/receipts/T-023.md`。
+
+## T-024：窗口 3、tiered 转向、hook 分支表、常数位模式
+
+### 1. 窗口 3（v=30 + 内侧键压 kerb）
+起点 s=norm(200)、v=30；键序列：W(0) → ArrowLeft(110..190) → 松 W 按 S(170..210) → W(210)。三个窗口默认配置均 600 tick × 21 列、TOL=0、fails=0。
+
+### 2. 本轮发现并改掉的一处 T-023 的错误
+`q18_r12.js:91` 的 `tiered = channels.on(r,'steering')`：`q18.3.steering` 默认 true（config.js:860；真引擎实测）。T-023 的 `StepULaneAndHook` 注释写"tiered 分支不走"是**错的**：窗口 1/2 没有 A/D 键，`dir==0`，该分支从没被执行，所以没暴露。窗口 3 第一次按 ArrowLeft 就出现分歧（tick 110 的 `u`：C# 1.36e-3，真引擎 3.65e-2）。
+修正：移植 `q18_inputs.js:7-13 steering(r,dir)` 的档位（按住 <18 tick = 0.45，≤48 = 0.72，其后 1）→ `T023R12.cs:171 Steering`；`u` 在 dir≠0 时按 `q18_r12.js:100`（`S.u += (dir·uMax·steerTier − S.u)·k`）更新 → `T023R12.cs:156`；`vsAt` 的 `uT` 分支（`q18_r12.js:121-123`）→ `T023R12.cs:196-200`。修正后 11 个 R12 量 594 tick 逐位对齐（`t024_r12cmp.cjs`：u / hook / gk / vAhead / ol / olT / r11Lock / r12Scrub / r12GripK / r12ShedK / axFront 全部 0 不同）。
+
+### 3. `hook` 所有分支（q18_r12.js:90-105 + 121-123）：测了哪些、没测哪些
+计数来自 `T023R12.HookBr`（诊断，不影响计算），输出在 `t023_v6_win{2,3}.txt` 的 `hook-branch[..]` 行。
+
+| 分支 | JS | 窗口 2 | 窗口 3 | 判定 |
+|---|---|---|---|---|
+| ins==0（直道，insKey=false） | q18_r12.js:103 | 459 | 485 | 已测 |
+| ins>0，A 未按 | :103 | 135 | 81 | 已测 |
+| ins>0，A 按住，u·ins < hookU(0.74) | :104 | 0 | 7 | 已测（仅窗口 3） |
+| ins>0，A 按住，u 够，v ≤ 6 | :104 | 0 | 0 | **未测** |
+| ins>0，hook=1（r12GripK=1.07） | :104-105 | 0 | 21 | 已测（仅窗口 3） |
+| ins<0（右弯），D 未按 | :103 | 0 | 0 | **未测**（loopGP 的 T3 是右弯，参考序列没走到） |
+| ins<0，D 按住（三种子情形） | :103-104 | 0 | 0 | **未测** |
+| A 与 D 同时按住 | :90 | 0 | 0 | **未测** |
+| u 更新：dir==0（松弛） | :93-99 | 594 | 514 | 已测 |
+| u 更新：dir=+1（A，tiered） | :100 | 0 | 80 | 已测（仅窗口 3） |
+| u 更新：dir=−1（D，tiered） | :100 | 0 | 0 | **未测** |
+| steerTier 0.45 / 0.72 / 1 | q18_inputs.js:11 | 0 / 0 / 0 | 18 / 31 / 31 | 已测（仅窗口 3） |
+| `vsAt` 的 `ui >= hookU` 分支（用 sqH） | :123 | — | 窗口 3 的 vAhead 594 tick 逐位同 | 已测（含在 vAhead 里） |
+| tiered=false 的 clamp 分支（:101） | :101 | 不走（q18.3.steering 默认开） | 不走 | 本配置下不可达 |
+
+**窗口 3 之后仍未测的 hook 分支**：右弯（ins<0）整条、D 键、A+D 同按、v≤6 时的置位。要测需要第四条参考序列（右弯 T3 + ArrowRight）。
+
+### 4. `r12ShedK`：只算不消费
+`r12ShedK = Sk ? heatShedS(2.0) : 1`（q18_r12.js:228；C# T023R12.cs:236）。**只有 q18_r7.js:276 读它**（`dn = R7.kDn · … · (c.r12ShedK || 1) · q.h`，表面热散热速率）。本 spec 没有 `c.r7s`（q18_r7 的车表面热对象），所以 C# 里**没有消费方**：这个量被算、被逐位对齐（594 tick 0 不同），但它不进 21 列比对集的任何一列，也不影响任何物理量。如果以后 spec 打开 q18_r7 的表面热（`c.r7s`），必须在 V6 里补消费方，否则会静默偏离。
+
+### 5. 常数位模式
+见 `docs/physics-params.md` 的"T-024：常数位模式审计"一节。结论：154 项常数里没有再差 ulp 的；所有物理常数现在都读真引擎运行时的位模式（`T024Consts.Get`，数据 `html/qa/expect/t024_consts.json`），C# 里不再有十进制字面量声明的物理常数。
 
 ## 范围三数（T-016 交付）
 

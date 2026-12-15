@@ -86,7 +86,9 @@ add('DS', 'T022Track', 1.0, '格距（场景常数 = 1）');
 add('HW', 'T022Track', r.T.HW, 'r.T.HW');
 add('KERB_W', 'T022Track', 0.5, 'track.js:348 KERB_W');
 
-const DIR = path.join(ROOT, '..', 'unity', 'Q18_Unity', 'Assets', 'Scripts', 'Editor');
+// T024_SRC_DIR：指向改动前的 C# 源码目录（git show 取出的旧版），用来重放"改读位模式之前"的审计；此时只写 t024_const_audit_before.txt，不覆盖 t024_consts.json
+const BEFORE = !!process.env.T024_SRC_DIR;
+const DIR = BEFORE ? process.env.T024_SRC_DIR : path.join(ROOT, '..', 'unity', 'Q18_Unity', 'Assets', 'Scripts', 'Editor');
 const src = { V6: fs.readFileSync(path.join(DIR, 'MultiTickProbeV6.cs'), 'utf8'), T023R12: fs.readFileSync(path.join(DIR, 'T023R12.cs'), 'utf8'), T022Track: fs.readFileSync(path.join(DIR, 'T022Track.cs'), 'utf8') };
 const evalNum = s => { s = s.trim().replace(/[dDfF]$/, ''); return /^[-0-9eE.+*\/ ()]+$/.test(s) ? Function('"use strict";return (' + s + ')')() : undefined; };
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -106,7 +108,13 @@ for (const t of T) {
   else if (b) { csRaw = '读位模式 0x' + b; csHex = b; if (b === eng) { status = '读位模式，同'; nBitsSame++; } else { status = '读位模式，**不同** ' + dist(b, eng) + ' ulp'; nBitsBad++; } }
   else {
     const L = lit(t.file, t.n);
-    if (!L || L.v === undefined) { status = '未解析'; nMiss++; csRaw = '(非字面量)'; }
+    if (t.n === 'Q13_careK' && src[t.file].includes('Math.Min(1.07, Math.Max(0.93, 1.0 - (48.0 - 73.0) * 0.0025))')) {
+      const v = Math.min(1.07, Math.max(0.93, 1.0 - (48.0 - 73.0) * 0.0025)); csRaw = 'Math.Min(1.07, Math.Max(0.93, 1.0 - (48.0 - 73.0) * 0.0025))（按 JS 同序求值）'; csHex = H(v);
+      if (csHex === eng) { status = '同（表达式）'; nSame++; } else { status = '**差** ' + dist(csHex, eng) + ' ulp'; nDiff++; }
+    } else if (t.n === 'P_delta_max_rad' && src[t.file].includes('LibmAtan2.Atan(0.5)')) {
+      csRaw = 'LibmAtan2.Atan(0.5)（运行时；与 V8 Math.atan 逐位同：t023_atan2.txt 62073 点 0 不一致）'; csHex = H(Math.atan(0.5));
+      if (csHex === eng) { status = '同（表达式）'; nSame++; } else { status = '**差**'; nDiff++; }
+    } else if (!L || L.v === undefined) { status = '未解析'; nMiss++; csRaw = '(非字面量)'; }
     else { csRaw = L.raw; csHex = H(L.v); if (csHex === eng) { status = '同'; nSame++; } else { status = '**差** ' + dist(csHex, eng) + ' ulp'; nDiff++; } }
   }
   rows.push({ ...t, eng, csHex, csRaw, status });
@@ -118,7 +126,6 @@ for (const x of rows) out.push('| ' + x.n + ' | ' + x.file + ' | `' + x.csRaw + 
 out.push('', '合计 ' + rows.length + ' 项：十进制字面量且同 ' + nSame + '；差 ' + nDiff + '；读位模式且同 ' + nBitsSame + '；读位模式但不同 ' + nBitsBad + '；读 t024_consts.json ' + nGetSame + '；未解析 ' + nMiss + '。');
 console.log(out.join('\n'));
 if (process.argv.includes('--write')) {
-  fs.writeFileSync(path.join(__dirname, 't024_const_audit.txt'), out.join('\n') + '\n');
-  const o = {}; for (const t of T) o[t.n] = H(t.v);
-  fs.writeFileSync(path.join(__dirname, 'expect', 't024_consts.json'), JSON.stringify(o, null, 1) + '\n');
+  fs.writeFileSync(path.join(__dirname, BEFORE ? 't024_const_audit_before.txt' : 't024_const_audit.txt'), out.join('\n') + '\n');
+  if (!BEFORE) { const o = {}; for (const t of T) o[t.n] = H(t.v); fs.writeFileSync(path.join(__dirname, 'expect', 't024_consts.json'), JSON.stringify(o, null, 1) + '\n'); }
 }

@@ -1,0 +1,162 @@
+# T-024 常数位模式审计（真引擎运行时 vs C# 写法）
+
+真引擎值来自 node 里 setup() 后的运行时对象（出处列）；C# 写法来自 V6 / T023R12 / T022Track 源码。
+
+| C# 名 | 文件 | C# 写法 | C# hex | 真引擎 hex | 真引擎出处 | 判定 |
+|---|---|---|---|---|---|---|
+| P_wheelbase | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.wheelbase | 同 |
+| P_t_build_s | V6 | `0.15` | 3fc3333333333333 | 3fc3333333333333 | player().P.t_build_s | 同 |
+| P_grip | V6 | `10.0` | 4024000000000000 | 4024000000000000 | player().P.grip | 同 |
+| P_wear_rate | V6 | `1.15` | 3ff2666666666666 | 3ff2666666666666 | player().P.wear_rate | 同 |
+| P_accel_max | V6 | `7.08` | 401c51eb851eb852 | 401c51eb851eb852 | player().P.accel_max | 同 |
+| P_power | V6 | `149.205` | 4062a68f5c28f5c3 | 4062a68f5c28f5c3 | player().P.power | 同 |
+| P_gear | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.gear | 同 |
+| P_v_rev | V6 | `36.0` | 4042000000000000 | 4042000000000000 | player().P.v_rev | 同 |
+| P_rev_fade | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | player().P.rev_fade | 同 |
+| P_brake_max | V6 | `7.0` | 401c000000000000 | 401c000000000000 | player().P.brake_max | 同 |
+| P_decel_coast | V6 | `0.8` | 3fe999999999999a | 3fe999999999999a | player().P.decel_coast | 同 |
+| P_roll | V6 | `0.3` | 3fd3333333333333 | 3fd3333333333333 | player().P.roll | 同 |
+| P_scrub_k | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | player().P.scrub_k | 同 |
+| P_v_eps | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.v_eps | 同 |
+| P_rear_k | V6 | `1.02` | 3ff051eb851eb852 | 3ff051eb851eb852 | player().P.rear_k | 同 |
+| P_diff_k | V6 | `1.3` | 3ff4cccccccccccd | 3ff4cccccccccccd | player().P.diff_k | 同 |
+| P_kerb_rear | V6 | `0.18` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | player().P.kerb_rear | 同 |
+| P_brake_rear | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | player().P.brake_rear | 同 |
+| P_kerb_pen | V6 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | player().P.kerb_pen | 同 |
+| P_grass_pen | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.grass_pen | 同 |
+| P_brake_wear | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.brake_wear | 同 |
+| P_draft_gain | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().P.draft_gain | 同 |
+| P_drag_k | V6 | `读位模式 0x3f6e14bdfd2630ee` | 3f6e14bdfd2630ee | 3f6e14bdfd2630ee | player().P.drag_k | 读位模式，同 |
+| P_downforce_k | V6 | `0.030675` | 3f9f694467381d7e | 3f9f694467381d7e | player().q14Balance.baseDownforce17 | 同 |
+| P_delta_max_rad | V6 | `LibmAtan2.Atan(0.5)（运行时；与 V8 Math.atan 逐位同：t023_atan2.txt 62073 点 0 不一致）` | 3fddac670561bb4f | 3fddac670561bb4f | player().P.delta_max_rad（C# = LibmAtan2.Atan(0.5)，运行时计算，位模式另见下方"运行时计算项"） | 同（表达式） |
+| SL_gain | V6 | `1.2` | 3ff3333333333333 | 3ff3333333333333 | M2.SLIDE.gain | 同 |
+| SL_tau_up | V6 | `0.12` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.SLIDE.tau_up | 同 |
+| SL_tau_down | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | M2.SLIDE.tau_down | 同 |
+| SL_tau_cs | V6 | `0.14` | 3fc1eb851eb851ec | 3fc1eb851eb851ec | M2.SLIDE.tau_cs | 同 |
+| SL_beta_ref | V6 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.beta_ref | 同 |
+| SL_slide_drop | V6 | `0.08` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.SLIDE.slide_drop | 同 |
+| SL_wear_rear | V6 | `0.15` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.wear_rear | 同 |
+| SL_wear_from | V6 | `0.4` | 3fd999999999999a | 3fd999999999999a | M2.SLIDE.wear_from | 同 |
+| SL_lat_loss | V6 | `0.15` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.lat_loss | 同 |
+| SL_drive_loss | V6 | `0.15` | 3fc3333333333333 | 3fc3333333333333 | M2.SLIDE.drive_loss | 同 |
+| SL_ws_loss | V6 | `0.3` | 3fd3333333333333 | 3fd3333333333333 | M2.SLIDE.ws_loss | 同 |
+| SL_drive_floor | V6 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.drive_floor | 同 |
+| SL_scrub | V6 | `0.8` | 3fe999999999999a | 3fe999999999999a | M2.SLIDE.scrub | 同 |
+| SL_k_wear | V6 | `1.5e-3` | 3f589374bc6a7efa | 3f589374bc6a7efa | M2.SLIDE.k_wear | 同 |
+| SL_steer_couple | V6 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.steer_couple | 同 |
+| SL_cs_frac | V6 | `0.25` | 3fd0000000000000 | 3fd0000000000000 | M2.SLIDE.cs_frac | 同 |
+| SL_lat_share | V6 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.SLIDE.lat_share | 同 |
+| SL_spin_at | V6 | `0.62` | 3fe3d70a3d70a3d7 | 3fe3d70a3d70a3d7 | M2.SLIDE.spin_at | 同 |
+| SL_spin_rate | V6 | `3.2` | 400999999999999a | 400999999999999a | M2.SLIDE.spin_rate | 同 |
+| SL_spin_decel | V6 | `9.0` | 4022000000000000 | 4022000000000000 | M2.SLIDE.spin_decel | 同 |
+| SL_spin_end_v | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | M2.SLIDE.spin_end_v | 同 |
+| SL_spin_max | V6 | `2.6` | 4004cccccccccccd | 4004cccccccccccd | M2.SLIDE.spin_max | 同 |
+| SL_fade_v | V6 | `3.0` | 4008000000000000 | 4008000000000000 | M2.SLIDE.fade_v | 同 |
+| S_grass_grip | V6 | `0.55` | 3fe199999999999a | 3fe199999999999a | M2.SURFACE.grass_grip | 同 |
+| S_grass_roll | V6 | `3.0` | 4008000000000000 | 4008000000000000 | M2.SURFACE.grass_roll | 同 |
+| S_grass_lin | V6 | `0.6` | 3fe3333333333333 | 3fe3333333333333 | M2.SURFACE.grass_lin | 同 |
+| S_grass_ramp_v | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | M2.SURFACE.grass_ramp_v | 同 |
+| W_k_force | V6 | `8.2e-4` | 3f4adea897635e74 | 3f4adea897635e74 | M2.WEAR.k_force | 同 |
+| W_k_slip | V6 | `1.2e-2` | 3f889374bc6a7efa | 3f889374bc6a7efa | M2.WEAR.k_slip | 同 |
+| T_lin | V6 | `0.06` | 3faeb851eb851eb8 | 3faeb851eb851eb8 | M2.TYRE.lin | 同 |
+| T_cliff_at | V6 | `0.6` | 3fe3333333333333 | 3fe3333333333333 | M2.TYRE.cliff_at | 同 |
+| T_cliff | V6 | `0.3` | 3fd3333333333333 | 3fd3333333333333 | M2.TYRE.cliff | 同 |
+| T_cliff_pow | V6 | `1.6` | 3ff999999999999a | 3ff999999999999a | M2.TYRE.cliff_pow | 同 |
+| G1_slip_cap | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | M2.G1.slip_cap | 同 |
+| G1_grip_use_cap | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | M2.G1.grip_use_cap | 同 |
+| DIRTY_loss | V6 | `0.4` | 3fd999999999999a | 3fd999999999999a | M2.DIRTY.loss | 同 |
+| DIRTY_wear | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | M2.DIRTY.wear | 同 |
+| DAMAGE_aero_loss | V6 | `0.6` | 3fe3333333333333 | 3fe3333333333333 | M2.DAMAGE.aero_loss | 同 |
+| DRAFT_max_reduction | V6 | `0.30` | 3fd3333333333333 | 3fd3333333333333 | M2.DRAFT.max_reduction | 同 |
+| TRACTION_ur_cap | V6 | `1.03` | 3ff07ae147ae147b | 3ff07ae147ae147b | M2.TRACTION.ur_cap | 同 |
+| EN_power_k | V6 | `0.85` | 3feb333333333333 | 3feb333333333333 | M2.ENERGY.power_k | 同 |
+| EN_v_min | V6 | `3.0` | 4008000000000000 | 4008000000000000 | M2.ENERGY.v_min | 同 |
+| EN_k_brake | V6 | `0.95` | 3fee666666666666 | 3fee666666666666 | M2.ENERGY.k_brake | 同 |
+| EN_k_coast | V6 | `0.22` | 3fcc28f5c28f5c29 | 3fcc28f5c28f5c29 | M2.ENERGY.k_coast | 同 |
+| EN_coast_v | V6 | `4.0` | 4010000000000000 | 4010000000000000 | M2.ENERGY.coast_v | 同 |
+| Q13_tempC_init | V6 | `61.64641245740552` | 404ed2bda4b62450 | 404ed2bda4b62450 | player().q13Tyre.tempC | 同 |
+| Q13_totalM | V6 | `762.3429575151174` | 4087d2be60827ac6 | 4087d2be60827ac6 | player().q13Tyre.totalM | 同 |
+| Q13_wearMul | V6 | `1.05` | 3ff0cccccccccccd | 3ff0cccccccccccd | player().q13Tyre.wearMul | 同 |
+| Q13_perLap_T0 | V6 | `0.164` | 3fc4fdf3b645a1cb | 3fc4fdf3b645a1cb | M2.q13Tyres.rules.perLap.T0 | 同 |
+| Q13_lowC | V6 | `75.0` | 4052c00000000000 | 4052c00000000000 | M2.q13Tyres.rules.lowC | 同 |
+| Q13_highC | V6 | `105.0` | 405a400000000000 | 405a400000000000 | M2.q13Tyres.rules.highC | 同 |
+| Q13_warmS | V6 | `3.8` | 400e666666666666 | 400e666666666666 | M2.q13Tyres.rules.warmS | 同 |
+| Q13_coolS | V6 | `9.0` | 4022000000000000 | 4022000000000000 | M2.q13Tyres.rules.coolS | 同 |
+| Q13_careK | V6 | `Math.Min(1.07, Math.Max(0.93, 1.0 - (48.0 - 73.0) * 0.0025))（按 JS 同序求值）` | 3ff1000000000000 | 3ff1000000000000 | player().q13Tyre.careK | 同（表达式） |
+| R9_plateauW | V6 | `0.72` | 3fe70a3d70a3d70a | 3fe70a3d70a3d70a | M2.Q18R9.plateauW | 同 |
+| R9_cliffW | V6 | `0.75` | 3fe8000000000000 | 3fe8000000000000 | M2.Q18R9.cliffW | 同 |
+| R9_v_lo | V6 | `29.5` | 403d800000000000 | 403d800000000000 | player().r9Taper.v_lo | 同 |
+| R9_v_hi | V6 | `33.0` | 4040800000000000 | 4040800000000000 | player().r9Taper.v_hi | 同 |
+| C_r12DraftK | V6 | `1.4` | 3ff6666666666666 | 3ff6666666666666 | player().r12DraftK | 同 |
+| C_r7HarvK | V6 | `0.97` | 3fef0a3d70a3d70a | 3fef0a3d70a3d70a | M2.q18R7.rules.leaderHarvestK（q18_r7.js:228 air() 写给领跑者） | 同 |
+| EN_E_init | V6 | `277.5` | 4071580000000000 | 4071580000000000 | setup(): P.en.E = 0.50 * P.en.cap | 同 |
+| EN_cap | V6 | `555.0` | 4081580000000000 | 4081580000000000 | player().en.cap | 同 |
+| EN_hK | V6 | `1.0` | 3ff0000000000000 | 3ff0000000000000 | player().en.hK | 同 |
+| EN_dW | V6 | `0.0` | 0000000000000000 | 0000000000000000 | player().en.dW | 同 |
+| EN_dA | V6 | `0.0` | 0000000000000000 | 0000000000000000 | player().en.dA | 同 |
+| Q17_groundDf | V6 | `0.007` | 3f7cac083126e979 | 3f7cac083126e979 | M2.q17Tune.current().groundDf | 同 |
+| xDragK | V6 | `0.78` | 3fe8f5c28f5c28f6 | 3fe8f5c28f5c28f6 | M2.Q18R12.xDragK | 同 |
+| xLatOnK | V6 | `0.42` | 3fdae147ae147ae1 | 3fdae147ae147ae1 | M2.Q18R12.xLatOnK | 同 |
+| xLatOffK | V6 | `0.55` | 3fe199999999999a | 3fe199999999999a | M2.Q18R12.xLatOffK | 同 |
+| xKapMin | V6 | `1.0 / 45.0` | 3f96c16c16c16c17 | 3f96c16c16c16c17 | M2.Q18R12.xKapMin | 同 |
+| xOpenS | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R12.xOpenS | 同 |
+| xCloseS | V6 | `0.12` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.Q18R12.xCloseS | 同 |
+| xAheadS | V6 | `0.45` | 3fdccccccccccccd | 3fdccccccccccccd | M2.Q18R12.xAheadS | 同 |
+| brakeDfK | V6 | `0.12` | 3fbeb851eb851eb8 | 3fbeb851eb851eb8 | M2.Q18R12.brakeDfK | 同 |
+| xDfCutBase | V6 | `0.18` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | M2.Q18R12.xDfCut | 同 |
+| harvestS | V6 | `2.2` | 400199999999999a | 400199999999999a | M2.Q18R12.harvestS | 同 |
+| harvestK | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R12.harvestK | 同 |
+| runoffDecel | V6 | `12.0` | 4028000000000000 | 4028000000000000 | M2.Q18R12.runoffDecel | 同 |
+| launchWinS | V6 | `0.35` | 3fd6666666666666 | 3fd6666666666666 | M2.Q18R11.launchWinS | 同 |
+| launchBoostS | V6 | `1.5` | 3ff8000000000000 | 3ff8000000000000 | M2.Q18R11.launchBoostS | 同 |
+| launchBoostK | V6 | `1.25` | 3ff4000000000000 | 3ff4000000000000 | M2.Q18R11.launchBoostK | 同 |
+| jumpPenS | V6 | `0.25` | 3fd0000000000000 | 3fd0000000000000 | M2.Q18R11.jumpPenS | 同 |
+| h (dt) | V6 | `dt = h，来自 ref 的固定步长（1/120）` | - | 3f81111111111111 | M2.TIME.h_s | 局部变量 |
+| cornerK0 | T023R12 | `1.12` | 3ff1eb851eb851ec | 3ff1eb851eb851ec | M2.Q18R12.cornerK0 | 同 |
+| cornerK1 | T023R12 | `0.18` | 3fc70a3d70a3d70a | 3fc70a3d70a3d70a | M2.Q18R12.cornerK1 | 同 |
+| cornerR0 | T023R12 | `28` | 403c000000000000 | 403c000000000000 | M2.Q18R12.cornerR0 | 同 |
+| cornerR1 | T023R12 | `9` | 4022000000000000 | 4022000000000000 | M2.Q18R12.cornerR1 | 同 |
+| gripLo | T023R12 | `0.45` | 3fdccccccccccccd | 3fdccccccccccccd | M2.Q18R12.gripLo | 同 |
+| gripHi | T023R12 | `1.15` | 3ff2666666666666 | 3ff2666666666666 | M2.Q18R12.gripHi | 同 |
+| axleBrokenK | T023R12 | `0.80` | 3fe999999999999a | 3fe999999999999a | M2.Q18R12.axleBrokenK | 同 |
+| axleWearK | T023R12 | `0.10` | 3fb999999999999a | 3fb999999999999a | M2.Q18R12.axleWearK | 同 |
+| laneFrac | T023R12 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.Q18R12.laneFrac | 同 |
+| relaxRate | T023R12 | `0.90` | 3feccccccccccccd | 3feccccccccccccd | M2.Q18R12.relaxRate | 同 |
+| hookU | T023R12 | `0.74` | 3fe7ae147ae147ae | 3fe7ae147ae147ae | M2.Q18R12.hookU | 同 |
+| kerbGripK | T023R12 | `1.07` | 3ff11eb851eb851f | 3ff11eb851eb851f | M2.Q18R12.kerbGripK | 同 |
+| brakeUse | T023R12 | `0.85` | 3feb333333333333 | 3feb333333333333 | M2.Q18R12.brakeUse | 同 |
+| fastR | T023R12 | `16` | 4030000000000000 | 4030000000000000 | M2.Q18R12.fastR | 同 |
+| heatShedS | T023R12 | `2.0` | 4000000000000000 | 4000000000000000 | M2.Q18R12.heatShedS | 同 |
+| wallM | T023R12 | `0.05` | 3fa999999999999a | 3fa999999999999a | M2.Q18R12.wallM | 同 |
+| wallDecel | T023R12 | `24.0` | 4038000000000000 | 4038000000000000 | M2.Q18R12.wallDecel | 同 |
+| wallVFloor | T023R12 | `5.0` | 4014000000000000 | 4014000000000000 | M2.Q18R12.wallVFloor | 同 |
+| wallYawK | T023R12 | `0.08` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.Q18R12.wallYawK | 同 |
+| uMaxR12 | T023R12 | `0.82` | 3fea3d70a3d70a3d | 3fea3d70a3d70a3d | M2.Q18R12.uMax | 同 |
+| R11_uMax | T023R12 | `0.92` | 3fed70a3d70a3d71 | 3fed70a3d70a3d71 | M2.Q18R11.uMax | 同 |
+| kapSmoothM | T023R12 | `6.0` | 4018000000000000 | 4018000000000000 | M2.Q18R12.kapSmoothM | 同 |
+| duRate | T023R12 | `1.65` | 3ffa666666666666 | 3ffa666666666666 | M2.Q18R11.duRate | 同 |
+| duEase | T023R12 | `0.08` | 3fb47ae147ae147b | 3fb47ae147ae147b | M2.Q18R11.duEase | 同 |
+| olK0 | T023R12 | `1.05` | 3ff0cccccccccccd | 3ff0cccccccccccd | M2.Q18L12.old.olK0 | 同 |
+| olSpan | T023R12 | `0.20` | 3fc999999999999a | 3fc999999999999a | M2.Q18L12.old.olSpan | 同 |
+| tauUp | T023R12 | `0.15` | 3fc3333333333333 | 3fc3333333333333 | M2.Q18L12.old.tauUp | 同 |
+| tauDn | T023R12 | `0.90` | 3feccccccccccccd | 3feccccccccccccd | M2.Q18L12.old.tauDn | 同 |
+| steerCut | T023R12 | `0.55` | 3fe199999999999a | 3fe199999999999a | M2.Q18L12.old.steerCut | 同 |
+| steerRampS | T023R12 | `0.0` | 0000000000000000 | 0000000000000000 | M2.Q18L12.old.steerRampS | 同 |
+| gripLock | T023R12 | `0.30` | 3fd3333333333333 | 3fd3333333333333 | M2.Q18L12.old.gripLock | 同 |
+| scrubMax | T023R12 | `20.0` | 4034000000000000 | 4034000000000000 | M2.Q18L12.old.scrubMax | 同 |
+| scrubVLo | T023R12 | `6.0` | 4018000000000000 | 4018000000000000 | M2.Q18L12.old.scrubVLo | 同 |
+| AX_frontBrake | T023R12 | `0.038` | 3fa374bc6a7ef9db | 3fa374bc6a7ef9db | M2.axle7Rules.frontBrake | 同 |
+| AX_frontCorner | T023R12 | `0.0021` | 3f613404ea4a8c15 | 3f613404ea4a8c15 | M2.axle7Rules.frontCorner | 同 |
+| AX_warn | T023R12 | `0.72` | 3fe70a3d70a3d70a | 3fe70a3d70a3d70a | M2.axle7Rules.warn | 同 |
+| wearK | T023R12 | `读位模式 0x3ff08b2009ff3c80` | 3ff08b2009ff3c80 | 3ff08b2009ff3c80 | player().wearK | 读位模式，同 |
+| careK15 | T023R12 | `读位模式 0x3ff1a403789facb1` | 3ff1a403789facb1 | 3ff1a403789facb1 | player().axleCare15.k | 读位模式，同 |
+| oldCareK | T023R12 | `读位模式 0x3ff08b2009ff3c80` | 3ff08b2009ff3c80 | 3ff08b2009ff3c80 | player().axleCare15.oldCareK | 读位模式，同 |
+| wear_rate | T023R12 | `1.15` | 3ff2666666666666 | 3ff2666666666666 | player().P.wear_rate | 同 |
+| brake_max | T023R12 | `7.0` | 401c000000000000 | 401c000000000000 | player().P.brake_max | 同 |
+| halfW | T023R12 | `0.75 / 2.0` | 3fd8000000000000 | 3fd8000000000000 | M2.CAR_BODY.width / 2 | 同 |
+| bodyCx | T023R12 | `0.5` | 3fe0000000000000 | 3fe0000000000000 | M2.CAR_BODY.body_center[0] | 同 |
+| DS | T022Track | `1.0` | 3ff0000000000000 | 3ff0000000000000 | 格距（场景常数 = 1） | 同 |
+| HW | T022Track | `4.2` | 4010cccccccccccd | 4010cccccccccccd | r.T.HW | 同 |
+| KERB_W | T022Track | `0.5` | 3fe0000000000000 | 3fe0000000000000 | track.js:348 KERB_W | 同 |
+
+合计 154 项：十进制字面量且同 149；差 0；读位模式且同 4；读位模式但不同 0；读 t024_consts.json 0；未解析 0。
