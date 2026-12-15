@@ -1,9 +1,9 @@
 {
-  "position": [0.8, 0.6, -1.8],
-  "rotation": [15, -20, 0],
+  "position": [0.8, 0.6, 1.8],
+  "rotation": [15, 212.4, 0],
   "fov": 40,
   "resolution": [1920, 1080],
   "near": 0.1,
   "far": 100,
-  "note": "Fixed camera for all style rounds. Front-quarter view of greybox car."
+  "note": "Fixed camera for all style rounds. T-029: true front-quarter view. Unity coords, car nose = +Z, so the camera sits on the nose side (z=+1.8), x=+0.8 is the car's right side, and it looks back at the car centre (0, 0.2, 0.5385) with a 15 deg pitch (euler y=212.4 is the yaw that aims at it, residual 0.02 deg). T-001..T-028 used position (0.8,0.6,-1.8) rotation (15,-20,0), which is behind the car."
 }
