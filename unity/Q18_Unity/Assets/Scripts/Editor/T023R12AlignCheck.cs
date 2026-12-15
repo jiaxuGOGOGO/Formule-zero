@@ -46,7 +46,7 @@ public static class T023R12AlignCheck
             double s = D(t, "cs"), v = D(t, "cv"), tyreGripK = D(t, "tyreGripK");
             S.axFront = D(t, "axF");                                     // 诊断喂入（step B 改为 C# 自算）
             bool W = (held & 1) != 0, Sk = (held & 2) != 0;
-            T023R12.StepULaneAndHook(S, s, v, h, (held & 4) != 0, (held & 8) != 0);
+            T023R12.StepULaneAndHook(S, s, v, h, (held & 4) != 0, (held & 8) != 0, 372 + tick + 1);   // T-024：rk = k0 + N + 1（steering 档位用）
             T023R12.StepOverload(S, s, v, 0.0, tyreGripK, h, W, Sk, false);
             T023R12.StepShed(S, Sk);
             double[] got = { S.u, S.hook, S.gk, S.vAhead, S.guard ? 1.0 : 0.0, S.ol, S.olT, S.r11Lock, S.r12Scrub, S.r12GripK, S.r12ShedK };

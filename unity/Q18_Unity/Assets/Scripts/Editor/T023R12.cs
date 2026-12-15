@@ -116,6 +116,9 @@ public static class T023R12
         public double hook;             // S.hook
         public double gk, vAhead;       // S.gk / S.vAhead（仅诊断）
         public bool guard, late;        // S.guard / S.late（late 不进物理）
+        public int dir;                 // q18_r12.js:90  dir = want === 0 ? 0 : -want
+        public double steerTier;        // q18_inputs.js:7-13  steering(r, dir) 的返回（dir==0 时 = 0，不被使用）
+        public int steerStart = -1, steerDir;   // q18_inputs.js:6  s.steerStart(null = -1) / s.steerDir
         public double axFront, axRear;  // c.axle7.front / rear
         public bool axFrontBroken;
         public double r12GripK, r11Lock, r12Scrub, r12ShedK = 1.0;   // 写进车体的系数
@@ -124,12 +127,15 @@ public static class T023R12
     public static State NewState() { return new State(); }
 
     /// <summary>q18_r12.js:92-105：dir == 0 的 S.u 松弛 + hook。ins 由 kap 符号决定；本窗口没有 A / D（insKey = false）。</summary>
-    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk)
+    public static void StepULaneAndHook(State S, double c_s, double v, double h, bool Ak, bool Dk, int rk)
     {
         double uE = T022Track.HW - halfW;                       // r12: uE = T.HW - half（注意：不乘 uMax）
         double kap = T022Track.KapAt(c_s), ins = kap != 0 ? Math.Sign(kap) : 0;
         // q18_r12.js:90  want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0, dir = want === 0 ? 0 : -want   // A -> +lat (left)
-        int want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0; double dir = want == 0 ? 0 : -want;
+        int want = Ak && !Dk ? -1 : Dk && !Ak ? 1 : 0; int dir = want == 0 ? 0 : -want;
+        // q18_r12.js:91  tiered = channels.on(r,'steering')：q18.3.steering 默认 true（config.js:860；真引擎实测 q18f['q18.3.steering']=true）。
+        // T-023 的注释写“tiered 分支不走”是错的：窗口 1/2 没有 A/D 键，dir==0 → 该分支没被执行过，所以没暴露。窗口 3 起按 ArrowLeft 才第一次走到。
+        S.dir = dir; S.steerTier = Steering(S, rk, dir); double steerTier = S.steerTier;
         // q18_r12.js:92  k = 1 - exp(-h / C.duEase); S.du += (dir * C.duRate - S.du) * k   （C = Q18R11：duRate 1.65, duEase 0.08；steerTier = 1：q18Inputs 未启用）
         double k = 1 - LibmExp.Exp(-h / duEase); S.du += (dir * duRate - S.du) * k;
         if (dir == 0)
@@ -139,10 +145,19 @@ public static class T023R12
             double tu = Clamp(tgt / uE, -uMaxR12, uMaxR12), step = relaxRate * h, du = tu - S.u;
             S.u = Math.Abs(du) <= step ? tu : S.u + Math.Sign(du) * step;
         }
-        else S.u = Clamp(S.u + S.du * h, -uMaxR12, uMaxR12);    // q18_r12.js:101（tiered 分支不走：q18Inputs 未启用，真引擎 channels.on(...) = false）
+        else S.u += (dir * uMaxR12 * steerTier - S.u) * k;       // q18_r12.js:100（tiered 分支；:101 的 clamp 分支只在 tiered=false 时走）
         bool insKey = ins > 0 ? Ak : ins < 0 ? Dk : false;      // q18_r12.js:103
         S.hook = insKey && S.u * ins >= hookU && v > 6 ? 1 : 0;   // q18_r12.js:104
         S.r12GripK = S.hook != 0 ? kerbGripK : 0;                 // q18_r12.js:105
+    }
+
+    /// <summary>q18_inputs.js:7-13 steering(r, dir)：松键清零；换方向 / 首次按下记 r.k；按住 &lt;18 tick = 0.45，≤48 = 0.72，其后 1。</summary>
+    static double Steering(State S, int rk, int dir)
+    {
+        if (dir == 0) { S.steerStart = -1; S.steerDir = 0; return 0; }
+        if (S.steerStart < 0 || S.steerDir != dir) { S.steerStart = rk; S.steerDir = dir; }
+        int ticks = rk - S.steerStart;
+        return ticks < 18 ? 0.45 : ticks <= 48 ? 0.72 : 1.0;
     }
 
     /// <summary>q18_r12.js:50-55：玩家车 gripK。tyreGrip = q13Tyre.gripK（外部：C# 自己的 q13 状态），axle7 前轴磨损自算，dmgG = 0。</summary>
@@ -158,14 +173,15 @@ public static class T023R12
         double v = c_v;
         double gk0 = GripK(tyreGripK, S), gk = gk0 * (S.hook != 0 ? kerbGripK : 1.0), sq0 = Math.Sqrt(gk0), sqH = Math.Sqrt(gk0 * kerbGripK); S.gk = gk;
         double uE = T022Track.HW - halfW;
-        double uT = S.u;                                          // dir == 0 -> uT = S.u
+        double uT = S.dir != 0 ? S.dir * uMaxR12 * S.steerTier : S.u;   // q18_r12.js:121  where the held key is taking the car
         double kap = T022Track.KapAt(c_s);
         Func<double, double> vsAt = s =>
         {
             double kk = T022Track.KapAt(s);
             if (kk == 0) return sq0 * VSafeUi(s, 0);
-            // dir === 0
-            return sq0 * VSafeUi(s, laneFrac);
+            if (S.dir == 0) return sq0 * VSafeUi(s, laneFrac);        // q18_r12.js:122
+            double ui = Clamp(uT * Math.Sign(kk), -1, 1);             // q18_r12.js:123
+            return ui >= hookU ? sqH * VSafeUi(s, laneFrac) : sq0 * VSafeUi(s, Math.Min(ui, laneFrac));
         };
         double vs = vsAt(c_s);
         double over = v / Math.Max(1.0, vs);
