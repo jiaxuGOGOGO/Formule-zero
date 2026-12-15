@@ -183,13 +183,39 @@ C# 写入点统一在 `MultiTickProbeV6.cs:916`（`c.r12GripK = …; c.r11Lock =
 | `vsAt` 的 `ui >= hookU` 分支（用 sqH） | :123 | — | 窗口 3 的 vAhead 594 tick 逐位同 | 已测（含在 vAhead 里） |
 | tiered=false 的 clamp 分支（:101） | :101 | 不走（q18.3.steering 默认开） | 不走 | 本配置下不可达 |
 
-**窗口 3 之后仍未测的 hook 分支**：右弯（ins<0）整条、D 键、A+D 同按、v≤6 时的置位。要测需要第四条参考序列（右弯 T3 + ArrowRight）。
+**窗口 3 之后仍未测的 hook 分支**：右弯（ins<0）整条、D 键、A+D 同按、v≤6 时的置位。（T-025 更正：窗口 4 已全部走到，见下方 T-025 节；上表"未测"各行以 T-025 节为准。）
 
 ### 4. `r12ShedK`：只算不消费
 `r12ShedK = Sk ? heatShedS(2.0) : 1`（q18_r12.js:228；C# T023R12.cs:236）。**只有 q18_r7.js:276 读它**（`dn = R7.kDn · … · (c.r12ShedK || 1) · q.h`，表面热散热速率）。本 spec 没有 `c.r7s`（q18_r7 的车表面热对象），所以 C# 里**没有消费方**：这个量被算、被逐位对齐（594 tick 0 不同），但它不进 21 列比对集的任何一列，也不影响任何物理量。如果以后 spec 打开 q18_r7 的表面热（`c.r7s`），必须在 V6 里补消费方，否则会静默偏离。
 
 ### 5. 常数位模式
 见 `docs/physics-params.md` 的"T-024：常数位模式审计"一节。结论：154 项常数里没有再差 ulp 的；所有物理常数现在都读真引擎运行时的位模式（`T024Consts.Get`，数据 `html/qa/expect/t024_consts.json`），C# 里不再有十进制字面量声明的物理常数。
+
+## T-025：窗口 4（右弯 T3 + D 键 + A+D 同按 + v≤6 置位）
+
+### 1. 窗口 4
+起点 s=norm(447)、v=5（loopGP 的 T3 入口，T3 是右弯 s=450..466，T4 是左弯 s=481..496；用 `html/qa/t025_scout.cjs` 查的 kap 符号）。键序列（`t025_input.jsonl`，写死）：ArrowRight(0..210) → W(70..150) → ArrowLeft(90..100，与 ArrowRight 重叠) → W(270..285) → ArrowLeft(320..590) → W(340..355)。`T023_WINDOW=4`，输入前缀 `t025_`。三个旧窗口默认配置回归不变（600×21 fails=0，输出文件 sha 与改动前相同）。
+
+### 2. hook 分支表（窗口 4 的 C# `HookBr` 计数，输出在 `t023_v6_win4.txt`）
+
+| 分支 | JS | 窗口 4 | 判定 |
+|---|---|---|---|
+| ins<0（右弯），D 未按 | q18_r12.js:103 | 134 | 已测 |
+| ins<0，D 按住，u·ins < hookU | :104 | 119 | 已测 |
+| ins<0，D 按住，u 够，v ≤ 6 | :104 | 34 | 已测 |
+| ins<0，hook=1（r12GripK=1.07） | :104-105 | 51 | 已测 |
+| ins>0，A 按住，u 够，v ≤ 6 | :104 | 30 | 已测 |
+| ins>0，hook=1 | :104-105 | 63 | 已测 |
+| A 与 D 同时按住（dir=0） | :90 | 10 | 已测（这 10 tick 在弯内，ins≠0） |
+| u 更新：dir=−1（D，tiered） | :100 | 194 | 已测 |
+| steerTier 0.45 / 0.72 / 1 | q18_inputs.js:11 | 54 / 93 / 317 | 已测 |
+| ins>0，A 按住，u·ins < hookU | :104 | 0 | **窗口 4 未走到**（窗口 3 已测 7 tick） |
+
+### 3. 窗口 4 没覆盖的
+`ol` / `olT` / `r11Lock` / `r12Scrub` 全程 0（v≤8.7，没有过载），所以这四个量在窗口 4 里**没被检验**（窗口 2/3 已检验）。窗口 4 没有 kerb / out（`kerbPos=0`、`outPos=0`）、`r12DfAdd` 也是 0。窗口 4 不覆盖高速（vMax=8.66）。
+
+### 4. 直比
+窗口 4 的 11 个 R12 量 594 tick 与真引擎按 hex 逐 tick 直比（`t024_r12cmp.cjs`，trace=`html/qa/expect/t025_r12trace.jsonl`）：0 不同。
 
 ## 范围三数（T-016 交付）
 
