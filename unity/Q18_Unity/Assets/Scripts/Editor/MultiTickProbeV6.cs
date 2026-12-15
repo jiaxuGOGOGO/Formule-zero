@@ -533,7 +533,7 @@ public static class MultiTickProbeV6
         c.beta = beta1;
         c.ur = ur;
         // sim.js:449-455 — T-023: axle7 前轴累积（只为 q18_r12.js:51 gripK 的 axK 服务，进 R12 包络线；不直接进 mu）
-        T023R12.StepAxle(c.r12, dt, v, spin != 0, pedal == "brake", brk, mu, aLat, v1);
+        if (T023NEG != "axle") T023R12.StepAxle(c.r12, dt, v, spin != 0, pedal == "brake", brk, mu, aLat, v1);   // T023_NEG=axle：前轴累积恒 0（gripK 的 axK 恒 1）
 
         // ─── Energy accounting ───
         if (en != null) EnAcct(c, en, ctrl, eDep, thr, aTyre, v, dt, eW);
@@ -715,6 +715,7 @@ public static class MultiTickProbeV6
 
     // 两个 double 之间的 ulp 距离（把位模式映射到单调有序整数再做差；符号不同则越过 0，距离 = 各自到 0 的 ulp 之和；NaN/Inf 返回 long.MaxValue）
     static string H17(double d) { return BitConverter.DoubleToInt64Bits(d).ToString("x16"); }
+    static readonly string T023NEG = Environment.GetEnvironmentVariable("T023_NEG") ?? "";   // 窗口 2 负对照（默认空 = 关）
     static List<string> StepTrace;   // T023_STEP=1 诊断：CarStepG1 中间量（只写文件）
     static long OrderedBits(double v) { long b = BitConverter.DoubleToInt64Bits(v); return b < 0 ? long.MinValue - b : b; }
     static long UlpDistance(double a, double b)
@@ -864,7 +865,7 @@ public static class MultiTickProbeV6
             // _substep: carStepG1 (uses the r12*/r11* left by the previous playerCtl)
             CarStepG1(c, ctrl, dt);
             // sim.js:1441 — T-023: R12 soft wall, right after carStepG1 and BEFORE _postGrid / setSurface (q18_r12.js:254-261; moves x / y / th / v only when |lat| > HW + wallM)
-            if (T023R12.Wall(ref c.x, ref c.y, ref c.th, ref c.v, dt)) c.r12.wallN++;
+            if (T023NEG != "wall" && T023R12.Wall(ref c.x, ref c.y, ref c.th, ref c.v, dt)) c.r12.wallN++;   // T023_NEG=wall：关软墙
 
             c.hasR7HarvK = true;   // q18_r7.js:228 air() 在 _postGrid 里把领跑者（玩家）的 r7HarvK 置 0.97；下一 tick 的入口起生效
             // _postGrid: s / lat = nearest(bodyCenter)
@@ -908,6 +909,11 @@ public static class MultiTickProbeV6
                 T023R12.StepOverload(c.r12, c.s, v, c.mu, c.q13.gripK, dt, W, Sk, false);
                 T023R12.StepShed(c.r12, Sk);
                 c.r12GripK = c.r12.r12GripK; c.r11Lock = c.r12.r11Lock; c.r12Scrub = c.r12.r12Scrub; c.r12ShedK = c.r12.r12ShedK;
+                // T-023 负对照（默认全关；T023_NEG=<name>）：每次只关掉一个新接入的量，证明窗口 2 的比对确实检验到它
+                if (T023NEG == "scrub") c.r12Scrub = 0.0;
+                else if (T023NEG == "lock") c.r11Lock = 0.0;
+                else if (T023NEG == "scrub1ulp") c.r12Scrub = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(c.r12Scrub) + (c.r12Scrub != 0 ? 1 : 0));
+                else if (T023NEG == "lock1ulp") c.r11Lock = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(c.r11Lock) + (c.r11Lock != 0 ? 1 : 0));
                 if (r12Dump != null) r12Dump.Add(tick + "\t" + H17(c.r12.u) + "\t" + H17(c.r12.hook) + "\t" + H17(c.r12.gk) + "\t" + H17(c.r12.vAhead) + "\t" + (c.r12.guard ? 1 : 0) + "\t" + H17(c.r12.ol) + "\t" + H17(c.r12.olT) + "\t" + H17(c.r11Lock) + "\t" + H17(c.r12Scrub) + "\t" + H17(c.r12GripK) + "\t" + H17(c.r12ShedK) + "\t" + H17(c.r12.axFront) + "\t" + c.r12.wallN + "\t" + c.@out + "\t" + c.kerb + "\t" + H17(c.q13.tempC) + "\t" + H17(c.q13.gripK) + "\t" + H17(c.en.E) + "\t" + H17(c.en.lapH) + "\t" + H17(c.wear) + "\t" + H17(c.v) + "\t" + H17(c.aLon));
                 c.r12HarvK = harvestK; c.hasR12HarvK = true;                     // q18_r12.js:77
                 // ---- launch (q18_r12.js:236-241, verbatim logic). r.k / r.t at the time of playerCtl(N): k = k0 + N + 1, t = k*h (bit-exact, verified 600/600)

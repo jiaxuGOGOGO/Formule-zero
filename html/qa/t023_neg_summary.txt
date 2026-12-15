@@ -1,0 +1,18 @@
+=== NEG scrub ===
+tick 171 field x: C#=244.67325816992735 [406e958b54b7b34a]  ref=244.67318777254783 [406e958ac115651f]  diff=7.040E-005  ulp=2476887595
+TOTAL: 600 ticks x 21 columns, fails=5678
+=== NEG lock ===
+tick 171 field x: C#=244.67318341016059 [406e958ab7ef5b2f]  ref=244.67318777254783 [406e958ac115651f]  diff=-4.362E-006  ulp=153487856
+TOTAL: 600 ticks x 21 columns, fails=5706
+=== NEG scrub1ulp ===
+TOTAL: 600 ticks x 21 columns, fails=0
+=== NEG lock1ulp ===
+tick 172 field mu: C#=28.944777770866484 [403cf1dcf4bbdbfd]  ref=28.944777770866487 [403cf1dcf4bbdbfe]  diff=-3.553E-015  ulp=1
+TOTAL: 600 ticks x 21 columns, fails=690
+=== NEG axle ===
+tick 232 field x: C#=254.07625416299635 [406fc270ac92081a]  ref=254.07625414351691 [406fc270ac8792de]  diff=1.948E-008  ulp=685372
+TOTAL: 600 ticks x 21 columns, fails=4747
+=== NEG wall ===
+tick 272 field x: C#=257.94447778870637 [40701f1c94bde4ad]  ref=257.92937378940871 [40701edeb70cf452]  diff=1.510E-002  ulp=265712365659
+TOTAL: 600 ticks x 21 columns, fails=4591
+done

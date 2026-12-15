@@ -1,0 +1,39 @@
+=== T-022 MultiTickProbeV6: aero self-computed, no per-tick feeding ===
+Numbering: ref tick=N row = output of the (N+1)-th advanceToTick. Every tick below is ref's N.
+Compare set = ref 21 columns: x y th delta v s lat out wear beta slip mu aLat aLon gripUse ur deploy pedal ctrlR enE spin   TOL=0 (Int64 bit compare)
+External inputs = ctrl(t011_ctrls.json) + environment(draft, r7Tow: t022_env.json) + key events(t004_input.jsonl). Everything else computed in C#.
+libm: expm1=True v8hypot=True sincos=True exactParse=True
+NEG control: (off)
+DIAG r11Launch fed from JS record: False   (default config = false; r11Launch is computed by the C# launch state machine)
+track: TOTAL=762.3429575151174 N=763
+WINDOW: T023_WINDOW=2 (s=norm(210), v=22; t023_*)   ref=t023_state_run1.jsonl ctrl=t023_ctrls.json input=t023_input.jsonl env=t023_env.json
+T-023: ol / hook / r12GripK / r11Lock / r12Scrub / r12ShedK / axle7.front SELF-COMPUTED by T023R12 (no per-tick feeding); soft wall + kerb count self-computed. pedal / ctrlR columns are ECHOES of ctrl[N+1] (pedal state machine still follows ctrl).
+
+--- FIRST DIVERGENCE (ref tick N = (N+1)-th advanceToTick) ---
+tick 232 field x: C#=254.07625416299635 [406fc270ac92081a]  ref=254.07625414351691 [406fc270ac8792de]  diff=1.948E-008  ulp=685372
+
+TOTAL: 600 ticks x 21 columns, fails=4747
+--- BIT-EXACT per column (ref tick N numbering): ticks differing / first ---
+       x:  368 / 600  maxUlp=6846050664  tick 232 field x: C#=254.07625416299635 [406fc270ac92081a]  ref=254.07625414351691 [406fc270ac8792de]  diff=1.948E-008  ulp=685372
+       y:  368 / 600  maxUlp=290057744659  tick 232 field y: C#=7.0577273120454986 [401c3b1cde55491e]  ref=7.0577272960668456 [401c3b1cdd42c642]  diff=1.598E-008  ulp=17990364
+      th:  368 / 600  maxUlp=98529163227  tick 232 field th: C#=0.682872977370616 [3fe5da186e24204f]  ref=0.68287297669062175 [3fe5da186dc6ab23]  diff=6.800E-010  ulp=6124844
+   delta:    0 / 600  maxUlp=0  
+       v:  368 / 600  maxUlp=782961799962  tick 232 field v: C#=18.290044504596544 [40324a405b4da06e]  ref=18.290041481274148 [40324a4028948e4d]  diff=3.023E-006  ulp=850989601
+       s:  368 / 600  maxUlp=22573294332  tick 232 field s: C#=257.60515599332132 [407019aeb80d04b2]  ref=257.60515597526 [407019aeb8082b88]  diff=1.806E-008  ulp=317738
+     lat:  368 / 600  maxUlp=1318614002565120  tick 232 field lat: C#=-0.60292734598927389 [bfe34b2e4a1c6a90]  ref=-0.60292732975432062 [bfe34b2e416519ed]  diff=-1.623E-008  ulp=146231459
+     out:    0 / 600  maxUlp=0  
+    wear:  368 / 600  maxUlp=117953792612  tick 232 field wear: C#=0.01113428935434934 [3f86cd930521097c]  ref=0.011134289351203251 [3f86cd9305055d1f]  diff=3.146E-012  ulp=1813597
+    beta:  329 / 600  maxUlp=4327493541698  tick 271 field beta: C#=0.0024982291181191072 [3f64772a8b870eab]  ref=0.0024991259546356948 [3f64790c07ccc280]  diff=-8.968E-007  ulp=2067964212181
+    slip:    3 / 600  maxUlp=19961426370891  tick 287 field slip: C#=0.015714084428158359 [3f90175a5ad274a0]  ref=0.015725984364220829 [3f901a78f22abccb]  diff=-1.190E-005  ulp=3429923047467
+      mu:  368 / 600  maxUlp=503309286907  tick 232 field mu: C#=19.791670191716335 [4033caaae5cea3c4]  ref=19.791614456520815 [4033caa73eb9cc37]  diff=5.574E-005  ulp=15688062861
+    aLat:  367 / 600  maxUlp=224112229015122  tick 233 field aLat: C#=9.0839204687006863 [40222af79fa911a2]  ref=9.08391746557864 [40222af73ae4726a]  diff=3.003E-006  ulp=1690607416
+    aLon:  368 / 600  maxUlp=2884328162400  tick 232 field aLon: C#=-14.126620487580652 [c02c40d4668a5330]  ref=-14.126983286268171 [c02c4103f40b5220]  diff=3.628E-004  ulp=204237504240
+ gripUse:  368 / 600  maxUlp=453296852401  tick 232 field gripUse: C#=0.57853637122717194 [3fe2835eb53ef375]  ref=0.57853800044432535 [3fe283621fecd9ff]  diff=-1.629E-006  ulp=14674683530
+      ur:  368 / 600  maxUlp=299551603417  tick 232 field ur: C#=0.63409457667069 [3fe44a80b5abe3f8]  ref=0.63409636234539013 [3fe44a847459270c]  diff=-1.786E-006  ulp=16083927828
+  deploy:    0 / 600  maxUlp=0  
+   pedal:    0 / 600  maxUlp=0  
+   ctrlR:    0 / 600  maxUlp=0  
+     enE:    0 / 600  maxUlp=0  
+    spin:    0 / 600  maxUlp=0  
+
+libm fallback counters: expm1=0 sincos=0 exactParse=0
