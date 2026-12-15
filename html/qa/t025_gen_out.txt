@@ -1,86 +1,88 @@
-INPUT qa/t025_input.jsonl  start s=norm(447) v=5  P.grip=10
+INPUT qa/t025_input.jsonl  start s=norm(405) v=25  P.grip=10
 TOTAL=762.3429575151174
 {
  "ticks": 600,
  "subsPerAdvanceAllOne": true,
- "kapNonzero": 447,
- "kapAbsGt1_45": 326,
- "kapLAorKapSoon": 429,
+ "kapNonzero": 200,
+ "kapAbsGt1_45": 145,
+ "kapLAorKapSoon": 201,
  "openTo0": 1,
  "reopenAfterAeroZero": 0,
- "dfAddPos": 0,
+ "dfAddPos": 515,
  "latK042": {
-  "up": 2,
-  "dn": 2
+  "up": 1,
+  "dn": 1
  },
  "latK055": {
   "up": 0,
   "dn": 0
  },
- "latKmax": 0.4428565358867223,
+ "latKmax": 0.5413897012376695,
  "outPos": 0,
  "kerbPos": 0,
- "vMax": 8.663200618904531,
- "vMin": 4.279780097874118,
- "sFirst": 447.54158118194437,
- "sLast": 483.3256662282631,
+ "vMax": 26.404373978878134,
+ "vMin": 0,
+ "sFirst": 405.70807954861107,
+ "sLast": 470.82870355735895,
  "contactsLast": 0,
  "crashTicks": 0,
  "pitTicks": 0,
  "draftNonzero": 0,
  "r7TowNonzero": 0,
  "pedalCount": {
-  "coast": 490,
-  "throttle": 110
+  "coast": 6,
+  "throttle": 79,
+  "brake": 515
  },
- "unportedDeviationTicks": 120,
+ "unportedDeviationTicks": 521,
  "unportedFirst": {
   "tick": 0,
   "unp": {}
  },
  "unportedByField": {
   "r12Scrub": 6,
-  "r12GripK": 120,
+  "r12GripK": 190,
   "r12PulseK": 6,
   "r12Drain": 6,
-  "r12ShedK": 6,
+  "r12ShedK": 521,
   "r11Lock": 6
  },
- "relevantUnportedTicks": 114,
+ "relevantUnportedTicks": 184,
  "relevantUnportedFirst": {
-  "tick": 159,
+  "tick": 229,
   "unp": {
-   "r12GripK": 1.07
+   "r12GripK": 1.07,
+   "r12ShedK": 2
   }
  },
- "shedKticks": 0,
+ "shedKticks": 515,
  "olPos": 0,
  "vGe30": 0,
- "hookPos": 114,
- "gripK107": 114,
+ "hookPos": 184,
+ "gripK107": 184,
  "kerbOrOut": 0,
- "heldA": 280,
+ "heldA": 10,
  "guardTicks": 0,
  "hookBranches": {
-  "insNeg": 344,
-  "insNegD": 209,
-  "insNegDUok": 85,
-  "insNegHook": 51,
-  "insNegDUokVle6": 34,
-  "insPos": 102,
-  "insPosA": 92,
-  "insPosHook": 62,
-  "insPosDUokVle6": 29,
-  "bothAD": 10,
-  "bothADins": 10,
-  "dirNegUpd": 200,
-  "dirPosUpd": 270,
-  "relax": 130,
-  "wrongKeyInsNeg_A": 35,
+  "insNeg": 200,
+  "insNegD": 200,
+  "insNegDUok": 197,
+  "insNegHook": 184,
+  "insNegDUokVle6": 12,
+  "insPos": 0,
+  "insPosA": 0,
+  "insPosHook": 0,
+  "insPosDUokVle6": 0,
+  "bothAD": 5,
+  "bothADins": 0,
+  "dirNegUpd": 435,
+  "dirPosUpd": 5,
+  "relax": 160,
+  "wrongKeyInsNeg_A": 0,
   "wrongKeyInsPos_D": 0
  }
 }
-determinism: run1 sha256(states)=6389ddac7ed6164f5fbc3f2526d8cfeeabfca65dfb18d4630f98eb109bb1e69c
-             run2 sha256(states)=6389ddac7ed6164f5fbc3f2526d8cfeeabfca65dfb18d4630f98eb109bb1e69c  identical=true
+determinism: run1 sha256(states)=e524d7df0b6b16b8e59297f80a4ce228dc8efdd496571b04358d1f7b6d58c26f
+             run2 sha256(states)=e524d7df0b6b16b8e59297f80a4ce228dc8efdd496571b04358d1f7b6d58c26f  identical=true
 ctrl count=600  echo rule pedal/ctrlR[N]==ctrl[N+1] violations=0/599
-sha256 t025_ctrls.json=7db292b52a5d0c319d679069649940956bf93601c383e076d3a607400819afe1
+sha256 t025_ctrls.json=81953314cea6930d9547b8664d6ca80e04e5a9cc7d3e2b5af3cff8cb32a8164a

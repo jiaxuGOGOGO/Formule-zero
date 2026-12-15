@@ -21,6 +21,7 @@ const WRITE = args.includes('--write'), BRIEF = args.includes('--brief');
 const argVal = (k, d) => { const i = args.indexOf(k); return i >= 0 ? parseFloat(args[i + 1]) : d; };
 const START_S = argVal('--start', 200), START_V = argVal('--v', 30);
 const NT = 600;
+const PFX = (() => { const i = args.indexOf('--prefix'); return i >= 0 ? args[i + 1] : 't025'; })();   // output file prefix (window 4 = t025, window 5 = t025w5)
 
 const appSrc = fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8');
 const Q = JSON.parse(/Q11_QUICK_SPEC = (\{.*?\});/.exec(appSrc)[1]);
@@ -110,7 +111,7 @@ const s1 = ser(R1.states);
 if (args.includes('--r12trace')) {
   const f64 = new Float64Array(1), u64 = new BigUint64Array(f64.buffer); const hx = v => { f64[0] = v; return u64[0].toString(16).padStart(16, '0'); };
   const out = R1.diag.map(d => { const o = { tick: d.tick }; for (const k of Object.keys(d.r12)) o[k] = typeof d.r12[k] === 'number' ? hx(d.r12[k]) : d.r12[k]; return o; });
-  const ti = args.indexOf('--trace-out'); const p = path.join(__dirname, 'expect', ti >= 0 ? args[ti + 1] : 't025_r12trace.jsonl'); fs.writeFileSync(p, ser(out));
+  const ti = args.indexOf('--trace-out'); const p = path.join(__dirname, 'expect', ti >= 0 ? args[ti + 1] : PFX + '_r12trace.jsonl'); fs.writeFileSync(p, ser(out));
   const ci = args.indexOf('--cmp'); if (ci >= 0) console.log('states vs ' + args[ci + 1] + ': identical=' + (fs.readFileSync(path.resolve(__dirname, args[ci + 1]), 'utf8') === s1)); console.log('wrote ' + p + ' rows=' + out.length + ' sha256=' + sha(fs.readFileSync(p)));
   process.exit(0);
 }
@@ -176,16 +177,16 @@ if (!WRITE) {
 const R2 = runOnce(inputs);
 const s2 = ser(R2.states);
 const qa = __dirname, ex = path.join(qa, 'expect');
-fs.writeFileSync(path.join(qa, 't025_state_run1.jsonl'), s1);
-fs.writeFileSync(path.join(qa, 't025_state_run2.jsonl'), s2);
+fs.writeFileSync(path.join(qa, PFX + '_state_run1.jsonl'), s1);
+fs.writeFileSync(path.join(qa, PFX + '_state_run2.jsonl'), s2);
 const ctrlsTxt = JSON.stringify(R1.ctrls) + '\n';
-fs.writeFileSync(path.join(ex, 't025_ctrls.json'), ctrlsTxt);
-fs.writeFileSync(path.join(ex, 't025_env.json'), JSON.stringify(R1.env) + '\n');
-fs.writeFileSync(path.join(ex, 't025_ctrl_tail.json'), JSON.stringify(R1.tail) + '\n');
+fs.writeFileSync(path.join(ex, PFX + '_ctrls.json'), ctrlsTxt);
+fs.writeFileSync(path.join(ex, PFX + '_env.json'), JSON.stringify(R1.env) + '\n');
+fs.writeFileSync(path.join(ex, PFX + '_ctrl_tail.json'), JSON.stringify(R1.tail) + '\n');
 const dump = { start: { s: START_S, norm: R1.T.norm(START_S), v: START_V }, k0: 372, kGo: 360, h: H, TOTAL: R1.T.TOTAL, grip: P_grip, coverage: cov, openSeq: openSeq.join('') };
-fs.writeFileSync(path.join(ex, 't025_scene.json'), JSON.stringify(dump) + '\n');
+fs.writeFileSync(path.join(ex, PFX + '_scene.json'), JSON.stringify(dump) + '\n');
 // self-check of the ctrl[N+1] rule on the REAL engine data
 let echoBad = 0; for (let i = 0; i < NT - 1; i++) if (st[i].pedal !== R1.ctrls[i + 1].pedal || st[i].ctrlR !== R1.ctrls[i + 1].r) echoBad++;
 console.log('determinism: run1 sha256(states)=' + sha(s1) + '\n             run2 sha256(states)=' + sha(s2) + '  identical=' + (s1 === s2));
 console.log('ctrl count=' + R1.ctrls.length + '  echo rule pedal/ctrlR[N]==ctrl[N+1] violations=' + echoBad + '/' + (NT - 1));
-console.log('sha256 t025_ctrls.json=' + sha(Buffer.from(ctrlsTxt)));
+console.log('sha256 ' + PFX + '_ctrls.json=' + sha(Buffer.from(ctrlsTxt)));

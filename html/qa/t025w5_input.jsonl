@@ -1,0 +1,12 @@
+{"tick":0,"type":"keydown","code":"ArrowRight"}
+{"tick":70,"type":"keydown","code":"KeyW"}
+{"tick":90,"type":"keydown","code":"ArrowLeft"}
+{"tick":100,"type":"keyup","code":"ArrowLeft"}
+{"tick":150,"type":"keyup","code":"KeyW"}
+{"tick":210,"type":"keyup","code":"ArrowRight"}
+{"tick":270,"type":"keydown","code":"KeyW"}
+{"tick":285,"type":"keyup","code":"KeyW"}
+{"tick":320,"type":"keydown","code":"ArrowLeft"}
+{"tick":340,"type":"keydown","code":"KeyW"}
+{"tick":355,"type":"keyup","code":"KeyW"}
+{"tick":590,"type":"keyup","code":"ArrowLeft"}
