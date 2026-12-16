@@ -10,20 +10,20 @@
    "duration_s": 0.14,
    "parent": null,
    "axis_point": [
-    0.838,
+    0.297,
     0.0,
-    0.172966
+    0.14008
    ],
    "axis_direction": [
     0,
     1,
     0
    ],
-   "angle_rad": 0.113446,
-   "angle_deg": 6.5,
+   "angle_rad": 0.176023,
+   "angle_deg": 10.0854,
    "travel_m": null,
    "deployed": "rotate about the axis through axis_point along axis_direction by angle_rad (right-hand rule, design coordinates)",
-   "note": "the plate turns about its rear-edge transverse axis; the front edge lies in FRONT of the axis (x < axis), so +6.5 degrees about +y lifts it (the rear end of the hood Z4A is behind its axis and needs -4.8); verified numerically in the receipt"
+   "note": "the plate turns about its rear-edge transverse axis (x 0.297); the front edge lies in front of the axis (x < axis), so a positive angle about +y lifts it; the angle is asin(0.038 / chord)"
   },
   {
    "part": "Z1A_L",

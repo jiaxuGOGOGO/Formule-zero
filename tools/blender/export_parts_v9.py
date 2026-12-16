@@ -52,9 +52,12 @@ def write_obj(path, objs):
         lines.append('o %s' % name)
         for v in V:
             lines.append('v %.6f %.6f %.6f' % (v[1], v[2], v[0]))
-        lines.append('usemtl %s' % mat)
-        for t in Tr:
-            lines.append('f %d %d %d' % (t[0] + 1 + off, t[1] + 1 + off, t[2] + 1 + off))
+        mask = F.recess_mask(name, mesh)
+        for grp, use in ((~mask, mat), (mask, 'Recess_Grey')):
+            if grp.any():
+                lines.append('usemtl %s' % use)
+                for t in Tr[grp]:
+                    lines.append('f %d %d %d' % (t[0] + 1 + off, t[1] + 1 + off, t[2] + 1 + off))
         off += len(V)
     Path(path).write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
@@ -62,7 +65,7 @@ def write_obj(path, objs):
 MAT = {'fixed': 'Fixed_DarkGrey', 'grey': 'Grey', 'moving': 'Moving_Grey'}
 objs = [(p.name, p.mesh, MAT[p.mat]) for p in parts]
 write_obj(CAR / 'q18_car_v9_PARTS.obj', objs)
-(CAR / 'q18_car_v9.mtl').write_text('newmtl Fixed_DarkGrey\nKd 0.231 0.239 0.255\nnewmtl Grey\nKd 0.549 0.561 0.584\nnewmtl Moving_Grey\nKd 0.760 0.776 0.800\nnewmtl Wheel_Grey\nKd 0.380 0.390 0.410\n', encoding='utf-8')
+(CAR / 'q18_car_v9.mtl').write_text('newmtl Fixed_DarkGrey\nKd 0.231 0.239 0.255\nnewmtl Grey\nKd 0.549 0.561 0.584\nnewmtl Moving_Grey\nKd 0.760 0.776 0.800\nnewmtl Wheel_Grey\nKd 0.380 0.390 0.410\nnewmtl Recess_Grey\nKd 0.180 0.196 0.231\n', encoding='utf-8')
 print('q18_car_v9_PARTS.obj: %d objects, %d triangles' % (len(objs), sum(len(m[1]) for _, m, _ in objs)))
 
 

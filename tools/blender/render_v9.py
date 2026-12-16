@@ -49,7 +49,7 @@ def read_obj(path):
     return v, objs
 
 
-MATCOL = {'Grey': 'A0A4AC', 'Moving_Grey': 'D4D8E0', 'Fixed_DarkGrey': '656C7C', 'Wheel_Grey': '7A808E', 'Frame_Grey': '8C919B'}
+MATCOL = {'Grey': 'A0A4AC', 'Moving_Grey': 'D4D8E0', 'Fixed_DarkGrey': '656C7C', 'Wheel_Grey': '7A808E', 'Frame_Grey': '8C919B', 'Recess_Grey': '2E323B'}
 
 
 def build(obj_path):

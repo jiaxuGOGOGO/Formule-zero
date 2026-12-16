@@ -274,6 +274,37 @@ def frame_mesh():
     return merge([m for _, m in frame_parts()])
 
 
+RECESS_TOL = 1e-6
+
+
+def recess_mask(name, mesh):
+    """T-038: which triangles of the object `name` (DESIGN coordinates) get the third grey 'Recess_Grey' (#2E323B).  Only three things:
+       the inner faces of the dark slot at the tail (Z5_FIXED): its floor face (x 2.000, |y| <= 0.030, z 0.150..0.262, normal +x) and its two side faces (|y| 0.030, x 2.000..2.115, z 0.150..0.262, normal pointing into the slot);
+       the rear end face of the tail shell (Z5_FIXED): x 2.045, |y| <= 0.150, z 0.105..0.150, normal +x;
+       the face of the side-pod core that looks backwards (Z3_FIXED_L / _R): x 1.618, normal +x.
+       Everything else: False."""
+    V, T = mesh
+    out = np.zeros(len(T), dtype=bool)
+    if name not in ('Z5_FIXED', 'Z3_FIXED_L', 'Z3_FIXED_R'):
+        return out
+    tri = V[T]
+    nrm = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    x, y, z = tri[:, :, 0], tri[:, :, 1], tri[:, :, 2]
+    tol = RECESS_TOL
+    flat_x = lambda x0: (np.abs(x - x0) < tol).all(axis=1)
+    flat_y = lambda y0: (np.abs(y - y0) < tol).all(axis=1)
+    if name == 'Z5_FIXED':
+        slot_floor = flat_x(2.000) & (np.abs(y) <= 0.030 + tol).all(axis=1) & (z >= 0.150 - tol).all(axis=1) & (z <= 0.262 + tol).all(axis=1) & (nrm[:, 0] > 0)
+        in_x = (x >= 2.000 - tol).all(axis=1) & (x <= 2.115 + tol).all(axis=1) & (z >= 0.150 - tol).all(axis=1) & (z <= 0.262 + tol).all(axis=1)
+        side_pos = flat_y(0.030) & in_x & (nrm[:, 1] < 0)             # the face at y = +0.030 that looks into the slot has its normal towards -y
+        side_neg = flat_y(-0.030) & in_x & (nrm[:, 1] > 0)
+        shell_rear = flat_x(2.045) & (np.abs(y) <= 0.150 + tol).all(axis=1) & (z >= 0.105 - tol).all(axis=1) & (z <= 0.150 + tol).all(axis=1) & (nrm[:, 0] > 0)
+        out = slot_floor | side_pos | side_neg | shell_rear
+    else:
+        out = flat_x(1.618) & (nrm[:, 0] > 0)
+    return out
+
+
 def to_car_mesh(mesh):
     V, T = mesh
     W = np.empty_like(V)

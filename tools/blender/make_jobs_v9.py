@@ -33,9 +33,12 @@ def to_obj_lines(name, mesh, mat, off):
     lines = ['o %s' % name]
     for v in V:
         lines.append('v %.6f %.6f %.6f' % (v[1], v[2], v[0]))
-    lines.append('usemtl %s' % mat)
-    for t in Tr:
-        lines.append('f %d %d %d' % (t[0] + 1 + off, t[1] + 1 + off, t[2] + 1 + off))
+    mask = F.recess_mask(name, mesh)                     # the third grey: only on a few faces of three fixed objects (frame_v9.recess_mask)
+    for grp, use in ((~mask, mat), (mask, 'Recess_Grey')):
+        if grp.any():
+            lines.append('usemtl %s' % use)
+            for t in Tr[grp]:
+                lines.append('f %d %d %d' % (t[0] + 1 + off, t[1] + 1 + off, t[2] + 1 + off))
     return lines, off + len(V)
 
 
@@ -179,7 +182,7 @@ def main():
     pr = probes()
     if 'previews' in want:
         for tag in ('stowed', 'deployed'):
-            jobs += [dict(name='T038s1_preview_side_%s' % tag, obj=st[tag], camera=cam_side(850), probe=pr)]
+            jobs += [dict(name='T038s1_preview_side_%s' % tag, obj=st[tag], camera=cam_side(850), probe=pr), dict(name='T038s1_preview_top_%s' % tag, obj=st[tag], camera=cam_top(850), probe=pr)]
             ch = write_state('chase_preview_' + tag, stowed if tag == 'stowed' else allopen)
             jobs += [dict(name='T038s1_preview_chase_%s' % tag, obj=ch, camera=cam_chase(), probe=pr)]
     if 'main' in want:

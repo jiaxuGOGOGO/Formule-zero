@@ -200,7 +200,7 @@ say('deck: x %.3f..%.3f, width %.3f, z 0.150..0.176 (instruction x 1.925..2.115,
 allv = np.vstack([m[0] for n, m in frame_parts] + [WHEELS[n][0] for n in WHEELS] + [p.mesh[0] for p in Z5.values()] + [pose('Z5A', 1.0)[0]])
 say('x max over frame + wheels + Z5 (Z5A deployed): %.4f (target 2.115)' % allv[:, 0].max())
 check('the tail end is x 2.115 (the deck rear edge)', abs(allv[:, 0].max() - 2.115) < 1e-9)
-check('Z5 parts inside the Z5 zone box (x 1.700..2.115, |y| <= 0.310, z 0.020..0.356) in both poses', all(ext(pose(n, s))[0][0] >= 1.700 - 1e-9 and ext(pose(n, s))[1][0] <= 2.115 + 1e-9 and np.abs(pose(n, s)[0][:, 1]).max() <= 0.310 + 1e-9 and ext(pose(n, s))[1][2] <= 0.356 + 1e-9 for n in Z5 for s in (0.0, 1.0)))
+check('Z5 parts inside the Z5 zone box (x 1.700..2.115, |y| <= 0.370, z 0.020..0.356; T-038: 0.310 -> 0.370, the wing is 0.700 wide and the end plates reach 0.363) in both poses', all(ext(pose(n, s))[0][0] >= 1.700 - 1e-9 and ext(pose(n, s))[1][0] <= 2.115 + 1e-9 and np.abs(pose(n, s)[0][:, 1]).max() <= 0.370 + 1e-9 and ext(pose(n, s))[1][2] <= 0.356 + 1e-9 for n in Z5 for s in (0.0, 1.0)))
 tri = sum(len(p.mesh[1]) for p in Z5.values())
 say('triangles: Z5 %d (Z5_FIXED %d, Z5A %d, Z5B %d); frame %d; wheels %d' % (tri, len(Z5['Z5_FIXED'].mesh[1]), len(Z5['Z5A'].mesh[1]), len(Z5['Z5B'].mesh[1]), sum(len(m[1]) for n, m in frame_parts), sum(len(m[1]) for m in WHEELS.values())))
 

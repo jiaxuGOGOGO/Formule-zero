@@ -39,4 +39,4 @@ fixed-with-fixed pairs that touch or overlap (independent of the combination): 5
   DDDDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
   DDDDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
 combinations with an intersection involving a moving part: 0 of 32
-(combos took 3.8 s)
+(combos took 4.3 s)

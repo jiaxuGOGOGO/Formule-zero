@@ -1,0 +1,70 @@
+== 1. the parts: closed blocks, positive volume; the number of moving parts
+PASS Z1_FIXED   10 blocks closed, positive volume, 120 triangles
+PASS Z1B         1 blocks closed, positive volume, 12 triangles
+PASS Z1A_L       4 blocks closed, positive volume, 48 triangles
+PASS Z1A_R       4 blocks closed, positive volume, 48 triangles
+PASS Z4_FIXED   23 blocks closed, positive volume, 272 triangles
+PASS Z4A         5 blocks closed, positive volume, 60 triangles
+PASS Z4B         5 blocks closed, positive volume, 60 triangles
+PASS Z4C         6 blocks closed, positive volume, 72 triangles
+PASS Z5_FIXED   23 blocks closed, positive volume, 276 triangles
+PASS Z5A         5 blocks closed, positive volume, 60 triangles
+PASS Z5B         3 blocks closed, positive volume, 36 triangles
+PASS 16 moving parts  Z1B, Z1A_L, Z1A_R, Z2A_FL, Z2A_FR, Z2A_RL, Z2A_RR, Z3A_L, Z3B_L, Z3A_R, Z3B_R, Z4A, Z4B, Z4C, Z5A, Z5B
+
+== 2. the rear wing Z5A: 0.700 wide, end plates, swept blades
+PASS wing plate width 0.700 (|y| <= 0.350), x 1.945..2.045, z 0.2625..0.288 stowed  width 0.7000
+end plates (y0, y1, z0, z1, x0, x1): [(-0.363, -0.351, 0.216, 0.288, 1.93, 2.06), (0.351, 0.363, 0.216, 0.288, 1.93, 2.06)]
+PASS end plates |y| 0.351..0.363, x 1.930..2.060, z 0.216..0.288
+PASS deployed: wing top 0.350, end plates z 0.278..0.350
+PASS the car stays 0.750 wide: widest |y| of Z5A is 0.363 (< 0.375)  max |y| 0.3630
+blade 0: |y| centre 0.0600, thickness 0.0120, chord at the lower end 0.0300, vertical 0.1845..0.2645 (80.0 mm), sweep 20.00 degrees (the upper end 29.1 mm further back)
+PASS blade 0: centre |y| 0.060, thickness 0.012, chord 0.030, sweep 20 degrees, upper end rearwards
+blade 1: |y| centre 0.0600, thickness 0.0120, chord at the lower end 0.0300, vertical 0.1845..0.2645 (80.0 mm), sweep 20.00 degrees (the upper end 29.1 mm further back)
+PASS blade 1: centre |y| 0.060, thickness 0.012, chord 0.030, sweep 20 degrees, upper end rearwards
+blades stowed z 0.1845..0.2645; base top 0.262; wing bottom 0.2625 -> the blade top is 2.0 mm inside the wing plate; blade bottom is 77.5 mm below the base top
+PASS stowed: no blade above the wing bottom except inside the wing plate (blade top <= wing top), blade length outside the wells 0
+deployed: blade bottom z 0.2465 -> 15.5 mm still inside the well (target >= 10)
+PASS deployed: blades still >= 10 mm in the wells  15.5 mm
+PASS blades against the wing base in 21 steps: no touch, nearest face distance >= 0.5 mm  nearest 1.88 mm at s=0.00
+well in the base: x 1.9730..2.0352, |y| 0.052..0.068 (swept range of the blade plus 2 mm on both sides), floor z 0.180
+
+== 3. the dark slot (fixed): x 2.000..2.115, |y| <= 0.030, z 0.150..0.262
+PASS no triangle of the deck or the base lies inside the slot volume  0 triangles with the centre inside
+slot floor face x 2.000: 4 triangles, z 0.1500..0.2620, |y| up to 0.0300
+PASS the slot floor face exists at x 2.000 over |y| <= 0.030, z 0.150..0.262
+PASS the blade wells (|y| 0.052..0.068) are not touched by the slot (|y| <= 0.030): 22 mm apart, and the wells are the same size and place in front of and behind x 2.000
+the deck behind the slot: two halves |y| 0.030..0.265, x 2.000..2.115; the base behind the slot: two strips |y| 0.030..0.052, x 2.000..2.055
+
+== 4. the flap Z1B at the nose tip: x 0.075..0.300, turns about its rear edge
+flap stowed: x 0.0800..0.2970, half width 0.0478 at the front and 0.0948 at the rear, top 0.1119 at the front and 0.1495 at the rear (nose top 0.1119 / 0.1495)
+PASS flap half width = nose half width - 0.008 - 1.5 mm side slit at both ends (instruction: <= nose half width - 0.008; at x 0.075 the nose half width is 0.0563)  front half width 0.0478
+PASS the front edge goes up 0.038 and the rear edge (the axis) stays  front edge rises 0.0384 (the instruction 0.038), the rear bottom edge moves 0.00000; angle 10.085 degrees
+PASS Z1B turned in 41 steps: touches no fixed part and neither wing half (stowed or deployed), nearest face distance >= 0.5 mm  nearest 0.59 mm (Z1_FIXED) at s=0.000
+   nearest Z1_FIXED  over the whole turn 0.59 mm
+   nearest Z1A_L@0   over the whole turn 46.70 mm
+   nearest Z1A_L@1   over the whole turn 17.97 mm
+   nearest Z1A_R@0   over the whole turn 46.70 mm
+   nearest Z1A_R@1   over the whole turn 17.97 mm
+the nose behind the flap: x 0.300..0.880 is one continuous loft (the r1 tray at x 0.560..0.840 is gone): the fixed nose has no tray cut behind x 0.300
+PASS the nose top is continuous behind x 0.300: no vertex lower than the nose top line between x 0.560 and 0.840 except the bottom
+
+== 5. the cockpit front ramp (fixed, part of Z4_FIXED)
+ramp: x 0.9400..1.0550, |y| <= 0.1000, z 0.2000..0.2500 ; the top at x 0.940 is z 0.2000, at x 1.055 it is z 0.2500
+PASS ramp x 0.940..1.055, |y| <= 0.100, bottom 0.200, top 0.200 -> 0.250
+ramp to the halo front sleeve (x 1.057..1.077): nearest 2.00 mm ; sleeves found 3
+PASS ramp to the halo front sleeve at least 0.5 mm  2.00 mm
+PASS ramp to the hood Z4A (21 steps) and the halo Z4C (stowed, deployed) at least 0.5 mm  nearest 7.00 mm (Z4C at s=0.00)
+the ramp stands on the tub top (z 0.200): a zero-gap contact between two fixed parts, listed with the other fixed contacts, not counted as an intersection
+
+== 6. the third grey Recess_Grey (#2E323B): which triangles get it
+   Z5_FIXED     14 triangles: x 2.0000..2.1150, y -0.1500..+0.1500, z 0.1050..0.2620
+        slot floor face (x 2.000)        4 triangles
+        slot side faces (|y| 0.030, all three y equal) 8 triangles
+        tail shell rear face (x 2.045)   2 triangles
+   Z3_FIXED_L    2 triangles: x 1.6180..1.6180, y +0.1460..+0.2081, z 0.0300..0.1350
+   Z3_FIXED_R    2 triangles: x 1.6180..1.6180, y -0.2081..-0.1460, z 0.0300..0.1350
+PASS the third grey exists on all three kinds of face: slot floor + two slot sides, tail shell rear face, core rear face on both sides  18 triangles in total
+PASS nothing else gets it  0 triangles on other objects
+
+RESULT: ALL PASS (33 PASS, 0 FAIL)

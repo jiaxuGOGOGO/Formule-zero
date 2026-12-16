@@ -127,17 +127,12 @@ hw_at = lambda x: 0.040 + 0.065 * x / 0.300 if x <= 0.300 else 0.105 + 0.040 * (
 gap = PT.Z1_WING_IN - max(hw_at(x) for x in np.linspace(0.095, 0.165, 15))
 check('Z1A inner end at least 6 mm clear of the nose side (taken over the chord x 0.095..0.165)', gap >= 0.006 - 1e-9, 'gap %.2f mm (nose half width at x 0.165 is %.4f, plate inner end %.3f)' % (gap * 1000, hw_at(0.165), PT.Z1_WING_IN))
 f0, f1 = pose('Z1B', 0.0), pose('Z1B', 1.0)
-say('Z1B flap stowed: x %.4f..%.4f |y| <= %.4f z %.4f..%.4f ; deployed: z %.4f..%.4f' % (ext(f0)[0][0], ext(f0)[1][0], ext(f0)[1][1], ext(f0)[0][2], ext(f0)[1][2], ext(f1)[0][2], ext(f1)[1][2]))
-front_rise = f1[0][f1[0][:, 0] < 0.57][:, 2].max() - f0[0][f0[0][:, 0] < 0.57][:, 2].max()
-check('Z1B turns about its rear edge and the FRONT edge goes up (instruction about 0.032)', 0.030 < front_rise < 0.034, 'front edge rises %.4f' % front_rise)
-rear_move = abs(f1[0][f1[0][:, 0] > 0.83][:, 2].max() - f0[0][f0[0][:, 0] > 0.83][:, 2].max())
-say('Z1B rear edge moves %.4f (the axis is at the rear edge)' % rear_move)
-check('Z1B: the rear edge stays (< 1 mm)', rear_move < 0.001)
-say('Z1B stowed top at the front x 0.5605: %.4f vs nose top there %.4f ; at the rear x 0.8395: %.4f vs %.4f (flush)' % (f0[0][f0[0][:, 0] < 0.57][:, 2].max(), PT.nose_top(0.5605), f0[0][f0[0][:, 0] > 0.83][:, 2].max(), PT.nose_top(0.8395)))
+say('Z1B flap (T-038: at the nose tip) stowed: x %.4f..%.4f |y| <= %.4f z %.4f..%.4f ; deployed: z %.4f..%.4f ; the turn is read in check_step2_v9.py (front edge rise, nearest distances)' % (ext(f0)[0][0], ext(f0)[1][0], ext(f0)[1][1], ext(f0)[0][2], ext(f0)[1][2], ext(f1)[0][2], ext(f1)[1][2]))
+check('Z1B lies inside the tray x 0.075..0.300 and its top is flush with the nose top at both ends', ext(f0)[0][0] >= 0.075 and ext(f0)[1][0] <= 0.300 and abs(ext(f0)[1][2] - PT.nose_top(ext(f0)[1][0])) < 1e-9, 'top at the rear %.4f, nose top there %.4f' % (ext(f0)[1][2], PT.nose_top(ext(f0)[1][0])))
 
 say('')
 say('== 5. travel and duration table (the instruction): ')
-want = {'Z1A_L': ('slide', 0.042, 0.14), 'Z1A_R': ('slide', 0.042, 0.14), 'Z1B': ('rotate', math.radians(6.5), 0.14), 'Z3A_L': ('slide', 0.080, 0.18), 'Z3A_R': ('slide', 0.080, 0.18),
+want = {'Z1A_L': ('slide', 0.042, 0.14), 'Z1A_R': ('slide', 0.042, 0.14), 'Z1B': ('rotate', math.asin(0.038 / (PT.z1b_geometry()[1] - PT.z1b_geometry()[0])), 0.14), 'Z3A_L': ('slide', 0.080, 0.18), 'Z3A_R': ('slide', 0.080, 0.18),
         'Z4A': ('rotate', math.radians(4.8), 0.18), 'Z4B': ('slide', 0.090, 0.18), 'Z4C': ('slide', 0.045, 0.14), 'Z5A': ('slide', 0.062, 0.10), 'Z5B': ('rotate', 0.5 * math.pi, 0.10)}
 for n, (k, v, d) in want.items():
     p = BY[n]

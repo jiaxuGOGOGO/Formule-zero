@@ -1,5 +1,5 @@
 == 1. the Z5 parts: closed, positive volume, triangles
-PASS Z5_FIXED  15 blocks, all closed with positive volume  180 triangles
+PASS Z5_FIXED  23 blocks, all closed with positive volume  276 triangles
 PASS Z5A       5 blocks, all closed with positive volume  60 triangles
 PASS Z5B       3 blocks, all closed with positive volume  36 triangles
 frame: 22 parts, 304 triangles
@@ -30,16 +30,16 @@ PASS Z5A and Z5B cross nothing at five positions (other stowed / deployed)  cros
    nearest Z5A  to FRAME      154.500 mm at s=0.00 (other stowed)
 
 == 5. does it hide (heights and gaps only)
-Z5A s=0 strut 0: z 0.1845..0.2645 (length 80.0 mm), x 1.9890..2.0010, |y| centre 0.0600
-Z5A s=0 strut 1: z 0.1845..0.2645 (length 80.0 mm), x 1.9890..2.0010, |y| centre 0.0600
-Z5A s=0: wing plate z 0.2625..0.2880, x 1.9450..2.0450, width 0.6200; strut bottom z 0.1845
+Z5A s=0 strut 0: z 0.1845..0.2645 (length 80.0 mm), x 1.9750..2.0341, |y| centre 0.0600
+Z5A s=0 strut 1: z 0.1845..0.2645 (length 80.0 mm), x 1.9750..2.0341, |y| centre 0.0600
+Z5A s=0: wing plate z 0.2625..0.2880, x 1.9450..2.0450, width 0.7000; strut bottom z 0.1845
 PASS Z5A stowed: the wing bottom clears the base top 0.262 by 0.5 mm; the struts lie wholly inside the wells (nothing of a strut is seen above the base top except this 0.50 mm slit)  wing bottom 0.2625, slit 0.50 mm
    strut length 80.0 mm (must be >= 75); strut bottom 0.1845 vs well floor 0.1800 -> clearance 4.5 mm
 PASS Z5A strut length >= 0.075  lengths [np.float64(80.0), np.float64(80.0)] mm
    exposed strut above the base top when stowed: the strut top lies INSIDE the wing plate (z 0.2645 > wing bottom 0.2625), so what can be seen of it is the 0.50 mm slit between the wing and the base: 0.50 mm
-Z5A s=1 strut 0: z 0.2465..0.3265 (length 80.0 mm), x 1.9890..2.0010, |y| centre 0.0600
-Z5A s=1 strut 1: z 0.2465..0.3265 (length 80.0 mm), x 1.9890..2.0010, |y| centre 0.0600
-Z5A s=1: wing plate z 0.3245..0.3500, x 1.9450..2.0450, width 0.6200; strut bottom z 0.2465
+Z5A s=1 strut 0: z 0.2465..0.3265 (length 80.0 mm), x 1.9750..2.0341, |y| centre 0.0600
+Z5A s=1 strut 1: z 0.2465..0.3265 (length 80.0 mm), x 1.9750..2.0341, |y| centre 0.0600
+Z5A s=1: wing plate z 0.3245..0.3500, x 1.9450..2.0450, width 0.7000; strut bottom z 0.2465
 PASS Z5A deployed: the struts still stand 15.5 mm in the wells (>= 10 mm) and the wing top is 0.3500 (target 0.350)  strut bottom 0.2465, well top 0.2620
    end plates deployed z [(np.float64(0.278), np.float64(0.35)), (np.float64(0.278), np.float64(0.35))]
 PASS Z5A wing x 1.945..2.045 and every part of Z5A at x >= 1.930 in both poses  min x 1.9300
@@ -55,10 +55,10 @@ shell bottom behind x 2.000: z 0.1050 (diffuser mouth); the flipped fins reach z
 shell stations: x 1.700 |y| 0.1900 bottom 0.0500, x 1.880 |y| 0.1765 bottom 0.0500, x 1.900 |y| 0.1750 bottom 0.0592, x 2.000 |y| 0.1578 bottom 0.1050, x 2.045 |y| 0.1500 bottom 0.1050 ; top 0.150
 rear face of the shell at x 2.0450 (4 vertices): width 0.3000 (target about 0.300), height 0.0450 (z 0.1050..0.1500; target about 0.045)
 PASS rear face of the shell 0.300 x 0.045 as the instruction gives (half width 0.150, bottom 0.105, top 0.150)
-deck: x 1.925..2.115, width 0.530, z 0.150..0.176 (instruction x 1.925..2.115, |y| <= 0.265)
+deck: x 1.925..2.000, width 0.060, z 0.150..0.176 (instruction x 1.925..2.115, |y| <= 0.265)
 x max over frame + wheels + Z5 (Z5A deployed): 2.1150 (target 2.115)
 PASS the tail end is x 2.115 (the deck rear edge)
-PASS Z5 parts inside the Z5 zone box (x 1.700..2.115, |y| <= 0.310, z 0.020..0.356) in both poses
-triangles: Z5 276 (Z5_FIXED 180, Z5A 60, Z5B 36); frame 304; wheels 1344
+PASS Z5 parts inside the Z5 zone box (x 1.700..2.115, |y| <= 0.370, z 0.020..0.356; T-038: 0.310 -> 0.370, the wing is 0.700 wide and the end plates reach 0.363) in both poses
+triangles: Z5 372 (Z5_FIXED 276, Z5A 60, Z5B 36); frame 304; wheels 1344
 
 RESULT: ALL PASS (25 PASS, 0 FAIL)

@@ -65,7 +65,7 @@ ZONES = dict(
     Z2=dict(box=None, dur=0.12),
     Z3=dict(box=dict(x=(0.900, 1.688), y=(0.145, 0.375), z=(0.030, 0.194)), tail_cut=dict(y_over=0.255, x_end=1.618), interface='y=0.145', dur=0.18),
     Z4=dict(box=dict(x=(1.000, 1.688), hw=0.260, z=(0.206, 0.356)), interface='z=0.206', dur=0.18, dur_ring=0.14),
-    Z5=dict(box=dict(x=(1.700, 2.115), hw=0.310, z=(0.020, 0.356)), interface='x=1.700', dur=0.10),      # r1: hw 0.255 -> 0.310 (the wing is 0.620 wide), z from 0.020 (the fin grooves in the floor)
+    Z5=dict(box=dict(x=(1.700, 2.115), hw=0.370, z=(0.020, 0.356)), interface='x=1.700', dur=0.10),      # r1: hw 0.255 -> 0.310 (the wing is 0.620 wide), z from 0.020 (the fin grooves in the floor)
 )
 
 

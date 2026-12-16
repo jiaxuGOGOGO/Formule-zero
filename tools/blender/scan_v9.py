@@ -133,10 +133,10 @@ ZBOX = {
     'Z3L': [dict(x=(0.900, 1.700), y=(0.145, 0.375), z=(0.030, 0.230))],
     'Z3R': [dict(x=(0.900, 1.700), y=(-0.375, -0.145), z=(0.030, 0.230))],
     # r1: Z4 x upper limit 1.688 -> 1.700; the intake tower Z4B stands in the well of the platform: its lower part is below z 0.206 down to the well floor 0.130, so Z4B is judged against its own box
-    'Z4': [dict(x=(1.000, 1.700), y=(-0.260, 0.260), z=(0.206, 0.356))],
-    'Z4B': [dict(x=(1.580, 1.660), y=(-0.062, 0.062), z=(0.130, 0.356))],
-    # r1: Z5 half width 0.255 -> 0.310 (the wing is 0.620 wide), z lower limit 0.050 -> 0.020 (the fin grooves)
-    'Z5': [dict(x=(1.700, 2.115), y=(-0.310, 0.310), z=(0.020, 0.356))],
+    'Z4': [dict(x=(0.940, 1.700), y=(-0.260, 0.260), z=(0.206, 0.356))],      # T-038: x lower limit 1.000 -> 0.940 (the cockpit front ramp stands at x 0.940..1.055)
+    'Z4B': [dict(x=(1.580, 1.660), y=(-0.062, 0.062), z=(0.120, 0.356))],      # T-038: the well floor is 0.120 now (r1 0.130)
+    # r1: Z5 half width 0.255 -> 0.310, T-038: 0.310 -> 0.370 (the wing is 0.700 wide, the end plates reach |y| 0.363), z lower limit 0.050 -> 0.020 (the fin grooves)
+    'Z5': [dict(x=(1.700, 2.115), y=(-0.370, 0.370), z=(0.020, 0.356))],
 }
 
 

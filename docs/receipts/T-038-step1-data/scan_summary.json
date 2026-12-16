@@ -26,5 +26,8 @@
  },
  "controls": {
   "all_detected": true
+ },
+ "boxes": {
+  "outside": 1
  }
 }

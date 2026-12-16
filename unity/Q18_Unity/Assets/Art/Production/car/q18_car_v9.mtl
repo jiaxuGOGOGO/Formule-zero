@@ -6,3 +6,5 @@ newmtl Moving_Grey
 Kd 0.760 0.776 0.800
 newmtl Wheel_Grey
 Kd 0.380 0.390 0.410
+newmtl Recess_Grey
+Kd 0.180 0.196 0.231
