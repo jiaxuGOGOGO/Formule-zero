@@ -63,35 +63,95 @@ def loft_rect(stations):
     return out
 
 
-# ---------------------------------------------------------------- Z1  nose and front wing   (box x 0..0.880, |y| <= 0.200, z 0.020..0.200; outer wing x 0.020..0.260, |y| 0.200..0.375; interface x = 0.880)
+# ---------------------------------------------------------------- Z1  nose and front wing   (T-037r1: rebuilt)
+# zone box x 0..0.880, |y| <= 0.200, z 0.020..0.200; outer wing x 0.020..0.260, |y| 0.200..0.375; interface x = 0.880
 Z1_MAIN = dict(x=(0.040, 0.250), hw=0.350, z=(0.022, 0.070), wall=0.008)
 Z1A_TRAVEL = 0.042
-Z1B_TRAVEL = 0.032
+NOSE_ST = [(0.0, 0.040, 0.048, 0.098), (0.300, 0.105, 0.055, 0.150), (0.880, 0.145, 0.020, 0.185)]      # (x, half width, z bottom, z top): the instruction's three sections; the bottom at x 0.880 is mine (v8's 0.020)
+Z1B_X = (0.560, 0.840)
+Z1B_HW = 0.085
+Z1B_THICK = 0.010
+Z1B_ANGLE = math.radians(6.5)
+Z1_WING_IN = 0.082                                     # inner end of the Z1A plates: the nose half width at x 0.160 is 0.0747, 6 mm clear -> 0.082 (instruction: >= 0.006)
+
+
+def nose_top(x):
+    """top line of the nose cone at x (piecewise linear through the sections)"""
+    (xa, _, _, za), (xb, _, _, zb), (xc, _, _, zc) = NOSE_ST
+    return za + (zb - za) * x / (xb - xa) if x <= xb else zb + (zc - zb) * (x - xb) / (xc - xb)
 
 
 def build_z1():
     parts = []
-    # nose cone: a loft of rectangular sections from the tip (x 0) to the interface x 0.880; top line 0.150 stowed at x 0.440..0.880 (Z1B lifts it to 0.182), z bottom rises to 0.040 at the tip
-    # the nose cone is cut open between x 0.085 and 0.175 over the full width: that gap is the lift channel of the upper wing group Z1A (chord 0.070 plus margin).  The tip part hangs on the front wall of the main
-    # wing box, the rear part on its rear wall and the tub.  (Receipt: 'changed the inner shape of the nose: a transverse gap x 0.085..0.175'.)
-    nose_front = loft_rect([(0.0, 0.010, 0.060, 0.080), (0.085, 0.035, 0.052, 0.088)])
-    nose_mid = loft_rect([(0.175, 0.065, 0.044, 0.104), (0.250, 0.090, 0.040, 0.112), (0.440, 0.150, 0.030, 0.150)])
-    nose_front = nose_front + nose_mid
-    nose_rear_core = bx(0.440, 0.880, -0.200, 0.200, 0.020, 0.118)             # the fixed nose body behind x 0.440: its top at 0.118, Z1B (the nose-back shell) covers it up to 0.150 stowed
-    parts.append(Part('Z1_FIXED', 'Z1', blocks(*nose_front, nose_rear_core, *main_wing_box()), mat='fixed'))
-    # Z1B nose-back shell: x 0.440..0.880, a cap over the core, thickness 0.032 stowed (0.118..0.150), slides +z 0.032
-    # 0.5 mm clearance on the three faces that met the fixed parts exactly (the nose loft ends at x 0.440, the core top is 0.118, the tub front band starts at x 0.880): zero-gap contacts count as intersections
-    shell = bx(0.4405, 0.8795, -0.200, 0.200, 0.1185, 0.150)
-    parts.append(Part('Z1B', 'Z1', blocks(shell), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z1B_TRAVEL, dur=0.14, mat='moving'))
-    # Z1A upper wing group: two thin full-width plates (aerofoil stand-ins), a cross beam between them, and two end plates.  Stowed: the top plate top at 0.070 (flush with the main wing top)
+    # nose cone: one loft through the three sections, no break.  Z1B sits in a tray cut into the top of the nose x 0.560..0.840, |y| <= 0.085, 0.010 deep: the cone is built as the loft of the
+    # two sections up to x 0.560, a lowered loft piece under the tray x 0.560..0.840 (top = nose top - 0.010) and a full loft piece behind it; the tray side walls are two strips |y| 0.085..0.145.
+    st = NOSE_ST
+    blocks_nose = []
+
+    def sec(x):
+        (xa, ha, ba, ta), (xb, hb, bb, tb), (xc, hc, bc, tc) = st
+        if x <= xb:
+            f = (x - xa) / (xb - xa)
+            return (x, ha + (hb - ha) * f, ba + (bb - ba) * f, ta + (tb - ta) * f)
+        f = (x - xb) / (xc - xb)
+        return (x, hb + (hc - hb) * f, bb + (bc - bb) * f, tb + (tc - tb) * f)
+    zx = Z1B_X
+    blocks_nose += loft_rect([sec(0.0), sec(0.300), sec(zx[0])])
+    # tray floor: the same loft over x 0.560..0.840 with the top lowered by 0.010 (over the full width of the section), then the side strips |y| 0.085..hw up to the real top
+    lowered = [(x, hw, zb, zt - Z1B_THICK) for (x, hw, zb, zt) in (sec(zx[0]), sec(zx[1]))]
+    blocks_nose += loft_rect(lowered)
+    for sd in (1, -1):
+        # side strip: a hexahedron from |y| 0.085 to the section half width (a loft_rect cannot be off-centre): built from its eight corners
+        blocks_nose.append(strip(zx[0], zx[1], sec(zx[0])[1], sec(zx[1])[1], Z1B_HW, sd, sec(zx[0])[3], sec(zx[1])[3]))
+    blocks_nose += loft_rect([sec(zx[1]), sec(0.880)])
+    parts.append(Part('Z1_FIXED', 'Z1', blocks(*blocks_nose, *main_wing_box()), mat='fixed'))
+    # Z1B tray flap: a flat plate parallel to the nose back, x 0.5605..0.8395 (0.5 mm clear at both ends), |y| <= 0.085 - 0.0005, thickness 0.010, its top flush with the nose top at both ends,
+    # its underside 0.5 mm above the tray floor; it turns about the transverse axis at its rear edge by 6.5 degrees (the front edge goes up by 0.280 x sin 6.5 = 0.0317)
+    x0, x1 = zx[0] + 0.0005, zx[1] - 0.0005
+    t0, t1 = nose_top(x0), nose_top(x1)
+    za0, za1 = t0 - Z1B_THICK + 0.0005, t1 - Z1B_THICK + 0.0005
+    flap = wedge_plate(x0, x1, Z1B_HW - 0.0005, za0, t0, za1, t1)
+    parts.append(Part('Z1B', 'Z1', blocks(flap), fixed=False, kind='rotate', axis_point=(x1, 0.0, za1), axis_dir=(0, 1, 0), angle=Z1B_ANGLE, dur=0.14, mat='moving',
+                      note='the plate turns about its rear-edge transverse axis; the front edge lies in FRONT of the axis (x < axis), so +6.5 degrees about +y lifts it (the rear end of the hood Z4A is behind its axis and needs -4.8); verified numerically in the receipt'))
+    # Z1A_L / Z1A_R: the upper wing groups, one per side: two thin plates (stand-ins for aerofoils), an end plate; no cross beam.  Stowed: the top plate top 0.070 (flush with the main wing box top)
     wx0, wx1 = 0.095, 0.155
-    th = 0.008
-    top = bx(wx0, wx1, -0.330, 0.330, 0.062, 0.070)                    # 0.330 = 2 mm inside the end walls of the main wing box (|y| 0.332..0.340)
-    low = bx(wx0 + 0.010, wx1 + 0.010, -0.330, 0.330, 0.047, 0.055)
-    beam = bx(0.115, 0.135, -0.330, 0.330, 0.047, 0.070)
-    plates = sym(0.090, 0.160, 0.342, 0.350, 0.036, 0.088)       # end plates: |y| 0.342..0.350, top 0.088 stowed (0.130 deployed, below the wheel centre 0.1355)
-    parts.append(Part('Z1A', 'Z1', blocks(top, low, beam, *plates), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z1A_TRAVEL, dur=0.14, mat='moving'))
+    for sd, side in ((1, 'L'), (-1, 'R')):
+        def Y(a, b, sd=sd):
+            return (min(sd * a, sd * b), max(sd * a, sd * b))
+        top = bx(wx0, wx1, *Y(Z1_WING_IN, 0.330), 0.062, 0.070)
+        low = bx(wx0 + 0.010, wx1 + 0.010, *Y(Z1_WING_IN, 0.330), 0.047, 0.055)
+        web = bx(0.115, 0.135, *Y(0.300, 0.330), 0.047, 0.070)                  # a short rib joining the two plates near the outer end (the cross beam of v8 is gone)
+        plate = bx(0.090, 0.160, *Y(0.342, 0.350), 0.036, 0.088)
+        parts.append(Part('Z1A_' + side, 'Z1', blocks(top, low, web, plate), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z1A_TRAVEL, dur=0.14, mat='moving'))
     return parts
+
+
+def strip(xa, xb, hwa, hwb, y_in, sd, tza, tzb):
+    """side strip of the tray: from |y| y_in to the section half width (hwa at xa, hwb at xb), height 0.010 under the top line (tza at xa, tzb at xb)"""
+    th = Z1B_THICK
+    V = np.array([[xa, sd * y_in, tza - th], [xb, sd * y_in, tzb - th], [xb, sd * hwb, tzb - th], [xa, sd * hwa, tza - th],
+                  [xa, sd * y_in, tza], [xb, sd * y_in, tzb], [xb, sd * hwb, tzb], [xa, sd * hwa, tza]], dtype=float)
+    Q = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (0, 4, 7, 3), (1, 2, 6, 5)]
+    Tr = []
+    for a, b, c, d in Q:
+        Tr += [(a, b, c), (a, c, d)]
+    m = (V, np.asarray(Tr, dtype=np.int64))
+    if F.volume(m) < 0:
+        m = (V, m[1][:, ::-1].copy())
+    return m
+
+
+def wedge_plate(x0, x1, hw, zb0, zt0, zb1, zt1):
+    """a plate between x0 and x1, |y| <= hw, bottom z zb0 -> zb1 and top z zt0 -> zt1 (a sloped slab)"""
+    V = np.array([[x0, -hw, zb0], [x1, -hw, zb1], [x1, hw, zb1], [x0, hw, zb0], [x0, -hw, zt0], [x1, -hw, zt1], [x1, hw, zt1], [x0, hw, zt0]], dtype=float)
+    Q = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (0, 4, 7, 3), (1, 2, 6, 5)]
+    Tr = []
+    for a, b, c, d in Q:
+        Tr += [(a, b, c), (a, c, d)]
+    m = (V, np.asarray(Tr, dtype=np.int64))
+    if F.volume(m) < 0:
+        m = (V, m[1][:, ::-1].copy())
+    return m
 
 
 def main_wing_box():
@@ -185,19 +245,42 @@ def disc_ring(cx, cz, r, y0, y1, segs=12):
     return out
 
 
-# ---------------------------------------------------------------- Z3  side pods   (box x 0.900..1.688, |y| 0.145..0.375, z 0.030..0.194; |y| > 0.255 ends at x 1.618; interface y = 0.145)  one set per side
-Z3_X = (0.900, 1.680)                 # the shell ends 8 mm before the interface plane x 1.688 (and stays at |y| <= 0.250, so it is clear of the rear keep-out box)
-Z3A_TRAVEL = 0.0545                   # the instruction says 0.055: the deployed top line 0.194 would lie exactly on the underside of the shoulder band (z 0.194): zero gap -> 0.0545 (top 0.1935)
+# ---------------------------------------------------------------- Z3  side pods   (T-037r1: rebuilt shell)  one set per side
+# zone box x 0.900..1.700 (r1: the swept-back shell reaches x 1.700; v8 1.688), |y| 0.145..0.375, z 0.030..0.230 (r1: the deployed top is 0.225; v8 0.194); interface y = 0.145
+Z3_X = (0.900, 1.700)
+Z3A_TRAVEL = 0.080
+Z3_TOP_STOWED = 0.145
+Z3_TOP_DEPLOYED = Z3_TOP_STOWED + Z3A_TRAVEL                 # 0.225
+Z3_BOTTOM_STOWED = 0.0305                                    # 0.5 mm over the floor top 0.030: no zero-gap contact
+Z3_BOTTOM_DEPLOYED = Z3_BOTTOM_STOWED + Z3A_TRAVEL           # 0.1105
+Z3_HW = 0.250                                                # outer half width, both states
+Z3_SWEEP_BOTTOM_X, Z3_SWEEP_TOP_X = 1.640, 1.700             # the swept-back rear end: bottom corner x 1.640, top corner x 1.700
+Z3_FLANGE = (0.232, 0.250)                                   # the inward flange along the lower edge, 0.018 wide
+Z3_FLANGE_T = 0.004
 Z3B_TRAVEL = 0.090
-Z3_TOP_STOWED, Z3_TOP_DEPLOYED = 0.139, 0.1935
-Z3_BOTTOM_STOWED, Z3_BOTTOM_DEPLOYED = 0.0305, 0.0850      # instruction 0.030 -> 0.0305 stowed: 0.030 is exactly the top of the floor (z 0.030), a zero-gap contact along 0.78 m; 0.085 deployed as given
-Z3_HW = 0.250                          # outer half width, both states
 CORE_X = (0.900, 1.618)
 CORE_Y = (0.145 + 0.001, 0.230)        # 1 mm off the tub side (the interface plane): no zero-gap contact
 CORE_Z = (0.030, 0.135)
 INTAKE_W, INTAKE_H = 0.060, 0.070      # intake opening width (y) and height (z)
 INTAKE_CY, INTAKE_CZ = 0.5 * (CORE_Y[0] + CORE_Y[1]), 0.5 * (CORE_Z[0] + CORE_Z[1])
-HOLE_X = (0.900, 1.081)                # the rectangular hole along x in the core: the first 0.090 is the visible intake recess when the flap has slid back, all 0.181 is the flap's hiding place; 1 mm longer than the flap travel needs so the slid-back flap (x 0.990..1.080) leaves a 1 mm gap to the hole floor
+HOLE_X = (0.900, 1.081)                # the rectangular hole along x in the core: the first 0.090 is the visible intake recess when the flap has slid back, all 0.181 is the flap's hiding place
+
+
+def side_plate(x_poly, y0, y1):
+    """a plate with a polygon outline in (x, z) extruded between y0 and y1 (a swept side wall).  x_poly: list of (x, z) counter-clockwise seen from -y... orientation is fixed below by the volume sign."""
+    n = len(x_poly)
+    V = np.array([(p[0], y0, p[1]) for p in x_poly] + [(p[0], y1, p[1]) for p in x_poly], dtype=float)
+    Tr = []
+    for i in range(n):
+        j = (i + 1) % n
+        Tr += [(i, j, n + j), (i, n + j, n + i)]
+    for k in range(1, n - 1):
+        Tr.append((0, k + 1, k))
+        Tr.append((n, n + k, n + k + 1))
+    m = (V, np.asarray(Tr, dtype=np.int64))
+    if F.volume(m) < 0:
+        m = (V, m[1][:, ::-1].copy())
+    return m
 
 
 def build_z3():
@@ -205,52 +288,55 @@ def build_z3():
     for sd, side in ((1, 'L'), (-1, 'R')):
         def Y(a, b):
             return (min(sd * a, sd * b), max(sd * a, sd * b))
-        # fixed dark-grey core with the rectangular hole x 0.900..1.080 (4 walls round the hole: top, bottom, inner, outer)
         cx0, cx1 = CORE_X
         cy0, cy1 = CORE_Y
         cz0, cz1 = CORE_Z
         hy0, hy1 = INTAKE_CY - INTAKE_W / 2, INTAKE_CY + INTAKE_W / 2
         hz0, hz1 = INTAKE_CZ - INTAKE_H / 2, INTAKE_CZ + INTAKE_H / 2
         hx0, hx1 = HOLE_X
-        core = [bx(cx0, hx1, *Y(cy0, hy0), cz0, cz1),             # inner wall of the hole (towards the tub), x 0.900..1.080
-                bx(cx0, hx1, *Y(hy1, cy1), cz0, cz1),             # outer wall
-                bx(cx0, hx1, *Y(hy0, hy1), cz0, hz0),             # bottom wall
-                bx(cx0, hx1, *Y(hy0, hy1), hz1, cz1),             # top wall
-                bx(hx1, cx1, *Y(cy0, cy1), cz0, cz1)]             # solid core behind the hole
+        core = [bx(cx0, hx1, *Y(cy0, hy0), cz0, cz1), bx(cx0, hx1, *Y(hy1, cy1), cz0, cz1),
+                bx(cx0, hx1, *Y(hy0, hy1), cz0, hz0), bx(cx0, hx1, *Y(hy0, hy1), hz1, cz1),
+                bx(hx1, cx1, *Y(cy0, cy1), cz0, cz1)]
         parts.append(Part('Z3_FIXED_' + side, 'Z3', blocks(*core), mat='fixed'))
-        # Z3A shell: a U in section (top plate, outer wall, skirt = the lower part of the outer wall), stowed: top line 0.139, lower edge 0.030
+        # Z3A shell: top plate (z top-0.0035..top, x 0.900..1.700), the outer wall with the swept-back rear edge (|y| 0.240..0.250; bottom corner x 1.640, top corner x 1.700; no rear plate),
+        # and the inward flange along the lower edge (|y| 0.232..0.250, 4 mm thick).  Seen from behind there is a slot between the shell and the tub side: the core and the tub side show in it.
         sx0, sx1 = Z3_X
-        top = bx(sx0, sx1, *Y(0.146, Z3_HW), Z3_TOP_STOWED - 0.0035, Z3_TOP_STOWED)
-        outer = bx(sx0, sx1, *Y(Z3_HW - 0.010, Z3_HW), Z3_BOTTOM_STOWED, Z3_TOP_STOWED)
-        parts.append(Part('Z3A_' + side, 'Z3', blocks(top, outer), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z3A_TRAVEL, dur=0.18, mat='moving'))
-        # Z3B front cover: a block 0.090 long that plugs the hole from x 0.900 (stowed = closed), slides back 0.090 into x 0.990..1.080
+        zt, zb = Z3_TOP_STOWED, Z3_BOTTOM_STOWED
+        top = bx(sx0, sx1, *Y(0.146, Z3_HW), zt - 0.0035, zt)
+        wall_poly = [(sx0, zb), (Z3_SWEEP_BOTTOM_X, zb), (Z3_SWEEP_TOP_X, zt), (sx0, zt)]
+        wall = side_plate(wall_poly, *Y(Z3_HW - 0.010, Z3_HW))
+        flange = bx(sx0, Z3_SWEEP_BOTTOM_X, *Y(*Z3_FLANGE), zb, zb + Z3_FLANGE_T)
+        parts.append(Part('Z3A_' + side, 'Z3', blocks(top, wall, flange), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z3A_TRAVEL, dur=0.18, mat='moving'))
         cover = bx(0.900, 0.990, *Y(hy0 + 0.002, hy1 - 0.002), hz0 + 0.002, hz1 - 0.002)
         parts.append(Part('Z3B_' + side, 'Z3', blocks(cover), fixed=False, kind='slide', direction=(1, 0, 0), travel=Z3B_TRAVEL, dur=0.18, mat='moving'))
     return parts
 
 
-# ---------------------------------------------------------------- Z4  cockpit hood   (box x 1.000..1.688, |y| <= 0.260, z 0.206..0.356; interface z = 0.206)
+# ---------------------------------------------------------------- Z4  cockpit hood   (T-037r1)  zone box x 1.000..1.700, |y| <= 0.260, z 0.206..0.356; interface z = 0.206
 Z4A_ANGLE = math.radians(4.8)
 Z4A_AXIS_POINT = (1.060, 0.0, 0.206)
-Z4B_TRAVEL = 0.040
+Z4B_TRAVEL = 0.090
 Z4C_TRAVEL = 0.045
 Z4_BASE = 0.2065                         # the moving parts start 0.5 mm above the interface plane z 0.206 (the rim is z 0.200..0.206): no zero-gap contact
 RIM = dict(front=(1.060, 1.072), rear=(1.548, 1.560), side=(0.102, 0.114), z=(0.200, 0.206))
 HOOD_SIDE_Y = (0.122, 0.142)             # side cheeks of the hood, |y|
 HOOD_X = (1.075, 1.540)
-HOOD_TOP = 0.268                         # hood top, stowed (it becomes about 0.300 at the head rest after the 4.8 degree lift)
-ROLLBAR = dict(x=(1.560, 1.600), y=(0.116, 0.128), z=(0.235, 0.290))      # two posts, no cross bar (a cross bar would sit in the path of the air-box bump Z4B; receipt)
-HALO_SLEEVES = [(1.067, 0.0), (1.350, 0.108), (1.350, -0.108)]            # sleeve centres (x, y): front sleeve on the front rim strip, two rear sleeves on the side rim strips
-SLEEVE_OUT, SLEEVE_IN, SLEEVE_TOP = 0.010, 0.0075, 0.268                  # outer / inner half width of the square sleeve tube, top z (0.206 + 0.062)
+HOOD_TOP = 0.268
+ROLLBAR = dict(x=(1.560, 1.600), y=(0.116, 0.128), z=(0.235, 0.290))      # two posts on the raised platform
+HALO_SLEEVES = [(1.067, 0.0), (1.350, 0.108), (1.350, -0.108)]
+SLEEVE_OUT, SLEEVE_IN, SLEEVE_TOP = 0.010, 0.0075, 0.268
 LEG_HALF = 0.0050
 HALO_Z_STOWED = (0.273, 0.285)
-BUMP = dict(x=(1.560, 1.660), hw=0.110)
-BUMP_STEP = 0.0025                       # the stowed bump top lies 2.5 mm BELOW the hood top: with the full 0.040 slide on top of the 4.8 degree lift its rear top corner would otherwise reach 0.3582 > 0.356 (the hard rule: tallest point 0.356).  Travel 0.040 kept, height kept, the stowed step is what changed.
+# the double-wall slot of the cheeks: an outer shield (v8: |y| 0.143..0.145, z 0.2065..0.246) and, new in r1, an inner fixed wall 1 mm inside the cheek (|y| 0.120..0.121) up to INNER_WALL_TOP
+INNER_WALL = dict(y=(0.120, 0.121), x=(1.080, 1.540))
+INNER_WALL_TOP = 0.262                   # the instruction gives 0.248.  The cheek's lower edge at the rear end (x 1.540) rises 0.040 to z 0.2467 when the hood is up: with 0.248 the cheek would stay only 1.3 mm in the slot there; 0.262 keeps 15 mm
+HOOD_HEM = 0.008                         # the lower edge of the cheeks carries a 0.008 high hem (a stiffening strip, same |y| as the cheek)
+# the intake tower Z4B (r1): its own part, no parent.  x 1.582..1.658, |y| <= 0.060; stowed z 0.135..0.2655 (the lower part in the well), slides +z 0.090, deployed top 0.3555
+TOWER = dict(x=(1.582, 1.658), hw=0.060, z0=0.135, top=0.2655, mouth_depth=0.010)
 
 
 def build_z4():
     parts = []
-    # fixed: the cockpit rim (four strips on the tub top), the two roll-bar posts, three halo sleeves (square tubes: four walls)
     rim = [bx(RIM['front'][0], RIM['front'][1], -0.114, 0.114, *RIM['z']), bx(RIM['rear'][0], RIM['rear'][1], -0.114, 0.114, *RIM['z']),
            bx(RIM['front'][1], RIM['rear'][0], RIM['side'][0], RIM['side'][1], *RIM['z']), bx(RIM['front'][1], RIM['rear'][0], -RIM['side'][1], -RIM['side'][0], *RIM['z'])]
     posts = [bx(*ROLLBAR['x'], ROLLBAR['y'][0], ROLLBAR['y'][1], *ROLLBAR['z']), bx(*ROLLBAR['x'], -ROLLBAR['y'][1], -ROLLBAR['y'][0], *ROLLBAR['z'])]
@@ -259,23 +345,24 @@ def build_z4():
         o, i = SLEEVE_OUT, SLEEVE_IN
         z0, z1 = 0.206, SLEEVE_TOP
         sleeves += [bx(sx - o, sx + o, sy - o, sy - i, z0, z1), bx(sx - o, sx + o, sy + i, sy + o, z0, z1), bx(sx - o, sx - i, sy - i, sy + i, z0, z1), bx(sx + i, sx + o, sy - i, sy + i, z0, z1)]
-    # skirt plates: the hood has no skirt of its own (it would have to pass through the shoulder band z 0.194..0.206 to reach down); instead a thin fixed plate stands on the shoulder band just outside each hood cheek, x 1.080..1.540,
-    # |y| 0.143..0.145 (1 mm outside the cheek, 0 against the band), z 0.2065..0.246: when the hood tilts up (the rear end rises 0.040) the plate still covers the wedge between the cheek and the tub when seen from the side
-    skirts = [bx(1.080, 1.540, 0.143, 0.145, Z4_BASE, 0.246), bx(1.080, 1.540, -0.145, -0.143, Z4_BASE, 0.246)]
-    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves, *skirts), mat='fixed'))
-    # Z4A hood shell: two side cheeks (|y| 0.122..0.142), a head-rest fairing (top plate + two skirts), all one rigid piece; lifts 4.8 degrees about the transverse axis x 1.060, z 0.206 (the rear end goes up)
+    # the outer shield is kept; its top 0.246 -> 0.262 (as the inner wall): at 0.246 the lifted cheek (lower edge 0.2467 at the rear end) would leave it
+    skirts = [bx(1.080, 1.540, 0.143, 0.145, Z4_BASE, INNER_WALL_TOP), bx(1.080, 1.540, -0.145, -0.143, Z4_BASE, INNER_WALL_TOP)]
+    iw = INNER_WALL
+    inner = [bx(*iw['x'], iw['y'][0], iw['y'][1], Z4_BASE, INNER_WALL_TOP), bx(*iw['x'], -iw['y'][1], -iw['y'][0], Z4_BASE, INNER_WALL_TOP)]
+    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves, *skirts, *inner), mat='fixed'))
     hx0, hx1 = HOOD_X
     cheeks = sym(hx0, hx1, HOOD_SIDE_Y[0], HOOD_SIDE_Y[1], Z4_BASE, HOOD_TOP)
-    fair_top = bx(1.440, 1.540, -0.125, 0.125, HOOD_TOP - 0.012, HOOD_TOP)
-    fair_skirts = sym(1.440, 1.540, 0.118, 0.126, Z4_BASE, HOOD_TOP - 0.010)
-    hood = blocks(*cheeks, fair_top, *fair_skirts)
-    parts.append(Part('Z4A', 'Z4', hood, fixed=False, kind='rotate', axis_point=Z4A_AXIS_POINT, axis_dir=(0, 1, 0), angle=-Z4A_ANGLE, dur=0.18, mat='moving',
+    hems = sym(hx0, hx1, HOOD_SIDE_Y[0], HOOD_SIDE_Y[1], Z4_BASE, Z4_BASE + HOOD_HEM)        # the hem is inside the cheek's volume: it is the cheek's lower 0.008; kept as its own block so the receipt can name it
+    fair_top = bx(1.440, 1.540, -0.119, 0.119, HOOD_TOP - 0.012, HOOD_TOP)                   # v8: |y| <= 0.125; narrowed to 0.119 so that it clears the inner wall (|y| 0.120)
+    parts.append(Part('Z4A', 'Z4', blocks(*cheeks, *hems, fair_top), fixed=False, kind='rotate', axis_point=Z4A_AXIS_POINT, axis_dir=(0, 1, 0), angle=-Z4A_ANGLE, dur=0.18, mat='moving',
                       note='rotation about +y by a negative angle lifts the rear end (x > axis) in this right-handed design frame; verified in pose_check'))
-    # Z4B roof air-intake bump: rides on Z4A (lifts with it), then slides +z 0.040.  Stowed: x 1.560..1.660, |y| <= 0.110, its top flush with the hood top 0.268 at the bump front edge
-    bump_top = HOOD_TOP - BUMP_STEP
-    bump = blocks(bx(BUMP['x'][0], BUMP['x'][1], -BUMP['hw'], BUMP['hw'], bump_top - 0.020, bump_top))
-    parts.append(Part('Z4B', 'Z4', bump, fixed=False, kind='slide', direction=(0, 0, 1), travel=Z4B_TRAVEL, parent='Z4A', dur=0.18, mat='moving'))
-    # Z4C halo: a triangular ring (tube 0.012 square) through the three sleeve centres, three legs of 0.010 square section going down into the sleeves; stowed ring z 0.273..0.285
+    t = TOWER
+    xa, xb = t['x']
+    body = [bx(xa + t['mouth_depth'], xb, -t['hw'], t['hw'], t['z0'], t['top']),                                         # the tower body, with the intake mouth recessed 10 mm into its front face
+            bx(xa, xa + t['mouth_depth'], t['hw'] - 0.012, t['hw'], t['z0'], t['top']), bx(xa, xa + t['mouth_depth'], -t['hw'], -t['hw'] + 0.012, t['z0'], t['top']),      # side lips of the mouth
+            bx(xa, xa + t['mouth_depth'], -t['hw'] + 0.012, t['hw'] - 0.012, t['z0'], t['z0'] + 0.020),                      # lower lip (in the well)
+            bx(xa, xa + t['mouth_depth'], -t['hw'] + 0.012, t['hw'] - 0.012, t['top'] - 0.020, t['top'])]                      # upper lip
+    parts.append(Part('Z4B', 'Z4', blocks(*body), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z4B_TRAVEL, dur=0.18, mat='moving'))
     zr0, zr1 = HALO_Z_STOWED
     pts = [(1.067, 0.0), (1.350, 0.108), (1.350, -0.108)]
     ring = []

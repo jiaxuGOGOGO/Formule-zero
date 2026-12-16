@@ -105,6 +105,4 @@ def render_side(state, path, ppm=850, W=1920, H=1080):
     img.save(path)
 
 
-render_side(0, SHOTS / 'T037r1_preview_stowed_side.png')
-render_side(1, SHOTS / 'T037r1_preview_deployed_side.png')
-print('previews written')
+print('no PIL previews in r1: the four preview pictures are Blender renders (make_jobs_v8r1.py previews + render_v8r1.py)')

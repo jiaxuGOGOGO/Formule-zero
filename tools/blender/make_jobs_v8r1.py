@@ -1,5 +1,5 @@
 """make_jobs_v8.py -- T-037 item 4: poses every part in Python (design coordinates), converts to car-local, writes one OBJ per picture state and the job list for render_v8.py.
-Run (repo root):   python tools/blender/make_jobs_v8.py [set ...]      sets: main chase zones v7v8   (default: all)
+Run (repo root):   python tools/blender/make_jobs_v8.py [set ...]      sets: main chase zones v7v8 previews   (default: all except previews)
 All states are written to t037_pics/states/*.obj (not committed); the pictures go to unity/Q18_Unity/Assets/Art/Test/shots/T037r1_*.png
 """
 import sys
@@ -150,11 +150,18 @@ def probes():
 
 def main():
     want = sys.argv[1:] or ['main', 'chase', 'zones', 'v7v8']
+    if 'previews' in want:
+        want = ['previews']
     jobs = []
     allopen = {p.name: 1.0 for p in MOVING}
     stowed = {p.name: 0.0 for p in MOVING}
     st = {'stowed': write_state('stowed', stowed), 'deployed': write_state('deployed', allopen)}
     pr = probes()
+    if 'previews' in want:
+        for tag in ('stowed', 'deployed'):
+            jobs += [dict(name='T037r1_preview_side_%s' % tag, obj=st[tag], camera=cam_side(850), probe=pr)]
+            ch = write_state('chase_preview_' + tag, stowed if tag == 'stowed' else allopen)
+            jobs += [dict(name='T037r1_preview_chase_%s' % tag, obj=ch, camera=cam_chase(), probe=pr)]
     if 'main' in want:
         for tag in ('stowed', 'deployed'):
             jobs += [dict(name='T037r1_side_ortho_%s' % tag, obj=st[tag], camera=cam_side(850), probe=pr),
