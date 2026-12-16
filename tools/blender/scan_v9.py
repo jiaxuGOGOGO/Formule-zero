@@ -336,14 +336,20 @@ def sec_hidden(f):
     log(f, '(c) Z4A deployed: the cheek lower edge at the rear end z %.4f; the slot walls end at z %.3f -> in the slot %.1f mm' % (low, PT.INNER_WALL_TOP, (PT.INNER_WALL_TOP - low) * 1000))
     m0 = pose('Z4A', 0.0)
     log(f, '    Z4A stowed: the cheek lower edge z %.4f; in the slot %.1f mm' % (m0[0][m0[0][:, 0] > 1.535][:, 2].min(), (PT.INNER_WALL_TOP - m0[0][m0[0][:, 0] > 1.535][:, 2].min()) * 1000))
-    # (d) Z1B tray: the gaps round the flap, stowed
+    # (d) Z1B tray (T-038: the flap is at the nose tip, x 0.075..0.300): the gaps round the flap, stowed, and the nearest distance over the whole turn
     fl = pose('Z1B', 0.0)
     fixed = BY['Z1_FIXED'].mesh
     d = T.min_distance(fl, fixed)[0]
     lo, hi = box_of(fl)
-    nose = [c for c in T.components(fixed)]
-    log(f, '(d) Z1B stowed: the nearest face of the fixed nose is %.2f mm away (the tray gap: 0.5 mm planned); flap x %.4f..%.4f, |y| <= %.4f, z %.4f..%.4f' % (d * 1000, lo[0], hi[0], hi[1], lo[2], hi[2]))
-    log(f, '    stowed top at the front edge %.4f against the nose top %.4f, at the rear edge %.4f against %.4f' % (fl[0][fl[0][:, 0] < 0.57][:, 2].max(), PT.nose_top(0.5605), fl[0][fl[0][:, 0] > 0.83][:, 2].max(), PT.nose_top(0.8395)))
+    zx0, zx1, zhw0, zhw1, zt0, zt1 = PT.z1b_geometry()
+    log(f, '(d) Z1B stowed: the nearest face of the fixed nose is %.2f mm away (the tray gaps: front 5, side 1.5, bottom 0.6 vertical, rear 3 mm); flap x %.4f..%.4f, |y| <= %.4f, z %.4f..%.4f' % (d * 1000, lo[0], hi[0], hi[1], lo[2], hi[2]))
+    log(f, '    stowed top at the front edge %.4f against the nose top %.4f, at the rear edge %.4f against %.4f (flush)' % (fl[0][fl[0][:, 0] < zx0 + 0.001][:, 2].max(), PT.nose_top(zx0), fl[0][fl[0][:, 0] > zx1 - 0.001][:, 2].max(), PT.nose_top(zx1)))
+    turn = []
+    for k in range(0, 41):
+        mm = pose('Z1B', k / 40.0)
+        turn.append((T.min_distance(mm, fixed)[0], k / 40.0, bool(T.intersect(mm, fixed, limit=1))))
+    dn = min(turn)
+    log(f, '    Z1B turned in 41 steps: nearest face distance to the fixed nose %.2f mm at s=%.3f ; any step intersecting: %s' % (dn[0] * 1000, dn[1], any(c for _, _, c in turn)))
     # (e) Z5B fins against the floor top
     f0 = pose('Z5B', 0.0)
     floor_top = P.FLOOR['z'][1]

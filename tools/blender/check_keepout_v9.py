@@ -79,7 +79,7 @@ for k, (d, lab, n, st) in sorted(per_part.items(), key=lambda kv: kv[1][0]):
     say('   %-14s %-10s %-9s %8.2f mm  (%s)' % (k, lab, st, d * 1000, n))
 say('parts that ENTER a keep-out box (deeper than 0.2 mm): %d %s' % (len(enter_any), enter_any[:6]))
 say('parts that TOUCH a keep-out box (zero gap): %d %s' % (len(touch_any), touch_any[:6]))
-say('the front floor section is |y| <= 0.200 against the front box |y| >= %.4f: %.2f mm (the same number as v8, the instruction keeps the section)' % (kf['y'][0], (kf['y'][0] - 0.200) * 1000))
+say('the front floor section is |y| <= %.3f against the front box |y| >= %.4f: %.2f mm clear (T-038: r1 had 0.200 and 0.21 mm)' % (P.FLOOR_FRONT_HW, kf['y'][0], (kf['y'][0] - P.FLOOR_FRONT_HW) * 1000))
 
 say('')
 say('== 2. triangle count of the assembled car (design: ONE mesh per part)')
