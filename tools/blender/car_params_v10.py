@@ -80,14 +80,16 @@ BAND_X = ((0.880, 0.900),)                     # the fixed band at the tub front
 # r1 item 1.3: cockpit rear platform x 1.560..1.700, |y| <= 0.145, raised from 0.200 to 0.235 (fixed); roll-bar posts stand on it (top stays 0.290); a well for the intake tower Z4B in its middle
 REAR_PLATFORM = dict(x=(1.560, 1.700), hw=0.145, top=0.235)
 WELL = dict(x=(1.580, 1.660), hw=0.062, floor=0.120)          # T-038: well floor 0.130 -> 0.120 (the tower then stays 20 mm in the well when deployed)
+# T-038 step 2: the slot for the shark fin of the intake tower: |y| <= 0.006, x 1.656..1.904, floor z 0.160; it is cut through the tub top (x 1.656..1.700), the rear platform, the middle spine and the dorsal ridge
+FIN_SLOT = dict(x=(1.656, 1.904), hw=0.006, floor=0.160)
 
 # ---------------------------------------------------------------- zones: boxes (design coordinates) and interface faces
 ZONES = dict(
     Z1=dict(box=dict(x=(0.0, 0.880), hw=0.200, z=(0.020, 0.200)), outer=dict(x=(0.020, 0.260), y=(0.200, 0.375)), interface='x=0.880', dur=0.14),
     Z2=dict(box=None, dur=0.12),
     Z3=dict(box=dict(x=(0.900, 1.688), y=(0.145, 0.375), z=(0.030, 0.194)), tail_cut=dict(y_over=0.255, x_end=1.618), interface='y=0.145', dur=0.18),
-    Z4=dict(box=dict(x=(1.000, 1.688), hw=0.260, z=(0.206, 0.356)), interface='z=0.206', dur=0.18, dur_ring=0.14),
-    Z5=dict(box=dict(x=(1.700, 2.115), hw=0.370, z=(0.020, 0.356)), interface='x=1.700', dur=0.10),      # r1: hw 0.255 -> 0.310 (the wing is 0.620 wide), z from 0.020 (the fin grooves in the floor)
+    Z4=dict(box=dict(x=(0.900, 1.688), hw=0.260, z=(0.200, 0.356)), interface='z=0.206', dur=0.18, dur_ring=0.14),
+    Z5=dict(box=dict(x=(1.660, 2.115), hw=0.370, z=(0.020, 0.356)), interface='x=1.700', dur=0.10),      # r1: hw 0.255 -> 0.310 (the wing is 0.620 wide), z from 0.020 (the fin grooves in the floor)
 )
 
 

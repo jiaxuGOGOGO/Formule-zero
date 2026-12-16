@@ -23,7 +23,7 @@
    "angle_deg": 10.0854,
    "travel_m": null,
    "deployed": "rotate about the axis through axis_point along axis_direction by angle_rad (right-hand rule, design coordinates)",
-   "note": "the plate turns about its rear-edge transverse axis (x 0.297); the front edge lies in front of the axis (x < axis), so a positive angle about +y lifts it; the angle is asin(0.038 / chord)"
+   "note": "the plate turns about its rear-edge transverse axis (x 0.297, the v9 line); the front edge lies in front of the axis, so a positive angle about +y lifts it; the angle is asin(0.038 / chord)"
   },
   {
    "part": "Z1A_L",

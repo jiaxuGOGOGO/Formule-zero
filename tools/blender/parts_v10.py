@@ -64,20 +64,24 @@ def loft_rect(stations):
     return out
 
 
-# ---------------------------------------------------------------- Z1  nose and front wing   (T-037r1 rebuilt; T-038 step 1: the nose back is continuous again, the flap Z1B moved to the nose tip)
+# ---------------------------------------------------------------- Z1  nose and front wing   (T-038 step 2: the flap Z1B: 45 degree front bevel, side slits 8 mm, bottom slit 2 mm, a lip over its rear edge)
 # zone box x 0..0.880, |y| <= 0.200, z 0.020..0.200; outer wing x 0.020..0.260, |y| 0.200..0.375; interface x = 0.880
 Z1_MAIN = dict(x=(0.040, 0.250), hw=0.350, z=(0.022, 0.070), wall=0.008)
 Z1A_TRAVEL = 0.042
-NOSE_ST = [(0.0, 0.040, 0.048, 0.098), (0.300, 0.105, 0.055, 0.150), (0.880, 0.145, 0.020, 0.185)]      # (x, half width, z bottom, z top): the instruction's three sections; the bottom at x 0.880 is mine (v8's 0.020)
-Z1B_X = (0.075, 0.300)                    # T-038: the flap sits at the nose tip, x 0.075..0.300 (the tray; the flap itself stops 3 mm short of the tray rear wall)
-Z1B_SIDE = 0.008                          # the flap half width is the nose half width at that x minus 0.008 (the instruction), minus another 0.5 mm of slit
-Z1B_THICK = 0.010
-Z1B_REAR_GAP = 0.003                      # r1 lesson: the top rear corner swings back by thickness x sin(angle) when the flap turns; 3 mm instead of 0.5 mm
-Z1B_FRONT_GAP = 0.005                     # the front lower corner is 39 mm below the axis (the nose back rises) and swings FORWARD by about 3 mm when the flap turns: 5 mm instead of 0.5 mm (found by the scan of the turn)
-Z1B_BOTTOM_GAP = 0.0006                   # the tray floor is a 9.7 degree slope: a vertical gap of 0.5 mm is only 0.493 mm measured normal to it; 0.6 mm vertical gives 0.59 mm
-Z1B_SLIT = 0.0015                         # side slit: the side strips are oblique (the nose half width grows 0.217 m per m of x), the turn moves the flap along x and so sideways relative to them: 1.5 mm instead of 0.5 mm
-Z1B_FRONT_RISE = 0.038                    # the front edge goes up by 0.038
-Z1_WING_IN = 0.082                        # inner end of the Z1A plates (unchanged)
+NOSE_ST = [(0.0, 0.040, 0.048, 0.098), (0.300, 0.105, 0.055, 0.150), (0.880, 0.145, 0.020, 0.185)]      # (x, half width, z bottom, z top)
+Z1B_X = (0.075, 0.300)                    # the tray x 0.075..0.300 (the flap stops 3 mm short of the tray rear wall)
+Z1B_SIDE = 0.008                          # the tray side strips are 0.008 wide (their inner edge is the nose half width - 0.008)
+Z1B_THICK = 0.010                         # tray depth below the nose back
+Z1B_REAR_GAP = 0.003
+Z1B_FRONT_GAP = 0.005
+Z1B_BOTTOM_GAP = 0.0021                   # step 2: 0.6 -> 2.1 mm vertical (the tray floor is a 9.7 degree slope: 2.1 mm vertical = 2.07 mm normal; the plate is 0.010 - 0.0021 = 0.0079 thick)
+Z1B_SLIT = 0.008                          # step 2: side slit 1.5 -> 8 mm
+Z1B_FRONT_RISE = 0.038                    # the front edge goes up by 0.038 (unchanged)
+Z1B_AXIS_DZ = 0.0006                      # the axis line is the v9 line: nose top at the rear edge - 0.010 + 0.0006 (unchanged: 'the axis stays')
+Z1B_BEVEL = Z1B_THICK - Z1B_BOTTOM_GAP    # the 45 degree front bevel runs over the whole plate thickness: 8.0 mm in x and 8.0 mm in z (slant length 11.3 mm; the instruction's 12 mm does not fit a 8 mm plate)
+Z1B_LIP = dict(x0=0.285, t=0.0015)        # the lip of the fixed nose back over the flap's rear tongue: x 0.285..0.300, 1.5 mm thick, flush with the nose back
+Z1B_TONGUE = dict(step_x=0.281, dip=0.0055)   # the flap's rear tongue (x 0.281..0.297) is 5.5 mm lower than the nose back: it slides under the lip
+Z1_WING_IN = 0.082
 
 
 def nose_top(x):
@@ -91,12 +95,37 @@ def nose_hw(x):
     return ha + (hb - ha) * x / (xb - xa) if x <= xb else hb + (hc - hb) * (x - xb) / (xc - xb)
 
 
+def flap_hw(x):
+    return nose_hw(x) - Z1B_SIDE - Z1B_SLIT
+
+
 def z1b_geometry():
-    """the flap: x from the tray front + 5 mm to the tray rear wall - 3 mm; half width at each end = nose half width - 0.008 - 0.0015; top = the nose top, thickness 0.010 less 0.5 mm of air over the tray floor"""
+    """x0, x1 (front top edge, rear edge), half width at both, nose top at both"""
     x0, x1 = Z1B_X[0] + Z1B_FRONT_GAP, Z1B_X[1] - Z1B_REAR_GAP
-    hw0, hw1 = nose_hw(x0) - Z1B_SIDE - Z1B_SLIT, nose_hw(x1) - Z1B_SIDE - Z1B_SLIT
-    t0, t1 = nose_top(x0), nose_top(x1)
-    return x0, x1, hw0, hw1, t0, t1
+    return x0, x1, flap_hw(x0), flap_hw(x1), nose_top(x0), nose_top(x1)
+
+
+def z1b_mesh():
+    """the flap: a plate 8.0 mm thick parallel to the nose back (plan view a trapezoid, half width = nose half width - 0.016).  The front face is a 45 degree bevel: the top front edge at x0 = 0.080,
+    the bottom front edge at x0 + 0.008.  Behind x 0.281 the plate is a tongue 2.5 mm thick (its top 5.5 mm under the nose back) that runs under the lip of the fixed nose back."""
+    x0, x1, _, _, _, _ = z1b_geometry()
+    t = Z1B_BEVEL
+    xs = Z1B_TONGUE['step_x']
+
+    def zt(x):
+        return nose_top(x)
+
+    def zb(x):
+        return nose_top(x) - Z1B_THICK + Z1B_BOTTOM_GAP
+    front = [(x0 + t, -flap_hw(x0 + t), zb(x0 + t)), (x0 + t, flap_hw(x0 + t), zb(x0 + t)), (x0, flap_hw(x0), zt(x0)), (x0, -flap_hw(x0), zt(x0))]
+
+    def sec(x, top):
+        h = flap_hw(x)
+        return [(x, -h, zb(x)), (x, h, zb(x)), (x, h, top), (x, -h, top)]
+    main = ST.loft3d([front, sec(xs, zt(xs))])
+    dip = Z1B_TONGUE['dip']
+    tongue = ST.loft3d([sec(xs - 0.001, zt(xs - 0.001) - dip), sec(x1, zt(x1) - dip)])
+    return F.merge([main, tongue])
 
 
 def build_z1():
@@ -112,7 +141,6 @@ def build_z1():
         f = (x - xb) / (xc - xb)
         return (x, hb + (hc - hb) * f, bb + (bc - bb) * f, tb + (tc - tb) * f)
     zx = Z1B_X
-    # the nose: loft up to the tray, the tray (a lowered loft + two side strips whose inner edges follow the flap sides, 0.5 mm clear), and the loft behind it: continuous from x 0.300 to the tub
     blocks_nose += loft_rect([sec(0.0), sec(zx[0])])
     lowered = [(x, hw, zb, zt - Z1B_THICK) for (x, hw, zb, zt) in (sec(zx[0]), sec(zx[1]))]
     blocks_nose += loft_rect(lowered)
@@ -120,14 +148,14 @@ def build_z1():
     for sd in (1, -1):
         blocks_nose.append(strip2(zx[0], zx[1], nose_hw(zx[0]) - Z1B_SIDE, nose_hw(zx[1]) - Z1B_SIDE, nose_hw(zx[0]), nose_hw(zx[1]), sd, nose_top(zx[0]), nose_top(zx[1])))
     blocks_nose += loft_rect([sec(zx[1]), sec(0.880)])
-    parts.append(Part('Z1_FIXED', 'Z1', blocks(*blocks_nose, *main_wing_box()), mat='fixed'))
-    # Z1B: a trapezoid plate (plan view), parallel to the nose back (sloped), thickness 0.010 less 0.5 mm over the tray floor; turns about its rear-edge bottom line by the angle that lifts the front edge by 0.038
-    za0, za1 = t0 - Z1B_THICK + Z1B_BOTTOM_GAP, t1 - Z1B_THICK + Z1B_BOTTOM_GAP
-    flap = wedge_plate_trap(x0, x1, hw0, hw1, za0, t0, za1, t1)
+    # the lip: from x 0.285 into the rear wall (x 0.301), 1.5 mm thick under the nose back line, as wide as the tray (1 mm into the side strips)
+    lx0, lx1 = Z1B_LIP['x0'], zx[1] + 0.001
+    lip = wedge_plate_trap(lx0, lx1, nose_hw(lx0) - Z1B_SIDE + 0.001, nose_hw(lx1) - Z1B_SIDE + 0.001, nose_top(lx0) - Z1B_LIP['t'], nose_top(lx0), nose_top(lx1) - Z1B_LIP['t'], nose_top(lx1))
+    parts.append(Part('Z1_FIXED', 'Z1', blocks(*blocks_nose, lip, *main_wing_box()), mat='fixed'))
     ang = math.asin(Z1B_FRONT_RISE / (x1 - x0))
-    parts.append(Part('Z1B', 'Z1', blocks(flap), fixed=False, kind='rotate', axis_point=(x1, 0.0, za1), axis_dir=(0, 1, 0), angle=ang, dur=0.14, mat='moving',
-                      note='the plate turns about its rear-edge transverse axis (x 0.297); the front edge lies in front of the axis (x < axis), so a positive angle about +y lifts it; the angle is asin(0.038 / chord)'))
-    # Z1A_L / Z1A_R: unchanged from r1
+    zax = t1 - Z1B_THICK + Z1B_AXIS_DZ
+    parts.append(Part('Z1B', 'Z1', blocks(z1b_mesh()), fixed=False, kind='rotate', axis_point=(x1, 0.0, zax), axis_dir=(0, 1, 0), angle=ang, dur=0.14, mat='moving',
+                      note='the plate turns about its rear-edge transverse axis (x 0.297, the v9 line); the front edge lies in front of the axis, so a positive angle about +y lifts it; the angle is asin(0.038 / chord)'))
     wx0, wx1 = 0.095, 0.155
     for sd, side in ((1, 'L'), (-1, 'R')):
         def Y(a, b, sd=sd):
@@ -438,8 +466,12 @@ HALO_Z_STOWED = (0.273, 0.285)
 INNER_WALL = dict(y=(0.120, 0.121), x=(1.080, 1.540))
 INNER_WALL_TOP = 0.262                   # the instruction gives 0.248.  The cheek's lower edge at the rear end (x 1.540) rises 0.040 to z 0.2467 when the hood is up: with 0.248 the cheek would stay only 1.3 mm in the slot there; 0.262 keeps 15 mm
 HOOD_HEM = 0.008                         # the lower edge of the cheeks carries a 0.008 high hem (a stiffening strip, same |y| as the cheek)
-RAMP = dict(x=(0.940, 1.055), hw=0.100, z0=0.200, top=0.250)     # T-038: the cockpit front ramp (fixed)
+RAMP = dict(x=(0.900, 1.055), hw=0.100, z0=0.200, top=0.266, segs=8)      # step 2: the cockpit front ramp: ONE smooth curve z(u) = a u + b u^2, u = x - 0.900, 0.200 at x 0.900 to 0.266 at x 1.055, slope 11 degrees at the start and 35 degrees at the end
+RAMP_A = math.tan(math.radians(11.0))
+RAMP_B = ((0.266 - 0.200) - RAMP_A * 0.155) / 0.155 ** 2     # the quadratic term that makes the end height exactly 0.266 (the end slope then follows: a + 2 b L)
+HEADREST = dict(x=(1.548, 1.560), hw=0.114, z=(0.206, 0.280))                # step 2: the head-rest wall (fixed), stands on the rear rim strip of the cockpit, between the cheeks (|y| <= 0.114: the inner edge of the rim is 0.114)
 # the intake tower Z4B (r1): its own part, no parent.  x 1.582..1.658, |y| <= 0.060; stowed z 0.135..0.2655 (the lower part in the well), slides +z 0.090, deployed top 0.3555
+FINX, FINZ0, FINTOP, FINT = (1.658 - 0.001, 1.900), 0.1655, (0.2655, 0.1755), 0.008     # the fin overlaps the tower rear wall by 1 mm (one rigid piece)
 TOWER = dict(x=(1.582, 1.658), hw=0.060, z0=0.125, top=0.2655, mouth_depth=0.010)      # T-038: lower end 0.135 -> 0.125 (well floor 0.130 -> 0.120)
 
 
@@ -458,12 +490,16 @@ def build_z4():
     iw = INNER_WALL
     inner = [bx(*iw['x'], iw['y'][0], iw['y'][1], Z4_BASE, INNER_WALL_TOP), bx(*iw['x'], -iw['y'][1], -iw['y'][0], Z4_BASE, INNER_WALL_TOP)]
     # T-038: the cockpit front ramp (fixed): x 0.940..1.055, |y| <= 0.100, bottom 0.200 (it stands on the tub top), the top rising straight from 0.200 to 0.250; 2 mm in front of the halo front sleeve (x 1.057)
-    ramp = side_plate([(RAMP['x'][0], RAMP['z0']), (RAMP['x'][1], RAMP['z0']), (RAMP['x'][1], RAMP['top'])], -RAMP['hw'], RAMP['hw'])
-    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves, *skirts, *inner, ramp), mat='fixed'))
+    rx0, rx1 = RAMP['x']
+    arc = [(rx0 + (rx1 - rx0) * k / RAMP['segs'], RAMP['z0'] + RAMP_A * (rx1 - rx0) * k / RAMP['segs'] + RAMP_B * ((rx1 - rx0) * k / RAMP['segs']) ** 2) for k in range(RAMP['segs'] + 1)]
+    ramp = side_plate([(rx0, RAMP['z0']), (rx1, RAMP['z0'])] + arc[::-1], -RAMP['hw'], RAMP['hw'])
+    hr = HEADREST
+    headrest = bx(hr['x'][0], hr['x'][1], -hr['hw'], hr['hw'], hr['z'][0], hr['z'][1])
+    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves, *skirts, *inner, ramp, headrest), mat='fixed'))
     hx0, hx1 = HOOD_X
     cheeks = sym(hx0, hx1, HOOD_SIDE_Y[0], HOOD_SIDE_Y[1], Z4_BASE, HOOD_TOP)
     hems = sym(hx0, hx1, HOOD_SIDE_Y[0], HOOD_SIDE_Y[1], Z4_BASE, Z4_BASE + HOOD_HEM)        # the hem is inside the cheek's volume: it is the cheek's lower 0.008; kept as its own block so the receipt can name it
-    fair_top = bx(1.440, 1.540, -0.119, 0.119, HOOD_TOP - 0.012, HOOD_TOP)                   # v8: |y| <= 0.125; narrowed to 0.119 so that it clears the inner wall (|y| 0.120)
+    fair_top = side_plate([(1.440, HOOD_TOP - 0.012), (1.540, HOOD_TOP - 0.012 + 0.020), (1.540, HOOD_TOP + 0.020), (1.440, HOOD_TOP)], -0.119, 0.119)      # step 2: the top face rises straight from 0.268 at x 1.440 to 0.288 at x 1.540 (the thickness 0.012 stays)
     parts.append(Part('Z4A', 'Z4', blocks(*cheeks, *hems, fair_top), fixed=False, kind='rotate', axis_point=Z4A_AXIS_POINT, axis_dir=(0, 1, 0), angle=-Z4A_ANGLE, dur=0.18, mat='moving',
                       note='rotation about +y by a negative angle lifts the rear end (x > axis) in this right-handed design frame; verified in pose_check'))
     t = TOWER
@@ -472,7 +508,9 @@ def build_z4():
             bx(xa, xa + t['mouth_depth'], t['hw'] - 0.012, t['hw'], t['z0'], t['top']), bx(xa, xa + t['mouth_depth'], -t['hw'], -t['hw'] + 0.012, t['z0'], t['top']),      # side lips of the mouth
             bx(xa, xa + t['mouth_depth'], -t['hw'] + 0.012, t['hw'] - 0.012, t['z0'], t['z0'] + 0.020),                      # lower lip (in the well)
             bx(xa, xa + t['mouth_depth'], -t['hw'] + 0.012, t['hw'] - 0.012, t['top'] - 0.020, t['top'])]                      # upper lip
-    parts.append(Part('Z4B', 'Z4', blocks(*body), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z4B_TRAVEL, dur=0.18, mat='moving'))
+    # step 2: the shark fin, part of the tower (rides with it): thickness 0.008 (|y| <= 0.004), x 1.658..1.900; the top line falls straight from 0.2655 at x 1.658 to 0.1755 at x 1.900, the bottom is flat at 0.1655 (stowed)
+    fin = side_plate([(FINX[0], FINZ0), (FINX[1], FINZ0), (FINX[1], FINTOP[1]), (FINX[0], FINTOP[0])], -FINT / 2, FINT / 2)
+    parts.append(Part('Z4B', 'Z4', blocks(*body, fin), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z4B_TRAVEL, dur=0.18, mat='moving'))
     zr0, zr1 = HALO_Z_STOWED
     pts = [(1.067, 0.0), (1.350, 0.108), (1.350, -0.108)]
     ring = []
@@ -506,69 +544,136 @@ def bar_between(p, q, w):
     return m
 
 
-# ---------------------------------------------------------------- Z5  tail and rear wing   (T-037r1 rebuilt; T-038 step 1: wing 0.700 wide, swept blade struts, the dark slot)
-# zone box x 1.700..2.115, |y| <= 0.370, z 0.020..0.356; interface x = 1.700
+# ---------------------------------------------------------------- Z5  tail and rear wing   (T-038 step 2: narrow raised slot with chamfers, R 0.030 diffuser edge, blades |y| 0.075 swept 35 degrees, the ridge and the fin slot)
+# zone box x 1.660..2.115, |y| <= 0.370, z 0.020..0.356; interface x = 1.700 (the ridge starts at 1.662)
 Z5A_TRAVEL = 0.062
 SHELL_ST = [(1.700, 0.190, 0.050), (1.880, 0.1765, 0.050), (1.900, 0.175, 0.0592), (2.000, 0.1578, 0.105), (2.045, 0.150, 0.105)]     # (x, half width, bottom z); top z 0.150
 SHELL_TOP = 0.150
+SHELL_R = 0.030                           # step 2: the bottom line (flat, up-slope, flat) gets R 0.030 arcs at both bends (x 1.880 and x 2.000)
+SHELL_ARC_SEGS = 5
 SPINE = dict(x=(1.700, 1.935), hw=0.090, z=(0.150, 0.235))
+RIDGE = dict(x=(1.662, 1.937), z=(0.235, 0.262), hw_lo=0.090, hw_hi=0.045)       # step 2: the dorsal ridge, a trapezoid section; its rear end lies 2 mm inside the wing base (x 1.935)
+FIN_SLOT = P.FIN_SLOT                     # |y| <= 0.006, x 1.656..1.904, floor z 0.160: cut through the tub top, the platform, the middle spine and the ridge
 DECK = dict(x=(1.925, 2.115), hw=0.265, z=(0.150, 0.176))
 BASE = dict(x=(1.935, 2.055), hw=0.090, z=(0.176, 0.262))
-SLOT = dict(x=(2.000, 2.115), hw=0.030, z=(0.150, 0.262))            # the dark slot (fixed): cut through the rear of the deck and of the wing base, its floor face is x 2.000
-WELL_FLOOR_Z = 0.180                      # the blade wells in the wing base: floor 4 mm above the base bottom
-BLADE_Y, BLADE_T, BLADE_CHORD, BLADE_SWEEP = 0.060, 0.012, 0.030, math.radians(20.0)      # blade centre |y| 0.060, thickness (y) 0.012, chord (x) 0.030, sweep 20 degrees (the upper end further back)
-BLADE_X0 = 1.975                          # the lower end spans x 1.975..2.005
-BLADE_Z = (0.1845, 0.2645)                # stowed: lower end / upper end (vertical height 0.080)
-BLADE_SHIFT = (BLADE_Z[1] - BLADE_Z[0]) * math.tan(BLADE_SWEEP)       # the upper end lies this far further back (29.1 mm)
-WELL_X = (BLADE_X0 - 0.002, BLADE_X0 + BLADE_CHORD + (BASE['z'][1] - BLADE_Z[0]) * math.tan(BLADE_SWEEP) + 0.002)     # the well follows the swept range of the blade inside the base (2 mm clear on both sides)
+SLOT = dict(x=(2.000, 2.115), hw=0.024, z=(0.170, 0.262), chamfer=0.008)         # step 2: 0.030 -> 0.024 wide, floor 0.150 -> 0.170 (the deck underneath stays); the four edges of the notch in the wing base get 8 mm x 45 degrees
+WELL_FLOOR_Z = 0.180
+BLADE_Y, BLADE_T, BLADE_CHORD, BLADE_SWEEP = 0.075, 0.012, 0.030, math.radians(35.0)      # step 2: centre |y| 0.060 -> 0.075, sweep 20 -> 35 degrees
+BLADE_X0 = 1.955                          # the lower end spans x 1.955..1.985 (v9 1.975..2.005)
+BLADE_Z = (0.1845, 0.2645)                # unchanged: vertical length 0.080
+BLADE_SHIFT = (BLADE_Z[1] - BLADE_Z[0]) * math.tan(BLADE_SWEEP)       # the upper end lies this far further back (56.0 mm)
+WELL_X = (BLADE_X0 - 0.002, BLADE_X0 + BLADE_CHORD + (BASE['z'][1] - BLADE_Z[0]) * math.tan(BLADE_SWEEP) + 0.002)
 WELL_HALF_Y = BLADE_T / 2 + 0.002
-WING = dict(x=(1.945, 2.045), hw=0.350, z=(0.2625, 0.288))        # r1: the wing bottom is 0.5 mm above the base top 0.262; T-038: 0.620 -> 0.700 wide
-PLATE = dict(x=(1.930, 2.060), y=(0.351, 0.363), z=(0.216, 0.288))      # T-038: end plates |y| 0.351..0.363
-FIN_X = (1.975, 2.045)                    # the fins x 1.975..2.045
+WING = dict(x=(1.945, 2.045), hw=0.350, z=(0.2625, 0.288))
+PLATE = dict(x=(1.930, 2.060), y=(0.351, 0.363), z=(0.216, 0.288))
+FIN_X = (1.975, 2.045)
 FIN_T = 0.004
-FIN_Z = (0.0245, 0.0285)                  # in the groove (floor z 0.024), 0.5 mm over its floor, top 1.5 mm under the floor top 0.030
+FIN_Z = (0.0245, 0.0285)
 Z5B_AXIS = (2.045, 0.0, 0.030)
 FIN_Y = (-0.100, 0.0, 0.100)
 FIN_W = 0.060
 
 
 def blade(sd):
-    """one swept blade strut: a parallelogram in (x, z) (chord 0.030 along x, the upper end 29.1 mm further back), extruded 0.012 in y at |y| 0.060"""
+    """one swept blade strut: a parallelogram in (x, z) (chord 0.030 along x, the upper end 56.0 mm further back), extruded 0.012 in y at |y| 0.075"""
     z0, z1 = BLADE_Z
     poly = [(BLADE_X0, z0), (BLADE_X0 + BLADE_CHORD, z0), (BLADE_X0 + BLADE_CHORD + BLADE_SHIFT, z1), (BLADE_X0 + BLADE_SHIFT, z1)]
     ya, yb = BLADE_Y - BLADE_T / 2, BLADE_Y + BLADE_T / 2
     return side_plate(poly, *((ya, yb) if sd > 0 else (-yb, -ya)))
 
 
+def _fillet(p0, c, p2, r, n):
+    """the arc of radius r that joins the straight lines p0-c and c-p2 (2D points), as n+1 points from the tangent point on p0-c to the one on c-p2"""
+    p0, c, p2 = np.asarray(p0, float), np.asarray(c, float), np.asarray(p2, float)
+    d1 = (c - p0) / np.linalg.norm(c - p0)
+    d2 = (p2 - c) / np.linalg.norm(p2 - c)
+    turn = math.acos(max(-1.0, min(1.0, float(d1 @ d2))))
+    t = r * math.tan(turn / 2)
+    a, b = c - d1 * t, c + d2 * t
+    sgn = 1.0 if (d1[0] * d2[1] - d1[1] * d2[0]) > 0 else -1.0
+    nrm = np.array([-d1[1], d1[0]]) * sgn
+    o = a + nrm * r
+    a0 = math.atan2(*(a - o)[::-1])
+    out = []
+    for k in range(n + 1):
+        ang = a0 + sgn * turn * k / n
+        out.append(o + r * np.array([math.cos(ang), math.sin(ang)]))
+    return out
+
+
+def shell_bottom_profile():
+    """(x, bottom z) polyline of the tail shell with the R 0.030 arcs: flat 0.050 to x 1.880, the up-slope to (2.000, 0.105), flat to 2.045"""
+    pts = [(1.700, 0.050), (1.880, 0.050), (2.000, 0.105), (2.045, 0.105)]
+    out = [pts[0]]
+    for k in (1, 2):
+        out += [tuple(p) for p in _fillet(pts[k - 1], pts[k], pts[k + 1], SHELL_R, SHELL_ARC_SEGS)]
+    out.append(pts[-1])
+    return out
+
+
+def shell_hw(x):
+    xs = [s[0] for s in SHELL_ST]
+    return float(np.interp(x, xs, [s[1] for s in SHELL_ST]))
+
+
+def tail_shell_stations():
+    return [(x, shell_hw(x), zb, SHELL_TOP) for (x, zb) in shell_bottom_profile()]
+
+
 def build_z5():
     parts = []
-    # the tail shell: a loft through the stations, bottom rising from x 1.880 to 0.105 at x 2.000 (the diffuser mouth), top 0.150
-    shell = loft_rect([(x, hw, zb, SHELL_TOP) for (x, hw, zb) in SHELL_ST])
-    spine = bx(*SPINE['x'], -SPINE['hw'], SPINE['hw'], *SPINE['z'])
+    shell = loft_rect(tail_shell_stations())
     sx0, sx1 = SLOT['x']
     sh = SLOT['hw']
+    ch = SLOT['chamfer']
+    fs = FIN_SLOT
+    spx0, spx1 = SPINE['x']
+    sph = SPINE['hw']
+    spz0, spz1 = SPINE['z']
+    # the middle spine x 1.700..1.935, cut by the fin slot |y| <= 0.006 (x up to 1.904, floor 0.160)
+    spine = [bx(spx0, spx1, fs['hw'], sph, spz0, spz1), bx(spx0, spx1, -sph, -fs['hw'], spz0, spz1), bx(spx0, fs['x'][1], -fs['hw'], fs['hw'], spz0, fs['floor']), bx(fs['x'][1], spx1, -fs['hw'], fs['hw'], spz0, spz1)]
+    # the ridge: a trapezoid section along x; two halves where the fin slot is, one piece behind it
+    rx0, rx1 = RIDGE['x']
+    rz0, rz1 = RIDGE['z']
+    lo, hi = RIDGE['hw_lo'], RIDGE['hw_hi']
+    half_r = [(fs['hw'], rz0), (lo, rz0), (hi, rz1), (fs['hw'], rz1)]
+    half_l = [(-fs['hw'], rz0), (-fs['hw'], rz1), (-hi, rz1), (-lo, rz0)]
+    full = [(-lo, rz0), (lo, rz0), (hi, rz1), (-hi, rz1)]
+    ridge = [ST.loft3d([[(x, y, z) for (y, z) in half_r] for x in (rx0, fs['x'][1])]), ST.loft3d([[(x, y, z) for (y, z) in half_l] for x in (rx0, fs['x'][1])]),
+             ST.loft3d([[(x, y, z) for (y, z) in full] for x in (fs['x'][1], rx1)])]
     dx0, dx1 = DECK['x']
     dh = DECK['hw']
-    # the deck: whole in front of the slot (x < 2.000), and in two halves behind it (|y| 0.030..0.265); the slot floor face is x 2.000
-    # (the part in front of the slot is cut at |y| 0.030 too, so that the slot floor face x 2.000 is a face of its own: it gets the third grey)
-    deck = [bx(dx0, sx0, -sh, sh, *DECK['z']), bx(dx0, sx0, sh, dh, *DECK['z']), bx(dx0, sx0, -dh, -sh, *DECK['z']), bx(sx0, dx1, sh, dh, *DECK['z']), bx(sx0, dx1, -dh, -sh, *DECK['z'])]
-    # the wing base x 1.935..2.055, |y| <= 0.090, z 0.176..0.262 with two blade wells: built as boxes round the wells; the slot cuts away |y| <= 0.030 behind x 2.000 (the wells at |y| 0.052..0.068 are not touched)
+    dz0, dz1 = DECK['z']
+    zs = SLOT['z'][0]                                          # 0.170: the slot floor in the deck
+    # the deck: in front of the slot a centre piece (|y| <= 0.024) in two stacked boxes (so that the part of the slot back wall in the deck is a face of its own), the two sides full; behind x 2.000 the centre is only z 0.150..0.170
+    deck = [bx(dx0, sx0, -sh, sh, dz0, zs), bx(dx0, sx0, -sh, sh, zs, dz1),
+            bx(dx0, sx0, sh, dh, dz0, dz1), bx(dx0, sx0, -dh, -sh, dz0, dz1),
+            bx(sx0, dx1, -sh, sh, dz0, zs),
+            bx(sx0, dx1, sh, dh, dz0, zs), bx(sx0, dx1, sh, dh, zs, dz1), bx(sx0, dx1, -dh, -sh, dz0, zs), bx(sx0, dx1, -dh, -sh, zs, dz1)]
+    # the wing base x 1.935..2.055, |y| <= 0.090, z 0.176..0.262: centre rib in front of the slot, the strips between the slot and the blade wells (behind x 2.000 a loft with the four chamfered edges), wells, outer ribs
     bx0, bx1 = BASE['x']
     bz0, bz1 = BASE['z']
-    wy0, wy1 = BLADE_Y - WELL_HALF_Y, BLADE_Y + WELL_HALF_Y          # 0.052 .. 0.068
+    wy0, wy1 = BLADE_Y - WELL_HALF_Y, BLADE_Y + WELL_HALF_Y
     wx0, wx1 = WELL_X
-    base = [bx(bx0, sx0, -sh, sh, bz0, bz1), bx(bx0, sx0, sh, wy0, bz0, bz1), bx(bx0, sx0, -wy0, -sh, bz0, bz1), bx(sx0, bx1, sh, wy0, bz0, bz1), bx(sx0, bx1, -wy0, -sh, bz0, bz1),         # centre rib: in front of the slot (cut at |y| 0.030 for the slot floor face) and two strips behind it
-            bx(bx0, bx1, wy1, BASE['hw'], bz0, bz1), bx(bx0, bx1, -BASE['hw'], -wy1, bz0, bz1),                           # outer ribs
-            bx(bx0, wx0, wy0, wy1, bz0, bz1), bx(wx1, bx1, wy0, wy1, bz0, bz1),                                          # front / back of the +y well
-            bx(bx0, wx0, -wy1, -wy0, bz0, bz1), bx(wx1, bx1, -wy1, -wy0, bz0, bz1),                                      # front / back of the -y well
-            bx(wx0, wx1, wy0, wy1, bz0, WELL_FLOOR_Z), bx(wx0, wx1, -wy1, -wy0, bz0, WELL_FLOOR_Z)]                      # well floors
-    parts.append(Part('Z5_FIXED', 'Z5', blocks(*shell, spine, *deck, *base), mat='fixed'))
-    # Z5A rear wing: one wing plate 0.700 wide, two end plates, two swept blades, one rigid piece
+    base = [bx(bx0, sx0, -sh, sh, bz0, bz1),
+            bx(bx0, sx0, sh, wy0, bz0, bz1), bx(bx0, sx0, -wy0, -sh, bz0, bz1),
+            bx(bx0, bx1, wy1, BASE['hw'], bz0, bz1), bx(bx0, bx1, -BASE['hw'], -wy1, bz0, bz1),
+            bx(bx0, wx0, wy0, wy1, bz0, bz1), bx(wx1, bx1, wy0, wy1, bz0, bz1), bx(bx0, wx0, -wy1, -wy0, bz0, bz1), bx(wx1, bx1, -wy1, -wy0, bz0, bz1),
+            bx(wx0, wx1, wy0, wy1, bz0, WELL_FLOOR_Z), bx(wx0, wx1, -wy1, -wy0, bz0, WELL_FLOOR_Z)]
+    # the strip between the slot and the well behind x 2.000: the slot side moves out by 8 mm over the last 8 mm (x 2.047..2.055: the vertical edge), the top edge is cut 8 x 45 degrees
+    xa, xb = sx0, bx1 - ch
+
+    def prof(shift):
+        a = sh + shift
+        return [(a, bz0), (wy0, bz0), (wy0, bz1), (a + ch, bz1), (a, bz1 - ch)]
+    for sd in (1, -1):
+        loops = [[(x, sd * y, z) for (y, z) in prof(sf)] for x, sf in ((xa, 0.0), (xb, 0.0), (bx1, ch))]
+        base.append(ST.loft3d(loops))
+    parts.append(Part('Z5_FIXED', 'Z5', blocks(*shell, *spine, *ridge, *deck, *base), mat='fixed'))
     wing = bx(*WING['x'], -WING['hw'], WING['hw'], *WING['z'])
     plates = [bx(*PLATE['x'], PLATE['y'][0], PLATE['y'][1], *PLATE['z']), bx(*PLATE['x'], -PLATE['y'][1], -PLATE['y'][0], *PLATE['z'])]
     blades = [blade(1), blade(-1)]
     parts.append(Part('Z5A', 'Z5', blocks(wing, *plates, *blades), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z5A_TRAVEL, dur=0.10, mat='moving'))
-    # Z5B diffuser fins (unchanged from r1)
     fins = [bx(FIN_X[0], FIN_X[1], cy - FIN_W / 2, cy + FIN_W / 2, FIN_Z[0], FIN_Z[1]) for cy in FIN_Y]
     parts.append(Part('Z5B', 'Z5', blocks(*fins), fixed=False, kind='rotate', axis_point=Z5B_AXIS, axis_dir=(0, 1, 0), angle=0.5 * math.pi, dur=0.10, mat='moving',
                       note='flip up 90 degrees about the rear-edge axis x 2.045, z 0.030: the fins lie forward of the axis, so +90 degrees about +y stands them up (z 0.030..0.100); verified numerically in the receipt'))

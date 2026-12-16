@@ -182,7 +182,9 @@ def tub_rear_blocks(x0, x1, hw, z0, z1):
     w = P.WELL
     wx0, wx1 = w['x']
     wh = w['hw']
-    return [box(x0, wx0, -hw, hw, z0, z1), box(wx1, x1, -hw, hw, z0, z1),
+    fs = P.FIN_SLOT                                          # step 2: the slot for the shark fin (|y| <= 0.006, floor 0.160) is cut through the rear block behind the well
+    return [box(x0, wx0, -hw, hw, z0, z1),
+            box(wx1, x1, fs['hw'], hw, z0, z1), box(wx1, x1, -hw, -fs['hw'], z0, z1), box(wx1, x1, -fs['hw'], fs['hw'], z0, fs['floor']),
             box(wx0, wx1, wh, hw, z0, z1), box(wx0, wx1, -hw, -wh, z0, z1),
             box(wx0, wx1, -wh, wh, z0, w['floor'])]
 
@@ -195,7 +197,8 @@ def rear_platform_blocks():
     z0, z1 = P.MONO['z'][1], pl['top']
     wx0, wx1 = w['x']
     wh = w['hw']
-    return [box(x0, wx0, -hw, hw, z0, z1), box(wx1, x1, -hw, hw, z0, z1), box(wx0, wx1, wh, hw, z0, z1), box(wx0, wx1, -hw, -wh, z0, z1)]
+    fs = P.FIN_SLOT                                          # step 2: the same slot through the platform (the platform bottom 0.200 is above the slot floor 0.160: the slot goes through, the tub top below it has it too)
+    return [box(x0, wx0, -hw, hw, z0, z1), box(wx1, x1, fs['hw'], hw, z0, z1), box(wx1, x1, -hw, -fs['hw'], z0, z1), box(wx0, wx1, wh, hw, z0, z1), box(wx0, wx1, -hw, -wh, z0, z1)]
 
 
 def monocoque_shell():
@@ -294,12 +297,15 @@ def recess_mask(name, mesh):
     flat_x = lambda x0: (np.abs(x - x0) < tol).all(axis=1)
     flat_y = lambda y0: (np.abs(y - y0) < tol).all(axis=1)
     if name == 'Z5_FIXED':
-        slot_floor = flat_x(2.000) & (np.abs(y) <= 0.030 + tol).all(axis=1) & (z >= 0.150 - tol).all(axis=1) & (z <= 0.262 + tol).all(axis=1) & (nrm[:, 0] > 0)
-        in_x = (x >= 2.000 - tol).all(axis=1) & (x <= 2.115 + tol).all(axis=1) & (z >= 0.150 - tol).all(axis=1) & (z <= 0.262 + tol).all(axis=1)
-        side_pos = flat_y(0.030) & in_x & (nrm[:, 1] < 0)             # the face at y = +0.030 that looks into the slot has its normal towards -y
-        side_neg = flat_y(-0.030) & in_x & (nrm[:, 1] > 0)
+        sh_, z0_, z1_ = 0.024, 0.170, 0.262                                     # step 2: the slot is |y| <= 0.024, z 0.170..0.262 (v9 0.030, 0.150..0.262)
+        zin = (z >= z0_ - tol).all(axis=1) & (z <= z1_ + tol).all(axis=1)
+        slot_floor = flat_x(2.000) & (np.abs(y) <= sh_ + tol).all(axis=1) & zin & (nrm[:, 0] > 0)
+        in_x = (x >= 2.000 - tol).all(axis=1) & (x <= 2.115 + tol).all(axis=1) & zin
+        side_pos = flat_y(sh_) & in_x & (nrm[:, 1] < 0)                          # the face at y = +0.024 that looks into the slot has its normal towards -y
+        side_neg = flat_y(-sh_) & in_x & (nrm[:, 1] > 0)
+        slot_bottom = (np.abs(z - z0_) < tol).all(axis=1) & in_x & (np.abs(y) <= sh_ + tol).all(axis=1) & (nrm[:, 2] > 0)
         shell_rear = flat_x(2.045) & (np.abs(y) <= 0.150 + tol).all(axis=1) & (z >= 0.105 - tol).all(axis=1) & (z <= 0.150 + tol).all(axis=1) & (nrm[:, 0] > 0)
-        out = slot_floor | side_pos | side_neg | shell_rear
+        out = slot_floor | side_pos | side_neg | slot_bottom | shell_rear
     elif name.startswith('Z3A'):
         out = flat_x(1.628) & (nrm[:, 0] > 0)           # step 2: the rear bulkhead of the pod shell, its face looking backwards
     else:
