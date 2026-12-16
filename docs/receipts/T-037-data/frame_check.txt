@@ -19,11 +19,11 @@ PASS susp_RL_0        closed (0 boundary, 0 non-manifold edges), positive volume
 PASS susp_RL_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
 PASS susp_RR_0        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
 PASS susp_RR_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
-PASS WHEEL_FL         closed (0 boundary, 0 non-manifold edges), positive volume  224 triangles, volume 0.006174
-PASS WHEEL_FR         closed (0 boundary, 0 non-manifold edges), positive volume  224 triangles, volume 0.006174
-PASS WHEEL_RL         closed (0 boundary, 0 non-manifold edges), positive volume  224 triangles, volume 0.006174
-PASS WHEEL_RR         closed (0 boundary, 0 non-manifold edges), positive volume  224 triangles, volume 0.006174
-triangles: frame parts 288 (of which suspension 96), wheels 896, total 1184 (limit for the whole assembled car 8000)
+PASS WHEEL_FL         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_FR         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_RL         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_RR         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+triangles: frame parts 288 (of which suspension 96), wheels 1344, total 1632 (limit for the whole assembled car 8000)
 
 == wheel dimensions read back from the meshes
 PASS WHEEL_FL diameter 0.271, width 0.110, centre height 0.1355  measured diameter 0.271000 width 0.110000 z 0.0000..0.2710
@@ -64,5 +64,5 @@ PASS the four wheels do not touch each other
    susp_RR_1    to WHEEL_RR: 0.00 mm
    rods touch or overlap the tub/floor by design; they are not tested against the keep-out boxes (the instruction asks both that they exist and that nothing enters the keep-out: a rod has to cross it to reach the wheel; decision in the receipt)
 
-exported q18_car_v8_FRAME.obj (288 triangles) and q18_car_v8_WHEELS.obj (896 triangles)
+exported q18_car_v8_FRAME.obj (288 triangles) and q18_car_v8_WHEELS.obj (1344 triangles)
 RESULT: ALL PASS (40 PASS, 0 FAIL)

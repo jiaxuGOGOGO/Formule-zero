@@ -1,0 +1,247 @@
+{
+ "coordinates": "design coordinates: x from the nose tip 0 backwards to the tail 2.115, y half width (left +), z height; car-local X = 1.597 - x",
+ "note": "a child (parent != null) first follows its parent, then performs its own action",
+ "parts": [
+  {
+   "part": "Z1B",
+   "zone": "Z1",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.14,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.032,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z1A",
+   "zone": "Z1",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.14,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.042,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z2A_FL",
+   "zone": "Z2",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.12,
+   "parent": null,
+   "direction": [
+    0,
+    -1,
+    0
+   ],
+   "travel_m": 0.014,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z2A_FR",
+   "zone": "Z2",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.12,
+   "parent": null,
+   "direction": [
+    0,
+    1,
+    0
+   ],
+   "travel_m": 0.014,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z2A_RL",
+   "zone": "Z2",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.12,
+   "parent": null,
+   "direction": [
+    0,
+    -1,
+    0
+   ],
+   "travel_m": 0.014,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z2A_RR",
+   "zone": "Z2",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.12,
+   "parent": null,
+   "direction": [
+    0,
+    1,
+    0
+   ],
+   "travel_m": 0.014,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z3A_L",
+   "zone": "Z3",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.18,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.0545,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z3B_L",
+   "zone": "Z3",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.18,
+   "parent": null,
+   "direction": [
+    1,
+    0,
+    0
+   ],
+   "travel_m": 0.09,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z3A_R",
+   "zone": "Z3",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.18,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.0545,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z3B_R",
+   "zone": "Z3",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.18,
+   "parent": null,
+   "direction": [
+    1,
+    0,
+    0
+   ],
+   "travel_m": 0.09,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z4A",
+   "zone": "Z4",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "rotate",
+   "duration_s": 0.18,
+   "parent": null,
+   "axis_point": [
+    1.06,
+    0.0,
+    0.206
+   ],
+   "axis_direction": [
+    0,
+    1,
+    0
+   ],
+   "angle_rad": -0.083776,
+   "angle_deg": -4.8,
+   "travel_m": null,
+   "deployed": "rotate about the axis through axis_point along axis_direction by angle_rad (right-hand rule, design coordinates)",
+   "note": "rotation about +y by a negative angle lifts the rear end (x > axis) in this right-handed design frame; verified in pose_check"
+  },
+  {
+   "part": "Z4B",
+   "zone": "Z4",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.18,
+   "parent": "Z4A",
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.04,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z4C",
+   "zone": "Z4",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.14,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.045,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z5A",
+   "zone": "Z5",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "slide",
+   "duration_s": 0.1,
+   "parent": null,
+   "direction": [
+    0,
+    0,
+    1
+   ],
+   "travel_m": 0.062,
+   "deployed": "translate by direction x travel (design coordinates)"
+  },
+  {
+   "part": "Z5B",
+   "zone": "Z5",
+   "stowed": "identity (the mesh is built in the stowed pose)",
+   "action": "rotate",
+   "duration_s": 0.1,
+   "parent": null,
+   "axis_point": [
+    2.03,
+    0.0,
+    0.0585
+   ],
+   "axis_direction": [
+    0,
+    1,
+    0
+   ],
+   "angle_rad": -1.570796,
+   "angle_deg": -90.0,
+   "travel_m": null,
+   "deployed": "rotate about the axis through axis_point along axis_direction by angle_rad (right-hand rule, design coordinates)",
+   "note": "flip up 90 degrees: a rotation of -90 degrees about +y stands the fins UP (checked: z 0.0565..0.1305); +90 would turn them down into the floor"
+  }
+ ]
+}

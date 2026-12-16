@@ -124,10 +124,19 @@ SEG = 28                      # radial segments (a grey model; 28 keeps one whee
 SHOULDER = 0.012              # chamfer size on both shoulders (my choice: about a ninth of the tyre width)
 
 
+GROOVE_R, GROOVE_DEPTH = 0.090, 0.034      # a round recess in the OUTER side of every tyre for the rim discs (Z2): radius 0.090 (the rim is r <= 0.088), depth 0.034; added in T-037 item 2, the outside shape of the tyre is unchanged
+
+
 def wheel(cx, cy, cz, segs=SEG):
-    """closed solid: tread cylinder radius WHEEL_R, width TYRE_W (y), both outer edges chamfered by SHOULDER; centre (cx, cy, cz) in design coordinates; axis along y"""
+    """closed solid: tread cylinder radius WHEEL_R, width TYRE_W (y), both outer edges chamfered by SHOULDER, and a round recess GROOVE_R x GROOVE_DEPTH in the outer side face (the side facing away from the car centre line);
+    centre (cx, cy, cz) in design coordinates; axis along y.  Built as a lathe solid from a closed profile (radius, y) with the recess on the outer side."""
     R, hw = P.WHEEL_R, P.TYRE_W / 2
-    prof = [(0.0, -hw), (R - SHOULDER, -hw), (R, -hw + SHOULDER), (R, hw - SHOULDER), (R - SHOULDER, hw), (0.0, hw)]      # (radius, y) going round, closed through the axis
+    sd = 1 if cy > 0 else -1                     # outer side is +y for a left wheel, -y for a right wheel
+    o = sd * hw                                   # y offset of the outer face
+    i_ = -sd * hw                                 # y offset of the inner face
+    sh = SHOULDER
+    # profile as (r, y) going round; r = 0 points lie on the axis.  inner face centre -> inner face edge -> chamfer -> tread -> chamfer -> outer face edge -> recess wall -> recess floor -> axis
+    prof = [(0.0, i_), (R - sh, i_), (R, i_ + sd * sh), (R, o - sd * sh), (R - sh, o), (GROOVE_R, o), (GROOVE_R, o - sd * GROOVE_DEPTH), (0.0, o - sd * GROOVE_DEPTH)]
     V = []
     ring = []
     for (r, y) in prof:
@@ -138,22 +147,22 @@ def wheel(cx, cy, cz, segs=SEG):
             for k in range(segs):
                 a = 2 * math.pi * k / segs
                 V.append((cx + r * math.cos(a), cy + y, cz + r * math.sin(a)))
-    c_lo = len(V)
-    V.append((cx, cy - hw, cz))
-    c_hi = len(V)
-    V.append((cx, cy + hw, cz))
+    c_a = len(V)
+    V.append((cx, cy + prof[0][1], cz))
+    c_b = len(V)
+    V.append((cx, cy + prof[-1][1], cz))
     T = []
-    r_idx = [i for i in ring if i is not None]               # the four rings with r > 0, in profile order
+    r_idx = [q for q in ring if q is not None]       # the rings with r > 0, in profile order (6 rings)
     for q in range(len(r_idx) - 1):
         for k in range(segs):
             a, b = r_idx[q] + k, r_idx[q] + (k + 1) % segs
             c, d = r_idx[q + 1] + (k + 1) % segs, r_idx[q + 1] + k
             T += [(a, b, c), (a, c, d)]
-    for k in range(segs):                                    # end caps
+    for k in range(segs):                            # the two flat discs on the axis: inner face and recess floor
         a, b = r_idx[0] + k, r_idx[0] + (k + 1) % segs
-        T.append((c_lo, b, a))
+        T.append((c_a, b, a))
         a, b = r_idx[-1] + k, r_idx[-1] + (k + 1) % segs
-        T.append((c_hi, a, b))
+        T.append((c_b, a, b))
     mesh = (np.asarray(V, dtype=float), np.asarray(T, dtype=np.int64))
     if volume(mesh) < 0:
         mesh = (mesh[0], mesh[1][:, ::-1].copy())
