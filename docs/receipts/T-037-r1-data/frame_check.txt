@@ -1,0 +1,78 @@
+== frame, wheels, suspension stand-ins (design coordinates)
+PASS tub0             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.009396
+PASS tub1             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001044
+PASS tub2             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.002088
+PASS tub3             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001195
+PASS tub4             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001195
+PASS tub5             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001091
+PASS tub6             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.003870
+PASS tub7             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.003870
+PASS tub8             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.004080
+PASS floor0           closed (0 boundary, 0 non-manifold edges), positive volume  28 triangles, volume 0.013931
+PASS floor1           closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000428
+PASS floor2           closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000048
+PASS floor3           closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000018
+PASS floor4           closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000018
+PASS floor5           closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000048
+PASS rear_platform0   closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000203
+PASS rear_platform1   closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000406
+PASS rear_platform2   closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000232
+PASS rear_platform3   closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000232
+PASS seat             closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001296
+PASS steering_wheel   closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000150
+PASS band_x_0.880     closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.001044
+PASS susp_FL_0        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000009
+PASS susp_FL_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000009
+PASS susp_FR_0        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000009
+PASS susp_FR_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000009
+PASS susp_RL_0        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
+PASS susp_RL_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
+PASS susp_RR_0        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
+PASS susp_RR_1        closed (0 boundary, 0 non-manifold edges), positive volume  12 triangles, volume 0.000017
+PASS WHEEL_FL         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_FR         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_RL         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+PASS WHEEL_RR         closed (0 boundary, 0 non-manifold edges), positive volume  336 triangles, volume 0.005316
+triangles: frame parts 376 (of which suspension 96), wheels 1344, total 1720 (limit for the whole assembled car 8000)
+
+== wheel dimensions read back from the meshes
+PASS WHEEL_FL diameter 0.271, width 0.110, centre height 0.1355  measured diameter 0.271000 width 0.110000 z 0.0000..0.2710
+PASS WHEEL_FR diameter 0.271, width 0.110, centre height 0.1355  measured diameter 0.271000 width 0.110000 z 0.0000..0.2710
+PASS WHEEL_RL diameter 0.271, width 0.110, centre height 0.1355  measured diameter 0.271000 width 0.110000 z 0.0000..0.2710
+PASS WHEEL_RR diameter 0.271, width 0.110, centre height 0.1355  measured diameter 0.271000 width 0.110000 z 0.0000..0.2710
+PASS wheelbase 1.354 and track 0.640 from the wheel centres  wheelbase 1.354000 track 0.640000
+outer tyre edge |y| = 0.3750 (half width 0.3750)
+
+== wheel keep-out boxes (recomputed from the wheel geometry, see car_params_v8.py)
+front keep-out: x 0.2642..0.5758  |y| 0.2002..0.4398  z 0..0.281
+rear keep-out: x 1.6285..1.9195  |y| 0.2550..0.3850  z 0..0.281
+the swept front-left tyre mesh (48 steering angles incl. +-0.4636) covers x 0.2778..0.5622, y 0.2156..0.4244
+PASS the swept tyre mesh lies inside the front keep-out box (the box is the envelope plus 0.010)  margins x 13.63 / 13.63 mm, y 15.37 / 15.37 mm
+PASS the rear tyre lies inside the rear keep-out box  margins x 10.00 / 10.00 mm, y 10.00 / 10.00 mm, z 10.00 mm
+
+== frame against the keep-out boxes (triangle against box; the suspension stand-ins are excluded, they must reach the wheel)
+PASS no frame part enters the front L keep-out box (deeper than 0.2 mm)  parts lying exactly on the box surface (contact, zero gap): [] ; nearest other part 0.21 mm away
+PASS no frame part enters the front R keep-out box (deeper than 0.2 mm)  parts lying exactly on the box surface (contact, zero gap): [] ; nearest other part 0.21 mm away
+PASS no frame part enters the rear L keep-out box (deeper than 0.2 mm)  parts lying exactly on the box surface (contact, zero gap): [] ; nearest other part 17.00 mm away
+PASS no frame part enters the rear R keep-out box (deeper than 0.2 mm)  parts lying exactly on the box surface (contact, zero gap): [] ; nearest other part 17.00 mm away
+
+== wheels against the frame (no suspension) and against each other
+PASS WHEEL_FL does not touch the frame (without the suspension)  nearest face-to-face distance 65.00 mm
+PASS WHEEL_FR does not touch the frame (without the suspension)  nearest face-to-face distance 65.00 mm
+PASS WHEEL_RL does not touch the frame (without the suspension)  nearest face-to-face distance 27.00 mm
+PASS WHEEL_RR does not touch the frame (without the suspension)  nearest face-to-face distance 27.00 mm
+PASS the four wheels do not touch each other
+
+== suspension stand-ins: a design contact (each rod ends at the tub / floor edge and at the wheel inner face)
+   susp_FL_0    to WHEEL_FL: 0.00 mm
+   susp_FL_1    to WHEEL_FL: 0.00 mm
+   susp_FR_0    to WHEEL_FR: 0.00 mm
+   susp_FR_1    to WHEEL_FR: 0.00 mm
+   susp_RL_0    to WHEEL_RL: 0.00 mm
+   susp_RL_1    to WHEEL_RL: 0.00 mm
+   susp_RR_0    to WHEEL_RR: 0.00 mm
+   susp_RR_1    to WHEEL_RR: 0.00 mm
+   rods touch or overlap the tub/floor by design; they are not tested against the keep-out boxes (the instruction asks both that they exist and that nothing enters the keep-out: a rod has to cross it to reach the wheel; decision in the receipt)
+
+exported q18_car_v8r1_FRAME.obj (376 triangles) and q18_car_v8r1_WHEELS.obj (1344 triangles)
+RESULT: ALL PASS (50 PASS, 0 FAIL)
