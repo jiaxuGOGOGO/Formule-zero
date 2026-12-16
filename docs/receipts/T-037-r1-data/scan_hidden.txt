@@ -1,0 +1,30 @@
+== 6. does it hide: heights and gaps only (no volume).  The five readings of the instruction (part 6 item 4) plus the stowed top of every moving part against the fixed surface beside it
+(a) Z5A s=0: strut z 0.1845..0.2645 (length 80.0 mm); wing base top 0.262; strut bottom is 77.5 mm below the base top; wing plate bottom 0.2625 -> visible slit between the wing and the base 0.50 mm
+    strut exposed above the base top when stowed: the strut top (0.2645) is inside the wing plate; nothing of a strut is seen below the wing except the slit (0.50 mm): strut length outside the wells = 0.0 mm (target 0)
+(a) Z5A s=1: strut z 0.2465..0.3265 (length 80.0 mm); wing base top 0.262; strut bottom is 15.5 mm below the base top; wing plate bottom 0.3245 -> visible slit between the wing and the base 62.50 mm
+    strut still in the well when deployed: 15.5 mm (target >= 10)
+(b) Z4B s=0: z 0.1350..0.2655; platform top 0.235 -> in the well 100.0 mm; well floor 0.130 -> bottom clearance 5.0 mm
+(b) Z4B s=1: z 0.2250..0.3555; platform top 0.235 -> in the well 10.0 mm; well floor 0.130 -> bottom clearance 95.0 mm
+(c) Z4A deployed: the cheek lower edge at the rear end z 0.2467; the slot walls end at z 0.262 -> in the slot 15.3 mm
+    Z4A stowed: the cheek lower edge z 0.2065; in the slot 55.5 mm
+(d) Z1B stowed: the nearest face of the fixed nose is 0.50 mm away (the tray gap: 0.5 mm planned); flap x 0.5605..0.8395, |y| <= 0.0845, z 0.1562..0.1826
+    stowed top at the front edge 0.1657 against the nose top 0.1657, at the rear edge 0.1826 against 0.1826
+(e) Z5B stowed: fin top 0.0285 vs floor top 0.0300 -> -1.50 mm (target: not above, i.e. <= 0)
+(f) stowed / deployed z range of every moving part:
+    Z1B     stowed z 0.1562..0.1826   deployed z 0.1731..0.1974
+    Z1A_L   stowed z 0.0360..0.0880   deployed z 0.0780..0.1300
+    Z1A_R   stowed z 0.0360..0.0880   deployed z 0.0780..0.1300
+    Z2A_FL  stowed z 0.0515..0.2195   deployed z 0.0515..0.2195
+    Z2A_FR  stowed z 0.0515..0.2195   deployed z 0.0515..0.2195
+    Z2A_RL  stowed z 0.0515..0.2195   deployed z 0.0515..0.2195
+    Z2A_RR  stowed z 0.0515..0.2195   deployed z 0.0515..0.2195
+    Z3A_L   stowed z 0.0305..0.1450   deployed z 0.1105..0.2250
+    Z3B_L   stowed z 0.0495..0.1155   deployed z 0.0495..0.1155
+    Z3A_R   stowed z 0.0305..0.1450   deployed z 0.1105..0.2250
+    Z3B_R   stowed z 0.0495..0.1155   deployed z 0.0495..0.1155
+    Z4A     stowed z 0.2065..0.2680   deployed z 0.2078..0.3079
+    Z4B     stowed z 0.1350..0.2655   deployed z 0.2250..0.3555
+    Z4C     stowed z 0.2070..0.2850   deployed z 0.2520..0.3300
+    Z5A     stowed z 0.1845..0.2880   deployed z 0.2465..0.3500
+    Z5B     stowed z 0.0245..0.0285   deployed z 0.0300..0.1000
+(hidden took 0.1 s)

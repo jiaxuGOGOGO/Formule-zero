@@ -70,7 +70,7 @@ rear_v = m0[0][m0[0][:, 0] > 1.63]
 say('rear end of the shell: the vertices with x > 1.63 lie at x %s' % sorted({round(float(x), 4) for x in rear_v[:, 0]}))
 bot = rear_v[rear_v[:, 2] < 0.04]
 topv = rear_v[rear_v[:, 2] > 0.14]
-check('swept-back rear edge: bottom corner x 1.640, top corner x 1.700', abs(bot[:, 0].max() - 1.640) < 1e-9 and abs(topv[:, 0].max() - 1.700) < 1e-9, 'bottom x %.4f top x %.4f' % (bot[:, 0].max(), topv[:, 0].max()))
+check('swept-back rear edge: bottom corner x 1.640, top corner x 1.6995 (instruction 1.700, 0.5 mm clear of the tail shell)', abs(bot[:, 0].max() - 1.640) < 1e-9 and abs(topv[:, 0].max() - 1.6995) < 1e-9, 'bottom x %.4f top x %.4f' % (bot[:, 0].max(), topv[:, 0].max()))
 fl = [c for c in wall if abs(ext(c)[0][1] - 0.232) < 1e-9 and ext(c)[1][2] - ext(c)[0][2] < 0.0045]
 say('flange: %s' % [(round(float(ext(c)[0][1]), 4), round(float(ext(c)[1][1]), 4), round(float(ext(c)[0][2]), 4), round(float(ext(c)[1][2]), 4)) for c in fl])
 fm = np.vstack([c[0] for c in wall])

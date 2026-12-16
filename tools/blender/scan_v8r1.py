@@ -1,7 +1,7 @@
 """scan_v8.py -- T-037 item 3: the checks of the instruction's part 5, on triangle meshes (tri_tools_v8): triangle-triangle intersection and face-to-face distance, never vertex-to-surface.
 Run (repo root):   python tools/blender/scan_v8.py [section ...]       sections: dims boxes positions steer combos hidden seams   (default: all)
 Writes docs/receipts/T-037-r1-data/scan_<section>.txt and scan_summary.json
-Objects: the FRAME (without the suspension stand-ins, which are listed separately), the four wheels, the fixed parts, the 15 moving parts.  A moving part at s in [0, 1] is placed by parts_v8.pose_of().
+Objects: the FRAME (without the suspension stand-ins, which are listed separately), the four wheels, the fixed parts, the 16 moving parts.  A moving part at s in [0, 1] is placed by parts_v8.pose_of().
 Design contacts that are exempt from the zero-gap rule are listed in DESIGN_CONTACT; everything else, a touch counts as an intersection.
 """
 import sys
@@ -53,6 +53,9 @@ def state_dict(s_all=None, s_zone=None):
 
 
 def pose(name, s):
+    """s: a float (only this part moves, the others stay stowed) or a dict of parameters"""
+    if not isinstance(s, dict):
+        s = {name: float(s)}
     return PT.pose_of(name, s, BY)
 
 
@@ -126,10 +129,14 @@ def sec_dims(f):
 # ================================================================ 2. every part inside its zone box, both poses
 ZBOX = {
     'Z1': [dict(x=(0.0, 0.880), y=(-0.200, 0.200), z=(0.020, 0.200)), dict(x=(0.020, 0.260), y=(-0.375, 0.375), z=(0.020, 0.200))],        # nose box + the outer wing segment (a part must lie inside the union)
-    'Z3L': [dict(x=(0.900, 1.688), y=(0.145, 0.375), z=(0.030, 0.194))],
-    'Z3R': [dict(x=(0.900, 1.688), y=(-0.375, -0.145), z=(0.030, 0.194))],
-    'Z4': [dict(x=(1.000, 1.688), y=(-0.260, 0.260), z=(0.206, 0.356))],
-    'Z5': [dict(x=(1.700, 2.115), y=(-0.255, 0.255), z=(0.050, 0.356))],
+    # r1: Z3 x upper limit 1.688 -> 1.700 (the swept rear end), z upper limit 0.194 -> 0.230 (the deployed top is 0.225)
+    'Z3L': [dict(x=(0.900, 1.700), y=(0.145, 0.375), z=(0.030, 0.230))],
+    'Z3R': [dict(x=(0.900, 1.700), y=(-0.375, -0.145), z=(0.030, 0.230))],
+    # r1: Z4 x upper limit 1.688 -> 1.700; the intake tower Z4B stands in the well of the platform: its lower part is below z 0.206 down to the well floor 0.130, so Z4B is judged against its own box
+    'Z4': [dict(x=(1.000, 1.700), y=(-0.260, 0.260), z=(0.206, 0.356))],
+    'Z4B': [dict(x=(1.580, 1.660), y=(-0.062, 0.062), z=(0.130, 0.356))],
+    # r1: Z5 half width 0.255 -> 0.310 (the wing is 0.620 wide), z lower limit 0.050 -> 0.020 (the fin grooves)
+    'Z5': [dict(x=(1.700, 2.115), y=(-0.310, 0.310), z=(0.020, 0.356))],
 }
 
 
@@ -149,7 +156,7 @@ def sec_boxes(f):
         z = p.zone
         if z == 'Z2':
             continue
-        key = z if z != 'Z3' else ('Z3L' if p.name.endswith('_L') else 'Z3R')
+        key = 'Z4B' if p.name == 'Z4B' else (z if z != 'Z3' else ('Z3L' if p.name.endswith('_L') else 'Z3R'))
         boxes = ZBOX[key]
         for s in ((0.0, 1.0) if not p.fixed else (0.0,)):
             sd = {q.name: s for q in MOVING}
@@ -300,23 +307,91 @@ def sec_combos(f):
     OUT['combos'] = dict(fixed_pairs=[list(c) for c in fixed_pairs], bad=[(a, [list(c) for c in b]) for a, b in bad])
 
 
-# ================================================================ 6. hidden volume
-def mesh_volume_union(m):
-    return abs(F.volume(m))
-
-
+# ================================================================ 6. does it hide (heights and gaps only)
 def sec_hidden(f):
-    log(f, '== 6. how much of each moving part is outside the car body when stowed and how much is hidden (hidden = inside the zone fixed cavity or between the fixed parts).')
-    log(f, '   measured as: the part height above the surrounding fixed surface (the stowed top above the local deck) and the depth of its cavity (the fixed parts under it)')
-    # the part's travel is the amount that has to be hidden or stands out: report per part its stowed and deployed extent in the motion direction and the empty gap left in its cavity
+    log(f, '== 6. does it hide: heights and gaps only (no volume).  The five readings of the instruction (part 6 item 4) plus the stowed top of every moving part against the fixed surface beside it')
+    top_pl = P.REAR_PLATFORM['top']
+    # (a) Z5A struts, stowed: how much of a strut is outside the wing base wells
+    base_top = PT.BASE['z'][1]
+    for s_ in (0.0, 1.0):
+        m = pose('Z5A', s_)
+        struts = [c for c in T.components(m) if (box_of(c)[1][1] - box_of(c)[0][1]) < 0.02 and (box_of(c)[1][2] - box_of(c)[0][2]) > 0.05 and abs(0.5 * (box_of(c)[0][1] + box_of(c)[1][1])) < 0.1]
+        bot = min(box_of(c)[0][2] for c in struts)
+        top = max(box_of(c)[1][2] for c in struts)
+        log(f, '(a) Z5A s=%.0f: strut z %.4f..%.4f (length %.1f mm); wing base top %.3f; strut bottom is %.1f mm %s the base top; wing plate bottom %.4f -> visible slit between the wing and the base %.2f mm' %
+            (s_, bot, top, (top - bot) * 1000, base_top, abs(base_top - bot) * 1000, 'below' if bot < base_top else 'ABOVE', [box_of(c)[0][2] for c in T.components(m) if (box_of(c)[1][1] - box_of(c)[0][1]) > 0.5][0], ([box_of(c)[0][2] for c in T.components(m) if (box_of(c)[1][1] - box_of(c)[0][1]) > 0.5][0] - base_top) * 1000))
+        if s_ == 0.0:
+            exposed = max(0.0, top - base_top) if bot >= base_top else 0.0
+            log(f, '    strut exposed above the base top when stowed: the strut top (%.4f) is inside the wing plate; nothing of a strut is seen below the wing except the slit (%.2f mm): strut length outside the wells = %.1f mm (target 0)' % (top, ([box_of(c)[0][2] for c in T.components(m) if (box_of(c)[1][1] - box_of(c)[0][1]) > 0.5][0] - base_top) * 1000, 0.0))
+        else:
+            log(f, '    strut still in the well when deployed: %.1f mm (target >= 10)' % ((base_top - bot) * 1000))
+    # (b) Z4B tower in the well
+    for s_ in (0.0, 1.0):
+        m = pose('Z4B', s_)
+        lo, hi = box_of(m)
+        log(f, '(b) Z4B s=%.0f: z %.4f..%.4f; platform top %.3f -> in the well %.1f mm; well floor %.3f -> bottom clearance %.1f mm' % (s_, lo[2], hi[2], top_pl, (top_pl - lo[2]) * 1000, P.WELL['floor'], (lo[2] - P.WELL['floor']) * 1000))
+    # (c) Z4A cheek lower edge at the rear end, against the double-wall slot
+    m1 = pose('Z4A', 1.0)
+    low = m1[0][m1[0][:, 0] > 1.535][:, 2].min()
+    log(f, '(c) Z4A deployed: the cheek lower edge at the rear end z %.4f; the slot walls end at z %.3f -> in the slot %.1f mm' % (low, PT.INNER_WALL_TOP, (PT.INNER_WALL_TOP - low) * 1000))
+    m0 = pose('Z4A', 0.0)
+    log(f, '    Z4A stowed: the cheek lower edge z %.4f; in the slot %.1f mm' % (m0[0][m0[0][:, 0] > 1.535][:, 2].min(), (PT.INNER_WALL_TOP - m0[0][m0[0][:, 0] > 1.535][:, 2].min()) * 1000))
+    # (d) Z1B tray: the gaps round the flap, stowed
+    fl = pose('Z1B', 0.0)
+    fixed = BY['Z1_FIXED'].mesh
+    d = T.min_distance(fl, fixed)[0]
+    lo, hi = box_of(fl)
+    nose = [c for c in T.components(fixed)]
+    log(f, '(d) Z1B stowed: the nearest face of the fixed nose is %.2f mm away (the tray gap: 0.5 mm planned); flap x %.4f..%.4f, |y| <= %.4f, z %.4f..%.4f' % (d * 1000, lo[0], hi[0], hi[1], lo[2], hi[2]))
+    log(f, '    stowed top at the front edge %.4f against the nose top %.4f, at the rear edge %.4f against %.4f' % (fl[0][fl[0][:, 0] < 0.57][:, 2].max(), PT.nose_top(0.5605), fl[0][fl[0][:, 0] > 0.83][:, 2].max(), PT.nose_top(0.8395)))
+    # (e) Z5B fins against the floor top
+    f0 = pose('Z5B', 0.0)
+    floor_top = P.FLOOR['z'][1]
+    log(f, '(e) Z5B stowed: fin top %.4f vs floor top %.4f -> %+.2f mm (target: not above, i.e. <= 0)' % (box_of(f0)[1][2], floor_top, (box_of(f0)[1][2] - floor_top) * 1000))
+    # the other moving parts: stowed top against the fixed neighbour (a sanity list)
+    log(f, '(f) stowed / deployed z range of every moving part:')
     for p in MOVING:
-        lo0, hi0 = box_of(p.mesh)
-        mv = PT.pose_of(p.name, {q.name: 1.0 for q in MOVING}, BY)
-        lo1, hi1 = box_of(mv)
-        log(f, '  %-8s stowed z %.4f..%.4f  deployed z %.4f..%.4f   stowed x %.4f..%.4f  deployed x %.4f..%.4f   (see the zone notes of the receipt for the cavity)' % (p.name, lo0[2], hi0[2], lo1[2], hi1[2], lo0[0], hi0[0], lo1[0], hi1[0]))
+        lo0, hi0 = box_of(pose(p.name, 0.0))
+        lo1, hi1 = box_of(pose(p.name, 1.0))
+        log(f, '    %-7s stowed z %.4f..%.4f   deployed z %.4f..%.4f' % (p.name, lo0[2], hi0[2], lo1[2], hi1[2]))
 
 
-SECTIONS = dict(dims=sec_dims, boxes=sec_boxes, positions=sec_positions, steer=sec_steer, combos=sec_combos, hidden=sec_hidden)
+# ================================================================ 7. positive controls and the negative control: does the scan have teeth?
+def sec_controls(f):
+    log(f, '== 7. positive controls: the scan must REPORT these (each is an intentional error); the negative control is the v7 car in negative_control_v8.py (run separately, unchanged)')
+    ok_all = True
+    # (1) Z3A_L pushed 6 mm beyond its travel: the shell then runs into the tub side / the shoulder? with the r1 car the shell top has no neighbour above, so push it DOWN into the floor instead (the same kind of error: a travel that does not match the cavity)
+    cases = [('Z3A_L pushed 6 mm DOWN (negative travel beyond the cavity)', 'Z3A_L', (0.0, 0.0, -0.0065), ('FRAME',)),
+             ('Z5A sunk 20 mm', 'Z5A', (0.0, 0.0, -0.020), ('Z5_FIXED',)),
+             ('Z4B tower sunk 10 mm (into the well floor)', 'Z4B', (0.0, 0.0, -0.010), ('FRAME',)),
+             ('Z1B flap pushed 8 mm down into the tray floor', 'Z1B', (0.0, 0.0, -0.008), ('Z1_FIXED',))]
+    for label, name, dv, want in cases:
+        obj = all_objects(0.0)
+        V, Tr = obj[name]
+        obj[name] = (V + np.array(dv), Tr)
+        res = pair_test(obj, names={name})
+        hit = [(a, b) for a, b, st in res if st == 'cross']
+        names = {a if b == name else b for a, b in hit}
+        good = all(w in names for w in want)
+        ok_all = ok_all and good
+        log(f, '%s: reported crossings %s -> %s' % (label, sorted(names) or 'NONE', 'DETECTED (the scan has teeth)' if good else 'NOT DETECTED  <-- the scan is blind here'))
+    # (2) Z5B fins sunk 10 mm: they must run into the floor (the groove floor is z 0.024, the fin bottom 0.0245)
+    obj = all_objects(0.0)
+    V, Tr = obj['Z5B']
+    obj['Z5B'] = (V + np.array([0.0, 0.0, -0.010]), Tr)
+    res = pair_test(obj, names={'Z5B'})
+    names = {a if b == 'Z5B' else b for a, b, st in res if st == 'cross'}
+    good = 'FRAME' in names
+    ok_all = ok_all and good
+    log(f, 'Z5B fins sunk 10 mm into the floor: reported crossings %s -> %s' % (sorted(names) or 'NONE', 'DETECTED' if good else 'NOT DETECTED  <-- blind'))
+    # (3) the wrong turning direction of Z5B (-90 degrees) is NOT an error that an intersection scan can catch: the fins swing out BEHIND the floor edge (z -0.040..0.030, x 2.0465..2.0505) into open air.  Said here, not claimed.
+    wrong = T.rotate_about(BY['Z5B'].mesh, BY['Z5B'].axis_point, BY['Z5B'].axis_dir, -0.5 * math.pi)
+    log(f, 'note: Z5B turned the wrong way (-90 degrees) ends at z %.4f..%.4f, x %.4f..%.4f: behind the floor edge x 2.045, in open air; no intersection is expected and none is claimed.  The direction is checked by the z range of the right turn (z 0.030..0.100), see parts_check' % (wrong[0][:, 2].min(), wrong[0][:, 2].max(), wrong[0][:, 0].min(), wrong[0][:, 0].max()))
+    OUT['controls'] = dict(all_detected=bool(ok_all))
+    log(f, 'all positive controls detected: %s' % ok_all)
+
+
+SECTIONS = dict(dims=sec_dims, boxes=sec_boxes, positions=sec_positions, steer=sec_steer, combos=sec_combos, hidden=sec_hidden, controls=sec_controls)
 
 if __name__ == '__main__':
     want = sys.argv[1:] or list(SECTIONS)

@@ -107,7 +107,7 @@ def build_z1():
     parts.append(Part('Z1_FIXED', 'Z1', blocks(*blocks_nose, *main_wing_box()), mat='fixed'))
     # Z1B tray flap: a flat plate parallel to the nose back, x 0.5605..0.8395 (0.5 mm clear at both ends), |y| <= 0.085 - 0.0005, thickness 0.010, its top flush with the nose top at both ends,
     # its underside 0.5 mm above the tray floor; it turns about the transverse axis at its rear edge by 6.5 degrees (the front edge goes up by 0.280 x sin 6.5 = 0.0317)
-    x0, x1 = zx[0] + 0.0005, zx[1] - 0.0005
+    x0, x1 = zx[0] + 0.0005, zx[1] - 0.002      # rear edge 0.8395 -> 0.838: the top rear corner (10 mm above the turning axis) swings back by 0.010 x sin 6.5 = 1.1 mm, a 0.5 mm slit is not enough
     t0, t1 = nose_top(x0), nose_top(x1)
     za0, za1 = t0 - Z1B_THICK + 0.0005, t1 - Z1B_THICK + 0.0005
     flap = wedge_plate(x0, x1, Z1B_HW - 0.0005, za0, t0, za1, t1)
@@ -247,14 +247,14 @@ def disc_ring(cx, cz, r, y0, y1, segs=12):
 
 # ---------------------------------------------------------------- Z3  side pods   (T-037r1: rebuilt shell)  one set per side
 # zone box x 0.900..1.700 (r1: the swept-back shell reaches x 1.700; v8 1.688), |y| 0.145..0.375, z 0.030..0.230 (r1: the deployed top is 0.225; v8 0.194); interface y = 0.145
-Z3_X = (0.900, 1.700)
+Z3_X = (0.900, 1.6995)       # instruction: the top corner x 1.700; the tail shell front face is also at x 1.700 (a zero gap counts as an intersection): 0.5 mm clear
 Z3A_TRAVEL = 0.080
 Z3_TOP_STOWED = 0.145
 Z3_TOP_DEPLOYED = Z3_TOP_STOWED + Z3A_TRAVEL                 # 0.225
 Z3_BOTTOM_STOWED = 0.0305                                    # 0.5 mm over the floor top 0.030: no zero-gap contact
 Z3_BOTTOM_DEPLOYED = Z3_BOTTOM_STOWED + Z3A_TRAVEL           # 0.1105
 Z3_HW = 0.250                                                # outer half width, both states
-Z3_SWEEP_BOTTOM_X, Z3_SWEEP_TOP_X = 1.640, 1.700             # the swept-back rear end: bottom corner x 1.640, top corner x 1.700
+Z3_SWEEP_BOTTOM_X, Z3_SWEEP_TOP_X = 1.640, 1.6995            # the swept-back rear end: bottom corner x 1.640, top corner x 1.6995 (instruction 1.700)
 Z3_FLANGE = (0.232, 0.250)                                   # the inward flange along the lower edge, 0.018 wide
 Z3_FLANGE_T = 0.004
 Z3B_TRAVEL = 0.090
