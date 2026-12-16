@@ -1,5 +1,5 @@
 T-035r1 第一步（鼻锥与前翼）
-commit=（占位：本回执所在提交的 hash 在补提交里写入）
+commit=61b2fe8171d0c2722276b03ba4437ac1c5a062e2（本回执首次入库的提交；已在空 bare 仓库 `git cat-file -t` = commit，`git ls-remote` 的 main 与之一致；补 hash 的补提交见对话汇报）
 date=2026-12-16
 base=d026e5b（T-035 补提交，origin/main）
 status=待审。第一步范围内的几何和读回都做了；**有几项图上读不出或与指令放不下，写在最前面。**
