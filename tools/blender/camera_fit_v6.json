@@ -1,0 +1,58 @@
+{
+ "scale_of_old_position": 1.08,
+ "unity_position": [
+  1.08,
+  0.81,
+  2.484
+ ],
+ "unity_euler": [
+  21.36,
+  214.833,
+  0.0
+ ],
+ "fov_vertical": 27.995,
+ "margins_fraction_of_frame": {
+  "left": 0.111,
+  "right": 0.111,
+  "bottom": 0.085,
+  "top": 0.085
+ },
+ "margin_required": 0.08,
+ "look_at_car_local": [
+  0.7177,
+  0.1491,
+  -0.0316
+ ],
+ "old": {
+  "position": [
+   1.0,
+   0.75,
+   2.3
+  ],
+  "rotation": [
+   21.067,
+   214.328,
+   0
+  ],
+  "fov": 28.088
+ },
+ "searched_k": [
+  0.8,
+  1.98
+ ],
+ "target_fov": 28.088,
+ "light": {
+  "unity_from_car_centre_to_light": [
+   -1.0,
+   1.0,
+   0.6
+  ],
+  "car_local": [
+   0.39057,
+   0.65094,
+   0.65094
+  ],
+  "elevation_deg": 40.61,
+  "azimuth_from_nose_to_left_deg": 59.04
+ }
+}

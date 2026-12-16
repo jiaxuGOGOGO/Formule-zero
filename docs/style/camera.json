@@ -1,10 +1,26 @@
 {
-  "position": [1.0, 0.75, 2.3],
-  "rotation": [21.067, 214.328, 0],
-  "fov": 28.088,
-  "resolution": [1920, 1080],
+  "position": [
+    1.08,
+    0.81,
+    2.484
+  ],
+  "rotation": [
+    21.36,
+    214.833,
+    0.0
+  ],
+  "fov": 27.995,
+  "resolution": [
+    1920,
+    1080
+  ],
   "near": 0.1,
   "far": 100,
-  "margins_measured": {"left": 0.1075, "right": 0.1075, "top": 0.0850, "bottom": 0.0850},
-  "note": "Fixed 3/4 camera for all style rounds. Replaces the 2026-12-15 value (0.8, 0.6, 1.8) / fov 40, which could not fit the whole car: T-033 measured right/bottom margins of 0 px with it (car cropped). This pose is the T-031/T-032 fitted one: position (1.0, 0.75, 2.3), euler (21.067, 214.328, 0), vertical fov 28.088 deg, measured margins 0.1075 L/R and 0.0850 T/B on the 1.627 x 0.750 x 0.300 bounding box. Requirement: all four margins >= 8%. Car nose = +Z."
+  "margins_measured": {
+    "left": 0.111,
+    "right": 0.111,
+    "top": 0.085,
+    "bottom": 0.085
+  },
+  "note": "Fixed 3/4 camera for all style rounds. T-035 refit for the 1.850 x 0.750 x 0.300 bounding box (length 1.627 -> 1.850): same viewing direction family and vertical fov as the T-031/T-032 pose (position (1.0, 0.75, 2.3), euler (21.067, 214.328, 0), fov 28.088), the camera moved back along the old line of sight by x1.08 and re-aimed. Margins are the MEASURED projection of every vertex of q18_car_v6.obj ({\"left\": 0.111, \"right\": 0.111, \"top\": 0.085, \"bottom\": 0.085}). Requirement: all four margins >= 8%. Car nose = +Z. Numbers behind it: tools/blender/camera_fit_v6.json."
 }
