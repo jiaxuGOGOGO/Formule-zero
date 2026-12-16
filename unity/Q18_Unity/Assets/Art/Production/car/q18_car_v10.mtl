@@ -1,0 +1,10 @@
+newmtl Fixed_DarkGrey
+Kd 0.231 0.239 0.255
+newmtl Grey
+Kd 0.549 0.561 0.584
+newmtl Moving_Grey
+Kd 0.760 0.776 0.800
+newmtl Wheel_Grey
+Kd 0.380 0.390 0.410
+newmtl Recess_Grey
+Kd 0.180 0.196 0.231

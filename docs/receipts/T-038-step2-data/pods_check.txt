@@ -1,0 +1,87 @@
+== 0. every changed solid is closed and consistently oriented (each directed edge once, its reverse once) with positive volume
+PASS Z3A_L: 272 vertices, 532 triangles, volume 0.001131 m3  edges consistent
+PASS Z3A_R: 272 vertices, 532 triangles, volume 0.001131 m3  edges consistent
+PASS Z3_FIXED_L: 44 vertices, 68 triangles, volume 0.004448 m3  (built from boxes and extrusions that overlap: closed per block)
+PASS Z3_FIXED_R: 44 vertices, 68 triangles, volume 0.004448 m3  (built from boxes and extrusions that overlap: closed per block)
+PASS Z3B_L: 8 vertices, 12 triangles, volume 0.000288 m3  (built from boxes and extrusions that overlap: closed per block)
+PASS Z3B_R: 8 vertices, 12 triangles, volume 0.000288 m3  (built from boxes and extrusions that overlap: closed per block)
+PASS shell loft alone: closed, consistent  460 triangles
+floor: 160 triangles, volume 0.013246
+
+== 1. the pod skin read from the mesh (Z3A_L, stowed): outer |y| at the wall (z 0.04..0.11, the vertical part) against the instruction
+  x 0.9007  outer |y| 0.2223
+PASS x 0.920 outer half width 0.2398  (wanted 0.2398)
+PASS x 1.000 outer half width 0.2510  (wanted 0.2510)
+PASS x 1.050 outer half width 0.2580  (wanted 0.2580)
+PASS x 1.100 outer half width 0.2580  (wanted 0.2580)
+PASS x 1.150 outer half width 0.2580  (wanted 0.2580)
+PASS x 1.400 outer half width 0.2340  (wanted 0.2340)
+PASS x 1.629 outer half width 0.2120  (wanted 0.2120)
+PASS x 1.650 outer half width 0.2120  (wanted 0.2120)
+  x 0.900 (the first station after the round starts at the skin 0.237 - 0.020 = 0.217): outer 0.2170
+  the plan view of the front corner: stations x 0.9000, 0.9007, 0.9027, 0.9059, 0.9100, 0.9148, 0.9200  outer |y|: 0.2170, 0.2223, 0.2274, 0.2320, 0.2357, 0.2384, 0.2398
+  corner radius 0.020, 6 segments (>= 4)
+
+== 2. the shoulder: the vertical outer wall ends at (top - 0.030), then a R 0.030 arc in 6 segments (>= 4) into the top plate; the plate front edge is chamfered 12 mm x 45 degrees
+  x 1.000: outer wall up to z 0.1150 (= 0.1450 - 0.030); arc top z 0.1450 at |y| 0.2210; outer |y| 0.2510
+PASS   the arc starts at top - 0.030 and ends at top
+  x 1.200: outer wall up to z 0.1150 (= 0.1450 - 0.030); arc top z 0.1450 at |y| 0.2232; outer |y| 0.2532
+PASS   the arc starts at top - 0.030 and ends at top
+  x 1.500: outer wall up to z 0.1150 (= 0.1450 - 0.030); arc top z 0.1450 at |y| 0.1944; outer |y| 0.2244
+PASS   the arc starts at top - 0.030 and ends at top
+  top z at x 0.9003 on the plate (|y| 0.150): 0.1333
+  top z at x 0.9040 on the plate (|y| 0.150): 0.1370
+  top z at x 0.9080 on the plate (|y| 0.150): 0.1410
+  top z at x 0.9120 on the plate (|y| 0.150): 0.1450
+  top z at x 0.9200 on the plate (|y| 0.150): 0.1450
+PASS front chamfer: the top drops 11.7 mm over 11.7 mm of x (12 mm x 45 degrees)
+
+== 3. the rear bulkhead (inside Z3A, rides with it): x 1.620..1.628, |y| 0.147 to the wall, z lower edge + 0.006 to the plate
+PASS the face looking backwards at x 1.628: 8 triangles
+  its extent: |y| 0.1470..0.2055, z 0.0365..0.1445
+
+== 4. gaps (stowed s = 0, half way 0.5, deployed 1): Z3A_L against the core, the floor, the tub, the other fixed parts; the bulkhead against the core back face (x 1.618)
+  s=0.00   core: 1.74 mm   floor: 0.50 mm   tub: 1.00 mm   FRAME: 0.50 mm
+PASS   s=0.00: Z3A_L has no contact with the core, the floor, the tub
+  s=0.25   core: 2.00 mm   floor: 20.50 mm   tub: 1.00 mm   FRAME: 1.00 mm
+PASS   s=0.25: Z3A_L has no contact with the core, the floor, the tub
+  s=0.50   core: 2.00 mm   floor: 40.50 mm   tub: 1.00 mm   FRAME: 1.00 mm
+PASS   s=0.50: Z3A_L has no contact with the core, the floor, the tub
+  s=0.75   core: 2.00 mm   floor: 60.50 mm   tub: 1.00 mm   FRAME: 1.00 mm
+PASS   s=0.75: Z3A_L has no contact with the core, the floor, the tub
+  s=1.00   core: 2.00 mm   floor: 80.50 mm   tub: 2.00 mm   FRAME: 1.00 mm
+PASS   s=1.00: Z3A_L has no contact with the core, the floor, the tub
+PASS Z3A_L to the core: minimum over five positions 1.74 mm (>= 0.5 mm; the nearest points: stowed = the inner ellipse of the shoulder arc against the core top outer corner at x 0.911, deployed = the bulkhead 2 mm in front of the core back face)
+  the bulkhead front face x 1.6200 against the core back face x 1.618: 2.0 mm (instruction: 2 mm)
+PASS bulkhead 2 mm behind the core back face
+
+== 5. the floor: width under the skin, in the rear, at the front round; the outermost piece in plan view
+  x 0.7000 floor |y| 0.2013   shell |y| nan   floor is narrower by nan mm
+  x 0.9000 floor |y| 0.2050   shell |y| 0.2170   floor is narrower by 12.0 mm
+  x 0.9059 floor |y| 0.2200   shell |y| 0.2320   floor is narrower by 12.0 mm
+  x 0.9200 floor |y| 0.2278   shell |y| 0.2398   floor is narrower by 12.0 mm
+  x 1.0500 floor |y| 0.2460   shell |y| 0.2580   floor is narrower by 12.0 mm
+  x 1.1500 floor |y| 0.2460   shell |y| 0.2580   floor is narrower by 12.0 mm
+  x 1.4000 floor |y| 0.2220   shell |y| 0.2340   floor is narrower by 12.0 mm
+  x 1.6290 floor |y| 0.2000   shell |y| 0.2120   floor is narrower by 12.0 mm
+  x 1.8000 floor |y| 0.2000   shell |y| nan   floor is narrower by nan mm
+  x 2.0000 floor |y| 0.2000   shell |y| nan   floor is narrower by nan mm
+PASS   x 0.920 floor is 12 mm narrower than the skin (12.0 mm)
+PASS   x 1.050 floor is 12 mm narrower than the skin (12.0 mm)
+PASS   x 1.150 floor is 12 mm narrower than the skin (12.0 mm)
+PASS   x 1.400 floor is 12 mm narrower than the skin (12.0 mm)
+PASS   x 1.629 floor is 12 mm narrower than the skin (12.0 mm)
+PASS   rear floor x 1.629..2.045: |y| 0.2000 (instruction 0.200)
+  fin grooves and the rear suspension rods follow: the grooves are at |y| <= 0.130 (centres 0, +-0.100, half 0.030): inside the floor 0.200 -> no change needed; the rear rod inner end is the tub side |y| 0.145 (unchanged)
+  floor outline: x 0.576: 0.1990  x 0.700: 0.2013  x 0.900: 0.2050  x 1.000: 0.2390  x 1.500: 0.2124  x 1.629: 0.2000  x 2.000: 0.2000  x 2.040: 0.2000
+  floor extent: x 0.3000..2.0450, |y| max 0.2460
+
+== 6. the front keep-out box and the rear one against the new shapes (Z3A deployed and stowed, floor)
+PASS   front box x 0.2642..0.5758 |y| 0.2002..0.4398: Z3A_L stowed 324.21 mm
+PASS   front box x 0.2642..0.5758 |y| 0.2002..0.4398: Z3A_L deployed 324.21 mm
+PASS   front box x 0.2642..0.5758 |y| 0.2002..0.4398: floor 1.21 mm
+PASS   rear box x 1.6285..1.9195 |y| 0.2550..0.3850: Z3A_L stowed 42.76 mm
+PASS   rear box x 1.6285..1.9195 |y| 0.2550..0.3850: Z3A_L deployed 42.76 mm
+PASS   rear box x 1.6285..1.9195 |y| 0.2550..0.3850: floor 54.70 mm
+
+RESULT: 39 of 39 PASS
