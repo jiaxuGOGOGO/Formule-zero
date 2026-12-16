@@ -94,10 +94,10 @@ Shader "Q18/ScreenOutline"
                         // crease / contact: normals differ. Car wall -> ground is ~90 deg even though depth is continuous there.
                         float nor = (solid && ((1.0 - dot(n0, nA)) > _NormalDot || (1.0 - dot(n0, nB)) > _NormalDot)) ? 1.0 : 0.0;
                         // T-033: far-field cull. With _FarCull = 0 keep is exactly 1.0 and this line is the T-027 line.
-                        // Decided on the CENTRE pixel's own depth (z0) only: a test on min(z0,zA,zB) flips inside the 3 px band where the ground crosses the
-                        // cull distance, so the cull itself drew a horizontal line (measured in the 0.01 depth variant of the close-up: 2162 px at y 252..255,
-                        // exactly the rows where the ground is 14.6..15.8 m away).  Sky pixels have z0 = far plane > any cull distance and stay culled.
-                        float keep = (_FarCull > 0.0 && z0 > _FarCull) ? 0.0 : 1.0;
+                        // The edge is dropped only when ALL THREE samples (centre and both taps) are farther than _FarCull, i.e. when nothing near is involved: a
+                        // car edge against the sky always has the car (near) in one of the three, so the silhouette keeps its full width. (A version that decided on the
+                        // centre pixel alone dropped the sky-side half of every silhouette line: side view outer-line width median 2.0 px instead of 3.)
+                        float keep = (_FarCull > 0.0 && min(z0, min(zA, zB)) > _FarCull) ? 0.0 : 1.0;
                         edge = max(edge, keep * max(sil, max(dep, nor)));
                     }
                 }
