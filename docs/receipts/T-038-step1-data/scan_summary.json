@@ -1,0 +1,30 @@
+{
+ "combos": {
+  "fixed_pairs": [
+   [
+    "FRAME",
+    "Z1_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_L"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_R"
+   ],
+   [
+    "FRAME",
+    "Z4_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z5_FIXED"
+   ]
+  ],
+  "bad": []
+ },
+ "controls": {
+  "all_detected": true
+ }
+}

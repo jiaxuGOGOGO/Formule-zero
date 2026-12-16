@@ -1,0 +1,9 @@
+== 7. positive controls: the scan must REPORT these (each is an intentional error); the negative control is the v7 car in negative_control_v8.py (run separately, unchanged)
+Z3A_L pushed 6 mm DOWN (negative travel beyond the cavity): reported crossings ['FRAME', 'Z3_FIXED_L'] -> DETECTED (the scan has teeth)
+Z5A sunk 20 mm: reported crossings ['Z5_FIXED'] -> DETECTED (the scan has teeth)
+Z4B tower sunk 10 mm (into the well floor): reported crossings ['FRAME'] -> DETECTED (the scan has teeth)
+Z1B flap pushed 8 mm down into the tray floor: reported crossings ['Z1_FIXED'] -> DETECTED (the scan has teeth)
+Z5B fins sunk 10 mm into the floor: reported crossings ['FRAME'] -> DETECTED
+note: Z5B turned the wrong way (-90 degrees) ends at z -0.0400..0.0300, x 2.0465..2.0505: behind the floor edge x 2.045, in open air; no intersection is expected and none is claimed.  The direction is checked by the z range of the right turn (z 0.030..0.100), see parts_check
+all positive controls detected: True
+(controls took 0.0 s)

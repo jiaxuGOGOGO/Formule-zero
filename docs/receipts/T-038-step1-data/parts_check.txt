@@ -1,0 +1,87 @@
+== 1. every part: closed blocks with positive volume; triangles
+PASS Z1_FIXED     11 blocks closed, positive volume, 132 triangles
+PASS Z1B           1 blocks closed, positive volume, 12 triangles
+PASS Z1A_L         4 blocks closed, positive volume, 48 triangles
+PASS Z1A_R         4 blocks closed, positive volume, 48 triangles
+PASS Z2_FIXED_FL  19 blocks closed, positive volume, 252 triangles
+PASS Z2A_FL        6 blocks closed, positive volume, 96 triangles
+PASS Z2_FIXED_FR  19 blocks closed, positive volume, 252 triangles
+PASS Z2A_FR        6 blocks closed, positive volume, 96 triangles
+PASS Z2_FIXED_RL  19 blocks closed, positive volume, 252 triangles
+PASS Z2A_RL        6 blocks closed, positive volume, 96 triangles
+PASS Z2_FIXED_RR  19 blocks closed, positive volume, 252 triangles
+PASS Z2A_RR        6 blocks closed, positive volume, 96 triangles
+PASS Z3_FIXED_L    5 blocks closed, positive volume, 68 triangles
+PASS Z3A_L         4 blocks closed, positive volume, 100 triangles
+PASS Z3B_L         1 blocks closed, positive volume, 12 triangles
+PASS Z3_FIXED_R    5 blocks closed, positive volume, 68 triangles
+PASS Z3A_R         4 blocks closed, positive volume, 100 triangles
+PASS Z3B_R         1 blocks closed, positive volume, 12 triangles
+PASS Z4_FIXED     22 blocks closed, positive volume, 264 triangles
+PASS Z4A           5 blocks closed, positive volume, 60 triangles
+PASS Z4B           5 blocks closed, positive volume, 60 triangles
+PASS Z4C           6 blocks closed, positive volume, 72 triangles
+PASS Z5_FIXED     15 blocks closed, positive volume, 180 triangles
+PASS Z5A           5 blocks closed, positive volume, 60 triangles
+PASS Z5B           3 blocks closed, positive volume, 36 triangles
+moving parts: 16 (Z1B, Z1A_L, Z1A_R, Z2A_FL, Z2A_FR, Z2A_RL, Z2A_RR, Z3A_L, Z3B_L, Z3A_R, Z3B_R, Z4A, Z4B, Z4C, Z5A, Z5B)
+parts triangles (all zones, one mesh each): 2724
+PASS 16 moving parts
+PASS every moving part has exactly one motion (slide or rotate)
+PASS no moving part has a parent (Z4B is free of Z4A)
+
+== 2. Z3 side pod (left): stowed and deployed
+Z3A_L s=0: x 0.9000..1.6995  |y| 0.1460..0.2500  z 0.0305..0.1450
+PASS Z3A stowed: top 0.145, lower edge 0.0305, outer |y| 0.250
+Z3A_L s=1: x 0.9000..1.6995  |y| 0.1460..0.2500  z 0.1105..0.2250
+PASS Z3A deployed: top 0.225, lower edge 0.1105 (travel 0.080)
+rear end of the shell: the vertices with x > 1.63 lie at x [1.64, 1.6995]
+PASS swept-back rear edge: bottom corner x 1.640, top corner x 1.6995 (instruction 1.700, 0.5 mm clear of the tail shell)  bottom x 1.6400 top x 1.6995
+flange: []
+PASS inward flange |y| 0.232..0.250 exists on the lower edge  blocks 4
+the shell has no rear plate: the rear face is open; the slot seen from behind is |y| 0.146..0.240 wide (between the tub side and the outer wall) and z 0.030..0.145 (stowed) / 0.1105..0.225 (deployed) high; the core ends at x 1.618, the shell at x 1.640..1.700
+core: x 0.900..1.618 |y| 0.146..0.228 z 0.030..0.135
+
+== 3. Z4: the hood (rotation), the cheeks in the slot, the intake tower
+Z4A s=0: x 1.0750..1.5400  z 0.2065..0.2680
+Z4A s=1: x 1.0698..1.5383  z 0.2078..0.3079
+PASS Z4A lifts: the lower edge at the rear end (x 1.540) rises by about 0.040 (a rotation that lowers it would be a sign error)  the rear lower edge rises 0.0402
+Z4A deployed: the cheek lower edge at the rear end (x 1.540) is z 0.2467; the inner wall top and the outer shield top are both 0.262 -> engagement in the slot 15.3 mm (the instruction inner wall top 0.248 would give 1.3 mm, the v8 shield top 0.246 would give -0.7 mm)
+PASS Z4A deployed: the cheeks stay in the double-wall slot (>= 10 mm at the rear end, against both walls)
+hood hem: the cheek lower edge carries a 0.008 high hem (the same |y| as the cheek)
+Z4B tower s=0: x 1.5820..1.6580  |y| 0.0600  z 0.1250..0.2655
+PASS Z4B tower stowed: top 0.2655 (target 0.2655, 2.5 mm under the stowed hood top 0.268)
+   engagement in the well, stowed: the part runs from z 0.1250; the platform top 0.235 -> 110.0 mm below it; well floor 0.130, bottom clearance 5.0 mm
+Z4B tower s=1: x 1.5820..1.6580  |y| 0.0600  z 0.2150..0.3555
+PASS Z4B tower deployed: top 0.3555 and still 20.0 mm in the well (>= 10 mm)  bottom z 0.2150, platform top 0.235
+PASS Z4B tower deployed top <= the hard top 0.356
+PASS the tower is wholly inside the well footprint x 1.580..1.660, |y| <= 0.062
+Z4C halo deployed: z 0.2520..0.3300, leg bottom z 0.2520, the sleeve top 0.268 -> leg in the sleeve 16.0 mm
+
+== 4. Z1: the nose, the two wing halves, the tray flap
+nose section x 0.000: |y| <= 0.0400, z 0.0480..0.0980 (instruction 0.040, 0.048..0.098)
+nose section x 0.300: |y| <= 0.1050, z 0.0550..0.1500 (instruction 0.105, 0.055..0.150)
+nose section x 0.880: |y| <= 0.1450, z 0.0200..0.1850 (instruction 0.145, top 0.185)
+PASS nose top line 0.098 -> 0.150 -> 0.185, monotone  [0.098, 0.15, 0.185]
+Z1A_L stowed: x 0.0900..0.1650  |y| 0.0820..0.3500  z 0.0360..0.0880
+Z1A_R stowed: x 0.0900..0.1650  |y| 0.0820..0.3500  z 0.0360..0.0880
+PASS Z1A inner end at least 6 mm clear of the nose side (taken over the chord x 0.095..0.165)  gap 6.25 mm (nose half width at x 0.165 is 0.0758, plate inner end 0.082)
+Z1B flap stowed: x 0.5605..0.8380 |y| <= 0.0845 z 0.1562..0.1825 ; deployed: z 0.1730..0.1972
+PASS Z1B turns about its rear edge and the FRONT edge goes up (instruction about 0.032)  front edge rises 0.0315
+Z1B rear edge moves 0.0001 (the axis is at the rear edge)
+PASS Z1B: the rear edge stays (< 1 mm)
+Z1B stowed top at the front x 0.5605: 0.1657 vs nose top there 0.1657 ; at the rear x 0.8395: 0.1825 vs 0.1826 (flush)
+
+== 5. travel and duration table (the instruction): 
+PASS Z1A_L  slide 0.0420 in 0.14 s
+PASS Z1A_R  slide 0.0420 in 0.14 s
+PASS Z1B    rotate 0.1134 in 0.14 s
+PASS Z3A_L  slide 0.0800 in 0.18 s
+PASS Z3A_R  slide 0.0800 in 0.18 s
+PASS Z4A    rotate 0.0838 in 0.18 s
+PASS Z4B    slide 0.0900 in 0.18 s
+PASS Z4C    slide 0.0450 in 0.14 s
+PASS Z5A    slide 0.0620 in 0.10 s
+PASS Z5B    rotate 1.5708 in 0.10 s
+
+RESULT: ALL PASS (52 PASS, 0 FAIL)

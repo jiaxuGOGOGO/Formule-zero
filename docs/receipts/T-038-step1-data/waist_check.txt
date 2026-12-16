@@ -1,0 +1,48 @@
+== 1. the pod skin (outer face of Z3A_L), stowed: the half width read from the mesh against the instruction
+PASS skin half width at x 0.9000: instruction 0.2370  read 0.2370
+PASS skin half width at x 1.0000: instruction 0.2500  read 0.2500
+PASS skin half width at x 1.1250: instruction 0.2500  read 0.2500
+PASS skin half width at x 1.2500: instruction 0.2500  read 0.2500
+PASS skin half width at x 1.4395: instruction 0.2400  read 0.2400
+PASS skin half width at x 1.6290: instruction 0.2300  read 0.2300
+PASS skin half width at x 1.6350: instruction 0.2300  read 0.2300
+wall thickness 0.010, flange 0.018 wide (follows the skin), top / bottom / travel unchanged: z 0.0305..0.1450 -> deployed 0.1105..0.2250
+PASS Z3A top 0.145 / deployed 0.225, rear sweep x 1.640 / 1.6995 unchanged
+
+== 2. the core against the shell inner wall (stowed shell): the gap, the core outer face read at several x
+   x 0.9005: core outer face |y| 0.2146, shell inner wall 0.2271 -> gap 12.50 mm
+   x 0.9500: core outer face |y| 0.2210, shell inner wall 0.2335 -> gap 12.50 mm
+   x 1.0000: core outer face |y| 0.2275, shell inner wall 0.2400 -> gap 12.50 mm
+   x 1.0500: core outer face |y| 0.2275, shell inner wall 0.2400 -> gap 12.50 mm
+   x 1.0805: core outer face |y| 0.2275, shell inner wall 0.2400 -> gap 12.50 mm
+   x 1.1000: core outer face |y| 0.2275, shell inner wall 0.2400 -> gap 12.50 mm
+   x 1.2500: core outer face |y| 0.2275, shell inner wall 0.2400 -> gap 12.50 mm
+   x 1.4000: core outer face |y| 0.2196, shell inner wall 0.2321 -> gap 12.50 mm
+   x 1.5000: core outer face |y| 0.2143, shell inner wall 0.2268 -> gap 12.50 mm
+   x 1.6000: core outer face |y| 0.2090, shell inner wall 0.2215 -> gap 12.50 mm
+   x 1.6175: core outer face |y| 0.2081, shell inner wall 0.2206 -> gap 12.50 mm
+PASS the core outer face is at least 4 mm inside the shell inner wall everywhere sampled (it is more because it also clears the flange)  smallest 12.50 mm
+PASS core to shell face-to-face distance (stowed and deployed)  stowed 4.46 mm, deployed 4.46 mm
+Z3B cover stowed x 0.9000..0.9900, deployed x 0.9900..1.0800, |y| 0.1530..0.2090, z 0.0495..0.1155 ; the hole |y| 0.1510..0.2110 z 0.0475..0.1175 x 0.900..1.081 (the intake opening was moved inwards 0.188 -> 0.181, T-038)
+PASS the cover (hiding place) still fits: deployed cover end <= hole end 1.081 and 1 mm clear  deployed end 1.0800
+the thinnest wall left beside the hole: at x 0.900 the core outer face is 0.2146 and the hole outer edge 0.2110 -> 3.6 mm of core wall (the intake opening was moved inwards 0.188 -> 0.181)
+
+== 3. the floor against the pod skin and the keep-out boxes (the floor half width read from the vertices of the floor meshes)
+PASS floor half width at the corner x 0.300: instruction 0.199  read from the vertices 0.1990
+PASS floor half width at the corner x 0.576: instruction 0.199  read from the vertices 0.1990
+PASS floor half width at the corner x 0.900: instruction 0.225  read from the vertices 0.2250
+PASS floor half width at the corner x 1.000: instruction 0.238  read from the vertices 0.2380
+PASS floor half width at the corner x 1.250: instruction 0.238  read from the vertices 0.2380
+PASS floor half width at the corner x 1.629: instruction 0.218  read from the vertices 0.2180
+PASS floor half width at the corner x 2.045: instruction 0.218  read from the vertices 0.2180
+PASS between x 0.900 and 1.629 the floor is never wider than the skin minus 0.012 (checked at 74 stations; margin is skin - floor)  smallest margin 0.0120 at x 0.900
+front keep-out box inner face |y| 0.2002 ; floor front section |y| 0.199 -> 1.21 mm clear ; rear box inner face |y| 0.2550 ; floor behind x 1.629 |y| 0.218 -> 37.0 mm clear
+PASS floor to the front keep-out box inner face at least 0.5 mm  1.21 mm
+
+== 4. the tower well (well floor 0.130 -> 0.120, tower lower end 0.135 -> 0.125)
+Z4B stowed z 0.1250..0.2655, deployed z 0.2150..0.3555 ; platform top 0.235 ; well floor 0.120
+PASS tower deployed: top 0.3555, in the well 20.0 mm (target 20)
+PASS tower stowed: bottom 0.125, 5.0 mm over the well floor; top 0.2655 unchanged
+the tub top block under the well: tub z range 0.020..0.200; the well floor 0.120 leaves 100 mm of tub below it
+
+RESULT: ALL PASS (22 PASS, 0 FAIL)
