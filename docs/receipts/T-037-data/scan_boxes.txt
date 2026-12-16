@@ -1,0 +1,46 @@
+== 2. bounding box of every part in both poses against its zone box (design coordinates)
+Z1_FIXED     fixed     x 0.0000..0.8800  y -0.3500..+0.3500  z 0.0200..0.1500   inside
+Z1B          stowed    x 0.4405..0.8795  y -0.2000..+0.2000  z 0.1185..0.1500   inside
+Z1B          deployed  x 0.4405..0.8795  y -0.2000..+0.2000  z 0.1505..0.1820   inside
+Z1A          stowed    x 0.0900..0.1650  y -0.3500..+0.3500  z 0.0360..0.0880   inside
+Z1A          deployed  x 0.0900..0.1650  y -0.3500..+0.3500  z 0.0780..0.1300   inside
+Z3_FIXED_L   fixed     x 0.9000..1.6180  y +0.1460..+0.2300  z 0.0300..0.1350   inside
+Z3A_L        stowed    x 0.9000..1.6800  y +0.1460..+0.2500  z 0.0305..0.1390   inside
+Z3A_L        deployed  x 0.9000..1.6800  y +0.1460..+0.2500  z 0.0850..0.1935   inside
+Z3B_L        stowed    x 0.9000..0.9900  y +0.1600..+0.2160  z 0.0495..0.1155   inside
+Z3B_L        deployed  x 0.9900..1.0800  y +0.1600..+0.2160  z 0.0495..0.1155   inside
+Z3_FIXED_R   fixed     x 0.9000..1.6180  y -0.2300..-0.1460  z 0.0300..0.1350   inside
+Z3A_R        stowed    x 0.9000..1.6800  y -0.2500..-0.1460  z 0.0305..0.1390   inside
+Z3A_R        deployed  x 0.9000..1.6800  y -0.2500..-0.1460  z 0.0850..0.1935   inside
+Z3B_R        stowed    x 0.9000..0.9900  y -0.2160..-0.1600  z 0.0495..0.1155   inside
+Z3B_R        deployed  x 0.9900..1.0800  y -0.2160..-0.1600  z 0.0495..0.1155   inside
+Z4_FIXED     fixed     x 1.0570..1.6000  y -0.1450..+0.1450  z 0.2000..0.2900   4 of 20 blocks OUTSIDE Z4
+      block outside: x 1.0600..1.0720  y -0.1140..+0.1140  z 0.2000..0.2060
+      block outside: x 1.5480..1.5600  y -0.1140..+0.1140  z 0.2000..0.2060
+      block outside: x 1.0720..1.5480  y +0.1020..+0.1140  z 0.2000..0.2060
+      block outside: x 1.0720..1.5480  y -0.1140..-0.1020  z 0.2000..0.2060
+Z4A          stowed    x 1.0750..1.5400  y -0.1420..+0.1420  z 0.2065..0.2680   inside
+Z4A          deployed  x 1.0698..1.5383  y -0.1420..+0.1420  z 0.2078..0.3079   inside
+Z4B          stowed    x 1.5600..1.6600  y -0.1100..+0.1100  z 0.2455..0.2655   inside
+Z4B          deployed  x 1.5533..1.6546  y -0.1100..+0.1100  z 0.3272..0.3555   inside
+Z4C          stowed    x 1.0620..1.3560  y -0.1136..+0.1136  z 0.2070..0.2850   inside
+Z4C          deployed  x 1.0620..1.3560  y -0.1136..+0.1136  z 0.2520..0.3300   inside
+Z5_FIXED     fixed     x 1.7000..2.1150  y -0.2500..+0.2500  z 0.0500..0.2400   inside
+Z5A          stowed    x 1.8000..1.8900  y -0.2310..+0.2310  z 0.1850..0.2880   inside
+Z5A          deployed  x 1.8000..1.8900  y -0.2310..+0.2310  z 0.2470..0.3500   inside
+Z5B          stowed    x 2.0300..2.1000  y -0.1300..+0.1300  z 0.0585..0.0625   inside
+Z5B          deployed  x 2.0260..2.0300  y -0.1300..+0.1300  z 0.0585..0.1285   inside
+Z2_FIXED_FL  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_FL       stowed    radius 0.0842 (limit 0.088)  depth from the outer face 0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_FL       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_FR  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_FR       stowed    radius 0.0842 (limit 0.088)  depth from the outer face -0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_FR       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_RL  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_RL       stowed    radius 0.0842 (limit 0.088)  depth from the outer face 0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_RL       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_RR  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_RR       stowed    radius 0.0842 (limit 0.088)  depth from the outer face -0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_RR       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+parts outside their zone box: 1
+(boxes took 0.0 s)

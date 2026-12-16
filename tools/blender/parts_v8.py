@@ -80,7 +80,8 @@ def build_z1():
     nose_rear_core = bx(0.440, 0.880, -0.200, 0.200, 0.020, 0.118)             # the fixed nose body behind x 0.440: its top at 0.118, Z1B (the nose-back shell) covers it up to 0.150 stowed
     parts.append(Part('Z1_FIXED', 'Z1', blocks(*nose_front, nose_rear_core, *main_wing_box()), mat='fixed'))
     # Z1B nose-back shell: x 0.440..0.880, a cap over the core, thickness 0.032 stowed (0.118..0.150), slides +z 0.032
-    shell = bx(0.440, 0.880, -0.200, 0.200, 0.118, 0.150)
+    # 0.5 mm clearance on the three faces that met the fixed parts exactly (the nose loft ends at x 0.440, the core top is 0.118, the tub front band starts at x 0.880): zero-gap contacts count as intersections
+    shell = bx(0.4405, 0.8795, -0.200, 0.200, 0.1185, 0.150)
     parts.append(Part('Z1B', 'Z1', blocks(shell), fixed=False, kind='slide', direction=(0, 0, 1), travel=Z1B_TRAVEL, dur=0.14, mat='moving'))
     # Z1A upper wing group: two thin full-width plates (aerofoil stand-ins), a cross beam between them, and two end plates.  Stowed: the top plate top at 0.070 (flush with the main wing top)
     wx0, wx1 = 0.095, 0.155
@@ -258,7 +259,10 @@ def build_z4():
         o, i = SLEEVE_OUT, SLEEVE_IN
         z0, z1 = 0.206, SLEEVE_TOP
         sleeves += [bx(sx - o, sx + o, sy - o, sy - i, z0, z1), bx(sx - o, sx + o, sy + i, sy + o, z0, z1), bx(sx - o, sx - i, sy - i, sy + i, z0, z1), bx(sx + i, sx + o, sy - i, sy + i, z0, z1)]
-    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves), mat='fixed'))
+    # skirt plates: the hood has no skirt of its own (it would have to pass through the shoulder band z 0.194..0.206 to reach down); instead a thin fixed plate stands on the shoulder band just outside each hood cheek, x 1.080..1.540,
+    # |y| 0.143..0.145 (1 mm outside the cheek, 0 against the band), z 0.2065..0.246: when the hood tilts up (the rear end rises 0.040) the plate still covers the wedge between the cheek and the tub when seen from the side
+    skirts = [bx(1.080, 1.540, 0.143, 0.145, Z4_BASE, 0.246), bx(1.080, 1.540, -0.145, -0.143, Z4_BASE, 0.246)]
+    parts.append(Part('Z4_FIXED', 'Z4', blocks(*rim, *posts, *sleeves, *skirts), mat='fixed'))
     # Z4A hood shell: two side cheeks (|y| 0.122..0.142), a head-rest fairing (top plate + two skirts), all one rigid piece; lifts 4.8 degrees about the transverse axis x 1.060, z 0.206 (the rear end goes up)
     hx0, hx1 = HOOD_X
     cheeks = sym(hx0, hx1, HOOD_SIDE_Y[0], HOOD_SIDE_Y[1], Z4_BASE, HOOD_TOP)

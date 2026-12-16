@@ -1,0 +1,82 @@
+== 6. exposed and hidden, every moving part stowed (design coordinates).  One reading per kind of motion: a vertical slide (stands proud of / hides under the neighbouring fixed surface), the intake flap (slides along x), the rim layer (slides along y), the hood (rotates), the diffuser fins (rotate)
+Z1B     vertical slide 0.0320: stowed z 0.1185..0.1500 (deployed 0.1505..0.1820) | highest fixed surface beside it 0.2000 -> the stowed part stands -50.0 mm above it | the part is 31.5 mm tall of which 0.0 mm are above that surface | free space under the part: 0.5 mm
+Z1A     vertical slide 0.0420: stowed z 0.0360..0.0880 (deployed 0.0780..0.1300) | highest fixed surface beside it 0.1500 -> the stowed part stands -62.0 mm above it | the part is 52.0 mm tall of which 0.0 mm are above that surface | free space under the part: 6.0 mm
+Z2A_FL  rim layer, slide along the wheel axis (inwards) 0.0140: the stowed outer face lies +0.0 mm from the tyre outer face (0 = flush; negative = recessed) | deployed the layer is 8.0 mm from the fixed inner layer (the rim recess is 0.034 deep)
+Z2A_FR  rim layer, slide along the wheel axis (inwards) 0.0140: the stowed outer face lies +0.0 mm from the tyre outer face (0 = flush; negative = recessed) | deployed the layer is 8.0 mm from the fixed inner layer (the rim recess is 0.034 deep)
+Z2A_RL  rim layer, slide along the wheel axis (inwards) 0.0140: the stowed outer face lies +0.0 mm from the tyre outer face (0 = flush; negative = recessed) | deployed the layer is 8.0 mm from the fixed inner layer (the rim recess is 0.034 deep)
+Z2A_RR  rim layer, slide along the wheel axis (inwards) 0.0140: the stowed outer face lies +0.0 mm from the tyre outer face (0 = flush; negative = recessed) | deployed the layer is 8.0 mm from the fixed inner layer (the rim recess is 0.034 deep)
+Z3A_L   vertical slide 0.0545: stowed z 0.0305..0.1390 (deployed 0.0850..0.1935) | highest fixed surface beside it 0.2710 -> the stowed part stands -132.0 mm above it | the part is 108.5 mm tall of which 0.0 mm are above that surface | free space under the part: 0.5 mm
+Z3B_L   intake flap, slide +x 0.0900: stowed front face x 0.9000 against the core front face x 0.9000 -> +0.0 mm | deployed x 0.9900..1.0800, free length behind it before the hole floor 1.0 mm | the cover is 56 x 66 mm in section, the hole 60 x 70 mm (gap 2 mm each side)
+Z3A_R   vertical slide 0.0545: stowed z 0.0305..0.1390 (deployed 0.0850..0.1935) | highest fixed surface beside it 0.2710 -> the stowed part stands -132.0 mm above it | the part is 108.5 mm tall of which 0.0 mm are above that surface | free space under the part: 0.5 mm
+Z3B_R   intake flap, slide +x 0.0900: stowed front face x 0.9000 against the core front face x 0.9000 -> +0.0 mm | deployed x 0.9900..1.0800, free length behind it before the hole floor 1.0 mm | the cover is 56 x 66 mm in section, the hole 60 x 70 mm (gap 2 mm each side)
+Z4A     hood, rotation 4.80 deg about x 1.060, z 0.206: stowed z 0.2065..0.2680, deployed z 0.2078..0.3079 | the rear lower edge rises 1.3 mm | gap to the fixed skirt plates: stowed 1.00 mm, deployed 1.00 mm | the opening between the cheek lower edge and the tub top seen from the side is covered by the skirt plates up to z 0.246 (the wedge at the rear end opens to 1.3 mm, measured as the rise of the lowest point of the hood)
+Z4B     vertical slide 0.0400: stowed z 0.2455..0.2655 (deployed 0.3272..0.3555) | highest fixed surface beside it 0.2900 -> the stowed part stands -24.5 mm above it | the part is 20.0 mm tall of which 0.0 mm are above that surface | free space under the part: 39.5 mm
+Z4C     vertical slide 0.0450: stowed z 0.2070..0.2850 (deployed 0.2520..0.3300) | highest fixed surface beside it 0.2900 -> the stowed part stands -5.0 mm above it | the part is 78.0 mm tall of which 0.0 mm are above that surface | free space under the part: 1.0 mm
+Z5A     vertical slide 0.0620: stowed z 0.1850..0.2880 (deployed 0.2470..0.3500) | highest fixed surface beside it 0.2400 -> the stowed part stands +48.0 mm above it | the part is 103.0 mm tall of which 48.0 mm are above that surface | free space under the part: 10.0 mm
+Z5B     diffuser fins, rotation -90 deg about the front edge: stowed the fins lie z 0.0585..0.0625, 4.5 mm above the table top 0.058 (clearance 0.50 mm) | deployed they stand z 0.0585..0.1285 (70.0 mm high)
+
+== 7. seams: for every moving part stowed, the neighbours within 20 mm: gap (face-to-face) and step (height difference along the motion direction between the closest points)
+Z1B (motion direction [0.0, 0.0, 1.0]):
+    Z1_FIXED                     gap   0.500 mm   step  +0.000 mm 
+    tub0                         gap   0.500 mm   step  +0.000 mm 
+    band_x_0.880                 gap   0.500 mm   step  +0.000 mm 
+Z1A (motion direction [0.0, 0.0, 1.0]):
+    Z1_FIXED                     gap   2.000 mm   step  +0.000 mm 
+Z2A_FL (motion direction [0.0, -1.0, 0.0]):
+    WHEEL_FL                     gap   5.221 mm   step  +0.000 mm 
+Z2A_FR (motion direction [0.0, 1.0, 0.0]):
+    WHEEL_FR                     gap   5.221 mm   step  +0.000 mm 
+Z2A_RL (motion direction [0.0, -1.0, 0.0]):
+    WHEEL_RL                     gap   5.221 mm   step  +0.000 mm 
+Z2A_RR (motion direction [0.0, 1.0, 0.0]):
+    WHEEL_RR                     gap   5.221 mm   step  +0.000 mm 
+Z3A_L (motion direction [0.0, 0.0, 1.0]):
+    floor                        gap   0.500 mm   step  +0.500 mm 
+    Z3_FIXED_L                   gap   0.500 mm   step  +0.500 mm 
+    tub0                         gap   1.000 mm   step  +0.000 mm 
+    tub1                         gap   1.000 mm   step  +0.000 mm 
+    tub2                         gap   1.000 mm   step  +0.000 mm 
+    band_x_0.880                 gap   1.000 mm   step  +0.000 mm 
+    band_x_1.688                 gap   8.062 mm   step  +0.000 mm 
+    WHEEL_RL                     gap  15.000 mm   step  -0.000 mm 
+Z3B_L (motion direction [1.0, 0.0, 0.0]):
+    Z3_FIXED_L                   gap   2.000 mm   step  +0.000 mm 
+    tub0                         gap  15.000 mm   step  +0.000 mm 
+    band_x_0.880                 gap  15.000 mm   step  +0.000 mm 
+    floor                        gap  19.500 mm   step  -0.000 mm 
+Z3A_R (motion direction [0.0, 0.0, 1.0]):
+    floor                        gap   0.500 mm   step  +0.500 mm 
+    Z3_FIXED_R                   gap   0.500 mm   step  +0.500 mm 
+    tub0                         gap   1.000 mm   step  +0.000 mm 
+    tub1                         gap   1.000 mm   step  +0.000 mm 
+    tub3                         gap   1.000 mm   step  +0.000 mm 
+    band_x_0.880                 gap   1.000 mm   step  +0.000 mm 
+    band_x_1.688                 gap   8.062 mm   step  +0.000 mm 
+    WHEEL_RR                     gap  15.000 mm   step  -0.000 mm 
+Z3B_R (motion direction [1.0, 0.0, 0.0]):
+    Z3_FIXED_R                   gap   2.000 mm   step  +0.000 mm 
+    tub0                         gap  15.000 mm   step  +0.000 mm 
+    band_x_0.880                 gap  15.000 mm   step  +0.000 mm 
+    floor                        gap  19.500 mm   step  +0.000 mm 
+Z4A (motion direction [0.0, 0.0, 1.0]):
+    Z4_FIXED                     gap   1.000 mm   step  +0.000 mm 
+    shoulder_band_L              gap   3.041 mm   step  +0.500 mm 
+    shoulder_band_R              gap   3.041 mm   step  +0.500 mm 
+    tub2                         gap   6.500 mm   step  +6.500 mm 
+    tub3                         gap   6.500 mm   step  +6.500 mm 
+    Z4C (moving, stowed)         gap   9.000 mm   step  +0.000 mm 
+    tub0                         gap  16.348 mm   step  +6.500 mm 
+Z4B (motion direction [0.0, 0.0, 1.0]):
+    Z4_FIXED                     gap   6.000 mm   step  +0.000 mm 
+Z4C (motion direction [0.0, 0.0, 1.0]):
+    Z4_FIXED                     gap   1.000 mm   step  +1.000 mm 
+    tub2                         gap   7.000 mm   step  +7.000 mm 
+    tub3                         gap   7.000 mm   step  +7.000 mm 
+    tub0                         gap   7.280 mm   step  +7.000 mm 
+    Z4A (moving, stowed)         gap   9.000 mm   step  +0.000 mm 
+Z5A (motion direction [0.0, 0.0, 1.0]):
+    Z5_FIXED                     gap   2.000 mm   step  +0.000 mm 
+Z5B (motion direction [0.0, 0.0, 1.0]):
+    Z5_FIXED                     gap   0.500 mm   step  +0.500 mm 
+Z1B at s=0: top of the nose-back shell at x 0.880 = 0.1500 ; the tub top is 0.2000 -> step 50.0 mm (the shell end is 0.5 mm in front of the tub band, gap 0.50 mm)
+Z1B at s=1: top of the nose-back shell at x 0.880 = 0.1820 ; the tub top is 0.2000 -> step 18.0 mm (the shell end is 0.5 mm in front of the tub band, gap 0.50 mm)

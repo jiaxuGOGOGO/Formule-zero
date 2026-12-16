@@ -1,0 +1,181 @@
+{
+ "dims": {
+  "all stowed": {
+   "length": 2.115,
+   "width": 0.75,
+   "height": 0.29,
+   "wheel_d": 0.271,
+   "wheelbase": 1.354,
+   "len_over_width": 2.8200000000000003,
+   "wheelbase_over_len": 0.6401891252955082,
+   "wheel_over_len": 0.12813238770685578,
+   "wheel_over_height": 0.9344827586206897,
+   "len_over_height": 7.293103448275863,
+   "tallest": [
+    0.29,
+    "Z4_FIXED"
+   ]
+  },
+  "all deployed": {
+   "length": 2.115,
+   "width": 0.75,
+   "height": 0.35549803112473477,
+   "wheel_d": 0.271,
+   "wheelbase": 1.354,
+   "len_over_width": 2.8200000000000003,
+   "wheelbase_over_len": 0.6401891252955082,
+   "wheel_over_len": 0.12813238770685578,
+   "wheel_over_height": 0.7623108323345773,
+   "len_over_height": 5.949400038330742,
+   "tallest": [
+    0.35549803112473477,
+    "Z4B"
+   ]
+  }
+ },
+ "boxes": {
+  "outside": 1
+ },
+ "positions": {
+  "crossings": 0,
+  "pairs": []
+ },
+ "steer": {
+  "min_clearance_mm": 15.579713516449601,
+  "detail": {
+   "all stowed WHEEL_FL": {
+    "FRAME": [
+     0.03685513423417512,
+     0.4636,
+     "WHEEL_FL"
+    ],
+    "Z1_FIXED": [
+     0.016440580356458755,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "Z1B": [
+     0.0155797135164496,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "SUSP_susp_FL_0": [
+     0.0,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "SUSP_susp_FL_1": [
+     0.0,
+     -0.4636,
+     "WHEEL_FL"
+    ]
+   },
+   "all stowed WHEEL_FR": {
+    "FRAME": [
+     0.03685513423417512,
+     -0.4636,
+     "WHEEL_FR"
+    ],
+    "Z1_FIXED": [
+     0.016440580356458755,
+     0.4636,
+     "WHEEL_FR"
+    ],
+    "Z1B": [
+     0.0155797135164496,
+     0.4636,
+     "WHEEL_FR"
+    ],
+    "SUSP_susp_FR_0": [
+     0.0,
+     -0.4636,
+     "WHEEL_FR"
+    ],
+    "SUSP_susp_FR_1": [
+     0.0,
+     -0.4636,
+     "WHEEL_FR"
+    ]
+   },
+   "all deployed WHEEL_FL": {
+    "FRAME": [
+     0.03685513423417512,
+     0.4636,
+     "WHEEL_FL"
+    ],
+    "Z1_FIXED": [
+     0.016440580356458755,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "Z1B": [
+     0.016314779749656876,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "SUSP_susp_FL_0": [
+     0.0,
+     -0.4636,
+     "WHEEL_FL"
+    ],
+    "SUSP_susp_FL_1": [
+     0.0,
+     -0.4636,
+     "WHEEL_FL"
+    ]
+   },
+   "all deployed WHEEL_FR": {
+    "FRAME": [
+     0.03685513423417512,
+     -0.4636,
+     "WHEEL_FR"
+    ],
+    "Z1_FIXED": [
+     0.016440580356458755,
+     0.4636,
+     "WHEEL_FR"
+    ],
+    "Z1B": [
+     0.016314779749656876,
+     0.4636,
+     "WHEEL_FR"
+    ],
+    "SUSP_susp_FR_0": [
+     0.0,
+     -0.4636,
+     "WHEEL_FR"
+    ],
+    "SUSP_susp_FR_1": [
+     0.0,
+     -0.4636,
+     "WHEEL_FR"
+    ]
+   }
+  }
+ },
+ "combos": {
+  "fixed_pairs": [
+   [
+    "FRAME",
+    "Z1_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_L"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_R"
+   ],
+   [
+    "FRAME",
+    "Z4_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z5_FIXED"
+   ]
+  ],
+  "bad": []
+ }
+}

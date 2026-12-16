@@ -1,0 +1,8 @@
+== 1. overall size and the four ratios, read from the meshes (design coordinates; the car-local conversion is X = 1.597 - x)
+all stowed: x 0.0000..2.1150 (length 2.1150)  y -0.3750..+0.3750 (width 0.7500)  z 0.0000..0.2900 (height 0.2900)
+   ratios: length/width 2.8200 (target 2.82) | wheelbase/length 0.6402 (0.640) | wheel d/length 0.1281 (0.128) | wheel d/height 0.9345 (0.76) | length/height 7.2931
+   tallest point 0.2900 is on Z4_FIXED
+all deployed: x 0.0000..2.1150 (length 2.1150)  y -0.3750..+0.3750 (width 0.7500)  z 0.0000..0.3555 (height 0.3555)
+   ratios: length/width 2.8200 (target 2.82) | wheelbase/length 0.6402 (0.640) | wheel d/length 0.1281 (0.128) | wheel d/height 0.7623 (0.76) | length/height 5.9494
+   tallest point 0.3555 is on Z4B
+(dims took 0.0 s)
