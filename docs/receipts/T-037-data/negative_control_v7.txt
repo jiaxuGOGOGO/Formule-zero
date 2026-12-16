@@ -1,0 +1,24 @@
+v7 front_wing solid: 6 connected pieces, 4 of them full-width elements (1..4), the rest are end plates
+turning_vanes solid: 8 vanes, 2 of them at the front wheel (x centre 1.18)
+   front vane 1: x 1.120..1.240  y +0.138..+0.150  z 0.040..0.142  (12 triangles)
+   front vane 2: x 1.120..1.240  y -0.150..-0.138  z 0.040..0.142  (12 triangles)
+FW_FLAP at rest (pivot added back): x 1.1716..1.2156  y -0.2800..+0.2800  z 0.0540..0.0702  (208 triangles)
+element 4: x 1.2236..1.2729  y -0.2950..+0.2950  z 0.0460..0.0612
+
+--- NEW tool: triangle-triangle intersection, v7 at rest ---
+FW_FLAP (element 5)  x front vane 1 (y +0.144): 216 intersecting triangle pairs ; face-to-face distance 0.0000 mm
+      the crossing lies in x 1.1716..1.2156  y -0.2800..+0.2800  z 0.0540..0.0702
+FW_FLAP (element 5)  x front vane 2 (y -0.144): 216 intersecting triangle pairs ; face-to-face distance 0.0000 mm
+      the crossing lies in x 1.1716..1.2156  y -0.2800..+0.2800  z 0.0540..0.0702
+element 4            x front vane 1 (y +0.144): 86 intersecting triangle pairs ; face-to-face distance 0.0000 mm
+      the crossing lies in x 1.2236..1.2416  y -0.2950..+0.2950  z 0.0509..0.0612
+element 4            x front vane 2 (y -0.144): 88 intersecting triangle pairs ; face-to-face distance 0.0000 mm
+      the crossing lies in x 1.2236..1.2416  y -0.2950..+0.2950  z 0.0509..0.0612
+
+--- OLD method (T-035r1: vertex to nearest surface point), same pair, for the record ---
+FW_FLAP (element 5)  x front vane 1: vertex method distance 28.800 mm
+FW_FLAP (element 5)  x front vane 2: vertex method distance 28.800 mm
+element 4            x front vane 1: vertex method distance 11.029 mm
+element 4            x front vane 2: vertex method distance 11.029 mm
+
+NEGATIVE CONTROL: PASSED - the new tool reports the crossings
