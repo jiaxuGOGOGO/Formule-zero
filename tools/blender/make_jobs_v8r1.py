@@ -41,7 +41,7 @@ def to_obj_lines(name, mesh, mat, off):
 
 def write_state(fname, s, only_zone=None, skip_zones=()):
     """s: dict part name -> s in [0, 1] (parts not listed stay stowed); an OBJ with the frame, the wheels, the fixed parts and the moving parts in that pose"""
-    lines = ['# T-037 state, car-local']
+    lines = ['# T-037r1 state, car-local']
     off = 0
     items = [('FRAME', F.merge([m for n, m in frame_parts]), 'Frame_Grey')]
     for n, m in WHEELS.items():
@@ -134,6 +134,26 @@ def v7_jobs(v8_obj):
     return [dict(name='T037r1_v7v8_v8', obj=v8_obj, camera=cam_side(850), probe=pr), dict(name='T037r1_v7v8_v7', obj=v7, camera=cam_side(850), probe=pr)]
 
 
+def v8_deployed_state():
+    """the committed v8 car, all moving parts at s = 1, written as a state OBJ in car-local coordinates (the v8 modules are imported read-only)"""
+    import car_params_v8 as P8
+    import frame_v8 as F8
+    import parts_v8 as PT8
+    parts8, by8 = PT8.all_parts()
+    s8 = {p.name: 1.0 for p in parts8 if not p.fixed}
+    lines = ['# v8 deployed, car-local']
+    off = 0
+    items = [('FRAME', F8.merge([m for n, m in F8.frame_parts()]), 'Frame_Grey')] + [(n, m, 'Wheel_Grey') for n, m in F8.wheels().items()]
+    for p in parts8:
+        items.append((p.name, PT8.pose_of(p.name, s8, by8), 'Fixed_DarkGrey' if p.fixed else 'Moving_Grey'))
+    for name, mesh, mat in items:
+        l, off = to_obj_lines(name, mesh, mat, off)
+        lines += l
+    path = STATES / 'v8_deployed.obj'
+    path.write_text(NL.join(lines) + NL, encoding='utf-8')
+    return str(path)
+
+
 def zone_cam(zone, state_open):
     """close-up of a zone: an orthographic side view centred on the zone"""
     centre = {'Z1': (0.22, 0.0, 0.10), 'Z2': (0.42, 0.375, 0.1355), 'Z3': (1.30, 0.0, 0.11), 'Z4': (1.33, 0.0, 0.26), 'Z5': (1.90, 0.0, 0.20)}[zone]
@@ -173,6 +193,8 @@ def main():
         for tag, zs in combos:
             obj = write_state('chase_' + tag, zone_state(zs))
             jobs.append(dict(name='T037r1_chase_%s' % tag, obj=obj, camera=cam_chase(), probe=pr))
+    if 'chase' in want:
+        jobs.append(dict(name='T037r1_chase_v8_deployed_raw', obj=v8_deployed_state(), camera=cam_chase(), probe=pr))
     if 'zones' in want:
         for z in ('Z1', 'Z2', 'Z3', 'Z4', 'Z5'):
             for tag, s in (('stowed', 0.0), ('half', 0.5), ('deployed', 1.0)):

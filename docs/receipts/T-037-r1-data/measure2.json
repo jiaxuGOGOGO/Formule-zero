@@ -1,0 +1,112 @@
+{
+ "side_stowed_topline": {
+  "0.05": 0.1069411764705882,
+  "0.3": 0.19870588235294115,
+  "0.7": 0.17399999999999996,
+  "1.0": 0.19988235294117646,
+  "1.3": 0.28458823529411764,
+  "1.6": 0.2657647058823529,
+  "1.8": 0.2681176470588235,
+  "2.0": 0.2881176470588235,
+  "2.1": 0.17635294117647057
+ },
+ "top_stowed_1.20": {
+  "run_px": 425,
+  "run_m": 0.5,
+  "all_px": 425
+ },
+ "top_stowed_1.80": {
+  "run_px": 404,
+  "run_m": 0.4752941176470588,
+  "all_px": 592
+ },
+ "top_stowed_2.00": {
+  "run_px": 527,
+  "run_m": 0.62,
+  "all_px": 527
+ },
+ "top_deployed_1.20": {
+  "run_px": 425,
+  "run_m": 0.5,
+  "all_px": 425
+ },
+ "top_deployed_1.80": {
+  "run_px": 404,
+  "run_m": 0.4752941176470588,
+  "all_px": 592
+ },
+ "top_deployed_2.00": {
+  "run_px": 527,
+  "run_m": 0.62,
+  "all_px": 527
+ },
+ "pods_only": {
+  "total": 7490,
+  "left": 3745,
+  "right": 3745
+ },
+ "seethrough_side under the hood cheeks (x 1.080..1.540, z 0.207..0.246)": {
+  "bg_px": 0,
+  "area": 12480
+ },
+ "seethrough_side under the intake tower (x 1.582..1.658, z 0.225..0.240; the tower bottom is 0.225, the platform top 0.235)": {
+  "bg_px": 0,
+  "area": 768
+ },
+ "seethrough_side between the rear wing and its base (x 1.945..2.045, z 0.262..0.3245)": {
+  "bg_px": 962,
+  "area": 4368
+ },
+ "seethrough_chase under the hood cheeks (x 1.080..1.540, z 0.207..0.246)": {
+  "bg_px": 0,
+  "area": 6560
+ },
+ "seethrough_chase under the intake tower (x 1.582..1.658, z 0.225..0.240; the tower bottom is 0.225, the platform top 0.235)": {
+  "bg_px": 0,
+  "area": 1764
+ },
+ "seethrough_chase between the rear wing and its base (x 1.945..2.045, z 0.262..0.3245)": {
+  "bg_px": 0,
+  "area": 7488
+ },
+ "rear rear wing plate (z 0.340)": [
+  [
+   696,
+   1222
+  ]
+ ],
+ "rear deck (z 0.163)": [
+  [
+   641,
+   1278
+  ]
+ ],
+ "rear tail shell rear face, lower part (z 0.120)": [
+  [
+   641,
+   734
+  ],
+  [
+   747,
+   755
+  ],
+  [
+   764,
+   1154
+  ],
+  [
+   1164,
+   1171
+  ],
+  [
+   1185,
+   1278
+  ]
+ ],
+ "rear tail shell rear face, near the lower edge (z 0.110)": [
+  [
+   641,
+   1278
+  ]
+ ]
+}

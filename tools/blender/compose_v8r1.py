@@ -1,4 +1,4 @@
-"""compose_v8.py -- T-037 item 4: builds the 23 finished pictures from the raw renders in t037_pics/raw (PIL, no resampling: pictures are cropped and placed, never scaled).
+"""compose_v8.py -- T-037 item 4: builds the 24 finished pictures from the raw renders in t037_pics/raw (PIL, no resampling: pictures are cropped and placed, never scaled).
 Run (repo root):  python tools/blender/compose_v8.py
 Outputs go to unity/Q18_Unity/Assets/Art/Test/shots/T037r1_*.png and docs/receipts/T-037-r1-data/pictures.json (px per metre, pixel of the physical rear axle centre or 'outside the picture', per picture).
 """
@@ -83,14 +83,23 @@ for z in ('Z1', 'Z2', 'Z3', 'Z4', 'Z5'):
     px = {'Z1': 700, 'Z2': 2200, 'Z3': 780, 'Z4': 880, 'Z5': 1500}[z]
     note(name, px, 'cells of 640 x 720 at rows 180..899; origin per cell: ' + str([res['T037r1_zone_%s_%s' % (z, t)]['origin_physical_rear_axle'] for t in ('stowed', 'half', 'deployed')]), 'left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move')
 
-# ---------------------------------------------------------------- 5. v7 against v8, both deployed, the same scale, the rear wheel centres on the same column; v8 on top, v7 below
+# ---------------------------------------------------------------- 5. v7 against r1, both deployed, the same scale, the rear wheel centres on the same column; r1 on top, v7 below
 a = load('T037r1_v7v8_v8').crop((0, ROW0, W, ROW0 + ROWN))
 b = load('T037r1_v7v8_v7').crop((0, ROW0, W, ROW0 + ROWN))
 c = canvas()
 c.paste(a, (0, 0))
 c.paste(b, (0, ROWN))
 c.save(SHOTS / 'T037r1_v7_v8_side.png')
-note('T037r1_v7_v8_side', 850, 'see note', 'upper = v8 all deployed, lower = v7 (q18_car_v7.obj) with FW_FLAP 0.3, RW_FLAP 0.698, DIFF_FLAP 0.25 rad, shifted so that its rear wheel centre is on the rear wheel centre of v8; the louvres are not turned; the turning signs were taken from the handoff wording, not checked against the Three.js code')
+note('T037r1_v7_v8_side', 850, 'see note', 'upper = r1 (q18_car_v8r1) all deployed (the file name keeps the T-037 name v7_v8), lower = v7 (q18_car_v7.obj) with FW_FLAP 0.3, RW_FLAP 0.698, DIFF_FLAP 0.25 rad, shifted so that its rear wheel centre is on the rear wheel centre of r1; the louvres are not turned; the turning signs were taken from the handoff wording, not checked against the Three.js code')
+
+# ---------------------------------------------------------------- 6. the chase picture of v8 all deployed next to r1 all deployed: v8 on the left, r1 on the right, each cropped to the middle 960 columns of its own 1920 picture (no scaling)
+va = load('T037r1_chase_v8_deployed_raw').crop((480, 0, 1440, H))
+vb = load('T037r1_chase_7_all_deployed').crop((480, 0, 1440, H))
+c = canvas()
+c.paste(va, (0, 0))
+c.paste(vb, (960, 0))
+c.save(SHOTS / 'T037r1_chase_v8_vs_r1.png')
+note('T037r1_chase_v8_vs_r1', None, 'see the chase pictures', 'left = v8 all deployed (q18_car_v8, T-037), right = r1 all deployed; the same chase camera; each half is the middle 960 columns (480..1439) of its own 1920 x 1080 picture, cut, not scaled; the car lies about at the middle of each half')
 
 (DATA / 'pictures.json').write_text(json.dumps(dict(pictures=META, chase_overlap=overlap_stats), indent=1), encoding='utf-8')
 print('pictures: %d' % len(META))

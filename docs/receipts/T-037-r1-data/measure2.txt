@@ -1,0 +1,43 @@
+origin of the physical rear axle in the side picture (from Blender): (1418.58, 690.88) ; the formulas assume (1418.6, 690.9)
+
+== 1. side view, all stowed: the height of the top line at nine design positions x (the highest non-background pixel of the column; 1 px = 1.18 mm)
+   x 0.05 : column  103, top row  600 -> z 0.1069 m   (lowest non-background row 671 -> z 0.0222)
+   x 0.30 : column  316, top row  522 -> z 0.1987 m   (lowest non-background row 680 -> z 0.0116)
+   x 0.70 : column  656, top row  543 -> z 0.1740 m   (lowest non-background row 680 -> z 0.0116)
+   x 1.00 : column  911, top row  521 -> z 0.1999 m   (lowest non-background row 680 -> z 0.0116)
+   x 1.30 : column 1166, top row  449 -> z 0.2846 m   (lowest non-background row 680 -> z 0.0116)
+   x 1.60 : column 1421, top row  465 -> z 0.2658 m   (lowest non-background row 680 -> z 0.0116)
+   x 1.80 : column 1591, top row  463 -> z 0.2681 m   (lowest non-background row 687 -> z 0.0034)
+   x 2.00 : column 1761, top row  446 -> z 0.2881 m   (lowest non-background row 680 -> z 0.0116)
+   x 2.10 : column 1846, top row  541 -> z 0.1764 m   (lowest non-background row 562 -> z 0.1505)
+   the line rises from the nose to x 1.00: False
+
+== 2. top view, all stowed and all deployed: the width of the car body at x 1.20, 1.80, 2.00 (the contiguous run of non-background pixels through the centre line, row 540); wheels at |y| 0.265..0.375 are separate runs unless they touch
+   stowed   x 1.20 : column 1081, run through the centre line rows 328..752 = 425 px = 0.5000 m ; all non-background pixels in the column 425 px = 0.5000 m
+   stowed   x 1.80 : column 1591, run through the centre line rows 338..741 = 404 px = 0.4753 m ; all non-background pixels in the column 592 px = 0.6965 m
+   stowed   x 2.00 : column 1761, run through the centre line rows 277..803 = 527 px = 0.6200 m ; all non-background pixels in the column 527 px = 0.6200 m
+   deployed x 1.20 : column 1081, run through the centre line rows 328..752 = 425 px = 0.5000 m ; all non-background pixels in the column 425 px = 0.5000 m
+   deployed x 1.80 : column 1591, run through the centre line rows 338..741 = 404 px = 0.4753 m ; all non-background pixels in the column 592 px = 0.6965 m
+   deployed x 2.00 : column 1761, run through the centre line rows 277..803 = 527 px = 0.6200 m ; all non-background pixels in the column 527 px = 0.6200 m
+
+== 3. chase: "only the side pods open" against "all stowed": pixels whose colour differs, the left half and the right half of the picture separately (the car centre line y = 0 is the picture column 960)
+   total 7490 px ; left half (columns 0..959) 3745 px ; right half (columns 960..1919) 3745 px ; target >= 800 on each side
+   of which the silhouette differs: 3178 px (left 1589, right 1589)
+   result: both sides >= 800
+
+== 4. see-through check (all deployed): background-coloured pixels inside a design rectangle, side view (orthographic, reliable) and chase (perspective, other parts hide or show things: reference only)
+   side  under the hood cheeks (x 1.080..1.540, z 0.207..0.246)                                          : picture columns 980..1369 rows 482..513 (12480 px), background pixels 0
+   side  under the intake tower (x 1.582..1.658, z 0.225..0.240; the tower bottom is 0.225, the platform top 0.235) : picture columns 1406..1469 rows 487..498 (768 px), background pixels 0
+   side  between the rear wing and its base (x 1.945..2.045, z 0.262..0.3245)                            : picture columns 1715..1798 rows 416..467 (4368 px), background pixels 962
+         where: rows 455..467 (z 0.2622..0.2775), columns 1715..1798 (x 1.9457..2.0445) ; background pixels per row: min 74, max 74 over 13 rows
+         the end plates (x 1.930..2.060) hide z 0.278..0.350 in the side view; the base top is z 0.262: rows between 455 and 468 are z 0.262..0.278
+   chase under the hood cheeks (x 1.080..1.540, z 0.207..0.246)                                          : bounding box of the projected corners (|y| <= 0.06) columns 920..999 rows 473..554 (6560 px), background pixels 0  (reference only)
+   chase under the intake tower (x 1.582..1.658, z 0.225..0.240; the tower bottom is 0.225, the platform top 0.235) : bounding box of the projected corners (|y| <= 0.06) columns 918..1001 rows 542..562 (1764 px), background pixels 0  (reference only)
+   chase between the rear wing and its base (x 1.945..2.045, z 0.262..0.3245)                            : bounding box of the projected corners (|y| <= 0.06) columns 908..1011 rows 544..615 (7488 px), background pixels 0  (reference only)
+
+== 5. rear view, all deployed (850 px/m, the image right is the car's -y): widths of the tail, the deck and the rear wing
+   rear wing plate (z 0.340)                            row 401 : 1 runs: columns 696..1222 = 527 px = 0.6200 m
+   deck (z 0.163)                                       row 552 : 1 runs: columns 641..1278 = 638 px = 0.7506 m
+   tail shell rear face, lower part (z 0.120)           row 588 : 5 runs: columns 641..734 = 94 px = 0.1106 m, columns 747..755 = 9 px = 0.0106 m, columns 764..1154 = 391 px = 0.4600 m, columns 1164..1171 = 8 px = 0.0094 m, columns 1185..1278 = 94 px = 0.1106 m
+   tail shell rear face, near the lower edge (z 0.110)  row 597 : 1 runs: columns 641..1278 = 638 px = 0.7506 m
+   the centre column 960: vertical runs (rows -> z): 389..680 (z 0.0116..0.3552)
