@@ -1,0 +1,119 @@
+== 1. side view: the top line x 1.00..2.10 every 0.02 (the highest non-background pixel of each column that is NOT a wheel colour #7A808E), stowed and deployed; the part on top is read from the meshes (the highest mesh point at that x)
+   x      picture stowed   mesh stowed (part)         picture deployed   mesh deployed (part)      note
+   1.00   0.2422           0.2426 (Z4_FIXED )          0.2422             0.2426 (Z4_FIXED )     
+   1.02   0.2516           0.2511 (Z4_FIXED )          0.2516             0.2511 (Z4_FIXED )     
+   1.04   0.2599           0.2596 (Z4_FIXED )          0.2599             0.2596 (Z4_FIXED )     
+   1.06   0.2681           0.2680 (Z4_FIXED )          0.2681             0.2680 (Z4_FIXED )     
+   1.08   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.10   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.12   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.14   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.16   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.18   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.20   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.22   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.24   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.26   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.28   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.30   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.32   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.34   0.2846           0.2850 (Z4C      )          0.3305             0.3300 (Z4C      )     
+   1.36   0.2681           0.2680 (Z4_FIXED )          0.2940             0.2934 (Z4A      )     
+   1.38   0.2681           0.2680 (Z4A      )          0.2952             0.2951 (Z4A      )     
+   1.40   0.2681           0.2680 (Z4A      )          0.2964             0.2968 (Z4A      )     
+   1.42   0.2681           0.2680 (Z4A      )          0.2987             0.2984 (Z4A      )     
+   1.44   0.2681           0.2680 (Z4A      )          0.3011             0.3015 (Z4A      )     
+   1.46   0.2716           0.2720 (Z4A      )          0.3069             0.3072 (Z4A      )     
+   1.48   0.2764           0.2760 (Z4A      )          0.3128             0.3130 (Z4A      )     
+   1.50   0.2799           0.2800 (Z4A      )          0.3187             0.3188 (Z4A      )     
+   1.52   0.2846           0.2840 (Z4A      )          0.3246             0.3246 (Z4A      )     
+   1.54   0.2058           0.2880 (Z4A      )          0.2246             0.2620 (Z4_FIXED )     stowed: picture 82.2 mm under the mesh; deployed: picture 37.4 mm under the mesh
+   1.56   0.2905           0.2900 (Z4_FIXED )          0.2905             0.2900 (Z4_FIXED )     
+   1.58   0.2905           0.2900 (Z4_FIXED )          0.2905             0.2900 (Z4_FIXED )     
+   1.60   0.2658           0.2900 (Z4_FIXED )          0.3552             0.3555 (Z4B      )     stowed: picture 24.2 mm under the mesh
+   1.62   0.2658           0.2655 (Z4B      )          0.3552             0.3555 (Z4B      )     
+   1.64   0.2658           0.2655 (Z4B      )          0.3552             0.3555 (Z4B      )     
+   1.66   0.2646           0.2644 (Z4B      )          0.3540             0.3544 (Z4B      )     
+   1.68   0.2622           0.2620 (Z5_FIXED )          0.3469             0.3470 (Z4B      )     
+   1.70   0.2622           0.2620 (Z5_FIXED )          0.3399             0.3396 (Z4B      )     
+   1.72   0.2622           0.2620 (Z5_FIXED )          0.3316             0.3322 (Z4B      )     
+   1.74   0.2140           0.2620 (Z5_FIXED )          0.3246             0.3248 (Z4B      )     stowed: picture 48.0 mm under the mesh
+   1.76   0.2199           0.2620 (Z5_FIXED )          0.3175             0.3174 (Z4B      )     stowed: picture 42.1 mm under the mesh
+   1.78   0.2222           0.2620 (Z5_FIXED )          0.3093             0.3099 (Z4B      )     stowed: picture 39.8 mm under the mesh
+   1.80   0.2164           0.2620 (Z5_FIXED )          0.3022             0.3025 (Z4B      )     stowed: picture 45.6 mm under the mesh
+   1.82   0.2093           0.2620 (Z5_FIXED )          0.2952             0.2951 (Z4B      )     stowed: picture 52.7 mm under the mesh
+   1.84   0.2622           0.2620 (Z5_FIXED )          0.2881             0.2877 (Z4B      )     
+   1.86   0.2622           0.2620 (Z5_FIXED )          0.2799             0.2803 (Z4B      )     
+   1.88   0.2622           0.2620 (Z5_FIXED )          0.2728             0.2729 (Z4B      )     
+   1.90   0.2622           0.2620 (Z5_FIXED )          0.2622             0.2655 (Z4B      )     
+   1.92   0.2622           0.2620 (Z5_FIXED )          0.2622             0.2620 (Z5_FIXED )     
+   1.94   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   1.96   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   1.98   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   2.00   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   2.02   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   2.04   0.2881           0.2880 (Z5A      )          0.3505             0.3500 (Z5A      )     
+   2.06   0.1764           0.2880 (Z5A      )          0.1764             0.3500 (Z5A      )     stowed: picture 111.6 mm under the mesh; deployed: picture 173.6 mm under the mesh
+   2.08   0.1764           0.1760 (Z5_FIXED )          0.1764             0.1760 (Z5_FIXED )     
+   2.10   0.1764           0.1760 (Z5_FIXED )          0.1764             0.1760 (Z5_FIXED )     
+   the columns where the picture reading and the mesh differ by more than 5 mm: [1.54, 1.6, 1.74, 1.76, 1.78, 1.8, 1.82, 2.06].  The reasons are read, not assumed, below.
+   Reading rule: the top line asked for is the top line of the BODY without the wheels.  A column whose top pixels are wheel-colour is read downwards to the first non-wheel pixel, so where the rear wheel hides the car back (x 1.74..1.82) the picture reading is the body seen UNDER the wheel top, not the back line; and a column on the exact edge of a part (x 1.54: the rear end of the hood; x 1.60: the rear edge of the roll-bar posts; x 2.06: the rear edge of the wing) can fall in the gap beside it.  So the table above is the MESH top line (the tallest mesh point in the plane x), the picture is the check, and the columns in the list above are the ones where the picture cannot show the back line.
+   neighbouring steps (0.02 apart), MESH top line: the biggest rise or fall stowed 112.0 mm, deployed 174.0 mm
+   steps of the mesh top line with |change| > 30 mm (stowed) / > 70 mm (deployed):
+      deployed x 1.92 -> 1.94 : +88.0 mm  (Z5_FIXED -> Z5A)
+      stowed   x 2.06 -> 2.08 : -112.0 mm  (Z5A -> Z5_FIXED)
+      deployed x 2.06 -> 2.08 : -174.0 mm  (Z5A -> Z5_FIXED)
+
+== 2. top view, all stowed: the width of the body at x = 0.90, 0.95, 1.05, 1.15, 1.30, 1.45, 1.629, 1.80 (the contiguous run through the centre line, row 540) and the outermost part (from the meshes)
+   x 0.900 : column  826, body width 374 px = 0.4400 m (half 0.2200) ; outermost part from the meshes: Z3A shell 0.2170 ; all: Z3A shell 0.2170, floor 0.2050, tub 0.1450
+   x 0.950 : column  868, body width 414 px = 0.4871 m (half 0.2435) ; outermost part from the meshes: Z3A shell 0.2440 ; all: Z3A shell 0.2440, floor 0.2320, Z3 core 0.2200, tub 0.1450
+   x 1.050 : column  953, body width 438 px = 0.5153 m (half 0.2576) ; outermost part from the meshes: Z3A shell 0.2580 ; all: Z3A shell 0.2580, floor 0.2460, Z3 core 0.2300, tub 0.1450
+   x 1.150 : column 1038, body width 438 px = 0.5153 m (half 0.2576) ; outermost part from the meshes: Z3A shell 0.2580 ; all: Z3A shell 0.2580, floor 0.2460, Z3 core 0.2300, tub 0.1450
+   x 1.300 : column 1166, body width 414 px = 0.4871 m (half 0.2435) ; outermost part from the meshes: Z3A shell 0.2436 ; all: Z3A shell 0.2436, floor 0.2316, Z3 core 0.2174, tub 0.1450
+   x 1.450 : column 1293, body width 390 px = 0.4588 m (half 0.2294) ; outermost part from the meshes: Z3A shell 0.2292 ; all: Z3A shell 0.2292, floor 0.2172, Z3 core 0.2047, tub 0.1450
+   x 1.629 : column 1445, body width 360 px = 0.4235 m (half 0.2118) ; outermost part from the meshes: Z3A shell 0.2120 ; all: Z3A shell 0.2120, floor 0.2000, tub 0.1450
+   x 1.800 : column 1591, body width 340 px = 0.4000 m (half 0.2000) ; outermost part from the meshes: floor 0.2000 ; all: floor 0.2000, tail shell etc. (Z5_FIXED) 0.1825
+
+== 3. chase, all stowed against all deployed (the silhouette: any pixel that is not the background colour)
+silhouette pixels: stowed 170362, deployed 180496, both 164330, union 186528
+(a) only deployed 16166 / deployed silhouette 180496 = 8.96 %   (acceptance line >= 8.0 %; step 1: 8.72 %)
+(b) (only deployed 16166 + only stowed 6032) / union 186528 = 11.90 %   (acceptance line >= 10.0 %; step 1: 11.27 %)
+only stowed (the pixels that the deployed car no longer covers): 6032   (must be >= 4000; step 1: 5296) ; = 3.34 % of the deployed silhouette
+pixels whose colour differs: 66946 = 37.09 % of the deployed silhouette (step 1: 35.50 %)
+where the only-stowed pixels are: rows 572..657, columns 644..1275 ; left half (columns < 960) 3016, right half 3016
+
+== 4. chase, "only the side pods open" against "all stowed": colour-different pixels, the left and the right half of the picture (the car centre line is the column 960); only numbers, no line
+total 5024 ; left half 2512 ; right half 2512 (step 1: 3221 on each side) ; the silhouette differs in 1244 px (left 622, right 622)
+the seven states, adjacent pairs (colour-different pixels, % of the deployed silhouette):
+   1_all_stowed   -> 2_Z3_only      :   5024 px (2.78 %), silhouette differs in 1244 px
+   2_Z3_only      -> 3_Z3_Z4        :   6924 px (3.84 %), silhouette differs in 1590 px
+   3_Z3_Z4        -> 4_Z1_only      :  13582 px (7.52 %), silhouette differs in 3598 px
+   4_Z1_only      -> 5_Z1_Z3_Z4     :  11858 px (6.57 %), silhouette differs in 2056 px
+   5_Z1_Z3_Z4     -> 6_Z4_Z5        :  57032 px (31.60 %), silhouette differs in 20546 px
+   6_Z4_Z5        -> 7_all_deployed :   9274 px (5.14 %), silhouette differs in 2724 px
+
+== 5. background-colour pixels in the window |y| 0.147..0.200 (both sides), z 0.135..0.220: rear view all deployed, rear view "only the pods open", front view all deployed (the target of the rear windows is 0; the front is only counted)
+rear view, all deployed: 24 background pixels (windows [(1, 790, 835, 504, 576, 24, 3358), (-1, 1085, 1130, 504, 576, 0, 3358)])
+rear view, only the pods open: 24 background pixels (windows [(1, 790, 835, 504, 576, 24, 3358), (-1, 1085, 1130, 504, 576, 0, 3358)])  target 0 (step 1: the pods showed the background through the back)
+front view, all deployed: 24 background pixels (windows [(1, 1085, 1130, 504, 576, 0, 3358), (-1, 790, 835, 504, 576, 24, 3358)])  (only counted; no front bulkhead this step)
+   front view window side -1: the 24 background pixels are at rows 513..536, columns 835..835 (design z 0.1822..0.2093, |y| 0.1471..0.1471)
+
+== 6. rear view, all deployed (850 px/m; the image right is the car -y): read by COLOUR where the parts touch (fixed parts #656C7C, third grey #2E323B, tyres #7A808E)
+   the dark slot, row 508 (z 0.215): the third grey runs through the centre over columns (940, 979) -> 40 px = 0.0471 m (design 0.048)
+   the third grey on the centre column 960: vertical runs (rows): [(468, 545), (563, 601)]
+   the slot on the centre column: rows 468..545 = 78 px high (z 0.1705..0.2622 ; design 0.170..0.262 -> 78 px)
+   the tail shell rear face, row 582 (z 0.1275): the third grey runs through the centre over columns (832, 1086) -> 255 px = 0.3000 m (design 0.300)
+   its height, column 875 (y = +0.100): the third grey runs vertically over rows (563, 601) -> 39 px = 0.0459 m (design 0.045)
+   the distance from the bottom edge of the slot (row 545) to the top edge of the tail shell rear face (row 563): 17 px of other colour between them (target >= 20 px; design 0.170 - 0.150 = 20 mm = 17.0 px)
+   blade side +1 (|y| 0.069..0.081): window columns 892..901, rows 416..481 = 660 px under the wing plate: moving grey (the blade or the wing) 498 px, fixed grey (tail, base, deck) 155 px, background 7 px
+   blade side -1 (|y| 0.069..0.081): window columns 1019..1028, rows 416..481 = 660 px under the wing plate: moving grey (the blade or the wing) 520 px, fixed grey (tail, base, deck) 140 px
+   the deck, row 552 (z 0.163): fixed-part colour over [(735, 1184)] ; leftmost to rightmost: (735, 1184) -> 450 px = 0.5294 m (design 0.530)
+   the rear wing, row 401 (z 0.340), leftmost to rightmost non-background pixel: columns 651..1268 = 618 px = 0.7271 m (wing 0.700, the end plates 0.726)
+
+== 7. side view (all stowed against all deployed): the nose flap front edge; top view: the width of the flap slits
+   column 129 (x 0.080, the flap front top edge): top row stowed 596 (z 0.1116), deployed 563 (z 0.1505) -> the front edge rises 33 px = 0.0388 m (design 0.0384 m = 32.6 px)
+   the flap front, deployed, top row per column (x, column, row, z): [(0.078, 127, 596, np.float64(0.1116)), (0.08, 129, 563, np.float64(0.1505)), (0.082, 130, 563, np.float64(0.1505)), (0.084, 132, 563, np.float64(0.1505)), (0.086, 134, 563, np.float64(0.1505)), (0.088, 135, 563, np.float64(0.1505)), (0.09, 137, 563, np.float64(0.1505)), (0.092, 139, 563, np.float64(0.1505)), (0.094, 141, 563, np.float64(0.1505)), (0.096, 142, 563, np.float64(0.1505)), (0.098, 144, 563, np.float64(0.1505)), (0.1, 146, 563, np.float64(0.1505))]
+   the bevel (deployed picture): the front top edge column 129 row 563; the slope runs down-left to the nose back; width of the front face in the picture is not separable from the nose line, so the bevel size is also read from the mesh: 7.9 mm in x, 7.9 mm in z (45 degrees; plate 7.9 mm thick)
+   top view, all stowed, x 0.200 (column 231): the flap is the moving grey over rows 483..596 = 114 px = 0.1341 m (design flap width 0.1347 m); the colour sequence down the column: [(420, (101, 108, 124)), (483, (212, 216, 224)), (597, (101, 108, 124))]
+   top view, all stowed, x 0.250 (column 273): the flap is the moving grey over rows 474..605 = 132 px = 0.1553 m (design flap width 0.1563 m); the colour sequence down the column: [(420, (101, 108, 124)), (474, (212, 216, 224)), (606, (101, 108, 124))]
+   the SLIT of 8 mm (6.8 px) beside the flap is NOT readable in the top view: the column goes fixed grey -> flap -> fixed grey with no third colour (the tray floor seen through the slit has the same fixed-grey colour as the tray side strips).  The slit width is therefore a mesh number only (8.0 mm, step2b_check.txt), not a picture number.

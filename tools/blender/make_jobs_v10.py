@@ -137,21 +137,21 @@ def v7_jobs(v8_obj):
     return [dict(name='T038s2_v7v8_v8', obj=v8_obj, camera=cam_side(850), probe=pr), dict(name='T038s2_v7v8_v7', obj=v7, camera=cam_side(850), probe=pr)]
 
 
-def r1_deployed_state():
-    """the committed r1 car (T-037r1: frame_v8r1 / parts_v8r1, read only), all moving parts at s = 1, written as a state OBJ in car-local coordinates"""
-    import frame_v8r1 as F8
-    import parts_v8r1 as PT8
-    parts8, by8 = PT8.all_parts()
-    s8 = {p.name: 1.0 for p in parts8 if not p.fixed}
-    lines = ['# r1 deployed, car-local']
+def v9_deployed_state():
+    """the committed v9 car (T-038 step 1: frame_v9 / parts_v9, read only), all moving parts at s = 1, written as a state OBJ in car-local coordinates"""
+    import frame_v9 as F9
+    import parts_v9 as PT9
+    parts9, by9 = PT9.all_parts()
+    s9 = {p.name: 1.0 for p in parts9 if not p.fixed}
+    lines = ['# v9 deployed, car-local']
     off = 0
-    items = [('FRAME', F8.merge([m for n, m in F8.frame_parts()]), 'Frame_Grey')] + [(n, m, 'Wheel_Grey') for n, m in F8.wheels().items()]
-    for p in parts8:
-        items.append((p.name, PT8.pose_of(p.name, s8, by8), 'Fixed_DarkGrey' if p.fixed else 'Moving_Grey'))
+    items = [('FRAME', F9.merge([m for n, m in F9.frame_parts()]), 'Frame_Grey')] + [(n, m, 'Wheel_Grey') for n, m in F9.wheels().items()]
+    for p in parts9:
+        items.append((p.name, PT9.pose_of(p.name, s9, by9), 'Fixed_DarkGrey' if p.fixed else 'Moving_Grey'))
     for name, mesh, mat in items:
         l, off = to_obj_lines(name, mesh, mat, off)
         lines += l
-    path = STATES / 'r1_deployed.obj'
+    path = STATES / 'v9_deployed.obj'
     path.write_text(NL.join(lines) + NL, encoding='utf-8')
     return str(path)
 
@@ -191,14 +191,16 @@ def main():
                      dict(name='T038s2_top_ortho_%s' % tag, obj=st[tag], camera=cam_top(850), probe=pr),
                      dict(name='T038s2_rear_ortho_%s' % tag, obj=st[tag], camera=cam_rear(850), probe=pr)]
         jobs.append(dict(name='T038s2_front_ortho_deployed', obj=st['deployed'], camera=cam_front(850), probe=pr))
+        pods = write_state('rear_pods_only', zone_state({'Z3'}))
+        jobs.append(dict(name='T038s2_rear_pods_only', obj=pods, camera=cam_rear(850), probe=pr))      # a measuring picture, not one of the 21
     if 'chase' in want:
         combos = [('1_all_stowed', set()), ('2_Z3_only', {'Z3'}), ('3_Z3_Z4', {'Z3', 'Z4'}), ('4_Z1_only', {'Z1'}), ('5_Z1_Z3_Z4', {'Z1', 'Z3', 'Z4'}), ('6_Z4_Z5', {'Z4', 'Z5'}), ('7_all_deployed', {'Z1', 'Z2', 'Z3', 'Z4', 'Z5'})]
         for tag, zs in combos:
             obj = write_state('chase_' + tag, zone_state(zs))
             jobs.append(dict(name='T038s2_chase_%s' % tag, obj=obj, camera=cam_chase(), probe=pr))
-        r1 = r1_deployed_state()
-        jobs.append(dict(name='T038s2_chase_r1_deployed_raw', obj=r1, camera=cam_chase(), probe=pr))
-        jobs.append(dict(name='T038s2_top_r1_deployed_raw', obj=r1, camera=cam_top(850), probe=pr))
+        v9 = v9_deployed_state()
+        jobs.append(dict(name='T038s2_chase_v9_deployed_raw', obj=v9, camera=cam_chase(), probe=pr))
+        jobs.append(dict(name='T038s2_top_v9_deployed_raw', obj=v9, camera=cam_top(850), probe=pr))
     if 'zones' in want:
         for z in ('Z1', 'Z3', 'Z5'):
             for tag, s_ in (('stowed', 0.0), ('half', 0.5), ('deployed', 1.0)):
