@@ -1,0 +1,50 @@
+{
+ "side_deployed": {
+  "length_px": 1798,
+  "height_px": 302,
+  "length_over_height": 5.953642384105961
+ },
+ "region rear wing (Z5A)": {
+  "silhouette_diff": 1364,
+  "colour_diff": 18036,
+  "deployed_px": 51834
+ },
+ "region hood + halo + roof bump (Z4A, Z4B, Z4C)": {
+  "silhouette_diff": 3352,
+  "colour_diff": 9546,
+  "deployed_px": 22238
+ },
+ "region side pods (Z3A, Z3B, both sides)": {
+  "silhouette_diff": 738,
+  "colour_diff": 18802,
+  "deployed_px": 76948
+ },
+ "pair 1_all_stowed -> 2_Z3_only": {
+  "colour": 0,
+  "silhouette": 0
+ },
+ "pair 2_Z3_only -> 3_Z3_Z4": {
+  "colour": 11280,
+  "silhouette": 2186
+ },
+ "pair 3_Z3_Z4 -> 4_Z1_only": {
+  "colour": 11934,
+  "silhouette": 2534
+ },
+ "pair 4_Z1_only -> 5_Z1_Z3_Z4": {
+  "colour": 9990,
+  "silhouette": 912
+ },
+ "pair 5_Z1_Z3_Z4 -> 6_Z4_Z5": {
+  "colour": 32432,
+  "silhouette": 2986
+ },
+ "pair 6_Z4_Z5 -> 7_all_deployed": {
+  "colour": 1944,
+  "silhouette": 1622
+ },
+ "top": {
+  "widest_col": 413,
+  "widest_px": 638
+ }
+}

@@ -1,0 +1,263 @@
+{
+ "pictures": {
+  "T037_side_ortho_stowed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    1418.6,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_top_ortho_stowed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    1418.6,
+    540.0
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_front_ortho_stowed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_rear_ortho_stowed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_side_ortho_deployed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    1418.6,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_top_ortho_deployed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    1418.6,
+    540.0
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_front_ortho_deployed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_rear_ortho_deployed": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    690.9
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "nose at the image left in side and top; top: the right side of the car (-y) is the upper half; front: the left side of the car is the right of the picture; rear: the left side of the car is the left of the picture"
+  },
+  "T037_side_compare": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": "upper half: [1418.58, 530.88] ; lower half: [1418.58, 1070.88]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "upper = all stowed, lower = all deployed, rows 160..699 of each side picture, wheel centres are on the same columns"
+  },
+  "T037_chase_1_all_stowed": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_2_Z3_only": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_3_Z3_Z4": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_4_Z1_only": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_5_Z1_Z3_Z4": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_6_Z4_Z5": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_7_all_deployed": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": [
+    960.0,
+    699.4
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "perspective, camera at design (3.70, 0, 0.75) looking at (1.20, 0, 0.15), vertical field of view 40 degrees: no px per metre"
+  },
+  "T037_chase_silhouette_overlay": {
+   "px_per_m": null,
+   "origin_physical_rear_axle_px": "see the chase pictures",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "grey = silhouette pixel in both states, blue = only all stowed, orange = only all deployed"
+  },
+  "T037_zone_Z1_mechanism": {
+   "px_per_m": 700,
+   "origin_physical_rear_axle_px": "cells of 640 x 720 at rows 180..899; origin per cell: [[1404.39, 438.75], [1404.39, 438.75], [1404.39, 438.75]]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move"
+  },
+  "T037_zone_Z2_mechanism": {
+   "px_per_m": 2200,
+   "origin_physical_rear_axle_px": "cells of 640 x 720 at rows 180..899; origin per cell: [[3233.08, 695.36], [3233.08, 695.36], [3233.08, 695.36]]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move"
+  },
+  "T037_zone_Z3_mechanism": {
+   "px_per_m": 780,
+   "origin_physical_rear_axle_px": "cells of 640 x 720 at rows 180..899; origin per cell: [[580.62, 456.53], [580.62, 456.53], [580.62, 456.53]]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move"
+  },
+  "T037_zone_Z4_mechanism": {
+   "px_per_m": 880,
+   "origin_physical_rear_axle_px": "cells of 640 x 720 at rows 180..899; origin per cell: [[584.33, 617.4], [584.33, 617.4], [584.33, 617.4]]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move"
+  },
+  "T037_zone_Z5_mechanism": {
+   "px_per_m": 1500,
+   "origin_physical_rear_axle_px": "cells of 640 x 720 at rows 180..899; origin per cell: [[-191.31, 697.5], [-191.31, 697.5], [-191.31, 697.5]]",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "left = stowed, middle = half way (s = 0.5), right = deployed; only the moving parts of this zone move"
+  },
+  "T037_v7_v8_side": {
+   "px_per_m": 850,
+   "origin_physical_rear_axle_px": "see note",
+   "size": [
+    1920,
+    1080
+   ],
+   "note": "upper = v8 all deployed, lower = v7 (q18_car_v7.obj) with FW_FLAP 0.3, RW_FLAP 0.698, DIFF_FLAP 0.25 rad, shifted so that its rear wheel centre is on the rear wheel centre of v8; the louvres are not turned; the turning signs were taken from the handoff wording, not checked against the Three.js code"
+  }
+ },
+ "chase_overlap": {
+  "stowed": 187716,
+  "deployed": 192864,
+  "both": 187716,
+  "only_stowed": 0,
+  "only_deployed": 5148
+ }
+}

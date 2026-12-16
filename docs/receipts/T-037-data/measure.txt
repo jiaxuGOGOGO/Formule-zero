@@ -1,0 +1,36 @@
+== 1. side view, all deployed (T037_side_ortho_deployed.png, 850 px/m)
+non-background columns 61..1858 -> length 1798 px = 2.1153 m ; rows 389..690 -> height 302 px = 0.3553 m
+length / height read from the picture: 5.954 (the model: 2.115 / 0.3555 = 5.949; the instruction expects about 5.94)
+wheel centres (projected from the model, not read from pixels): columns 418.1 and 1569.0 -> wheelbase 1150.9 px = 1.3540 m ; wheelbase / length (picture) = 0.6401 (instruction 0.640)
+column through the rear wheel centre (1569): non-background rows 461..690 -> 230.0 px = 0.2706 m (this column also contains the car body above the wheel; the wheel diameter 0.271 m = 230.4 px is read from the model)
+
+== 2. chase pictures (perspective, vertical field of view 40 degrees)
+silhouette pixels: stowed 187716, deployed 192864, both 187716 ; only deployed 5148 = 2.67 % of the deployed silhouette ; only stowed 0
+pixels whose colour differs between all stowed and all deployed: 35876 = 18.60 % of the deployed silhouette
+projection check nose_tip                 mine (960.0, 460.1)  Blender (960.0, 460.1)
+projection check rear_wheel_centre_left   mine (724.5, 648.9)  Blender (724.5, 649.0)
+projection check front_wheel_centre_left  mine (817.5, 465.2)  Blender (817.5, 465.2)
+region rear wing (Z5A)                              screen rectangle columns 775..1145 rows 498..640 : silhouette differs in 1364 px, colour differs in 18036 px, deployed silhouette inside the rectangle 51834 px -> colour difference 34.8 % of it
+region hood + halo + roof bump (Z4A, Z4B, Z4C)      screen rectangle columns 864..1056 rows 424..557 : silhouette differs in 3352 px, colour differs in 9546 px, deployed silhouette inside the rectangle 22238 px -> colour difference 42.9 % of it
+region side pods (Z3A, Z3B, both sides)             screen rectangle columns 782..1138 rows 481..699 : silhouette differs in 738 px, colour differs in 18802 px, deployed silhouette inside the rectangle 76948 px -> colour difference 24.4 % of it
+
+== 3. chase: the seven states, adjacent pairs (pixels whose colour differs)
+1_all_stowed     -> 2_Z3_only        :      0 px differ in colour (0.00 % of the deployed silhouette),      0 px differ in silhouette
+2_Z3_only        -> 3_Z3_Z4          :  11280 px differ in colour (5.85 % of the deployed silhouette),   2186 px differ in silhouette
+3_Z3_Z4          -> 4_Z1_only        :  11934 px differ in colour (6.19 % of the deployed silhouette),   2534 px differ in silhouette
+4_Z1_only        -> 5_Z1_Z3_Z4       :   9990 px differ in colour (5.18 % of the deployed silhouette),    912 px differ in silhouette
+5_Z1_Z3_Z4       -> 6_Z4_Z5          :  32432 px differ in colour (16.82 % of the deployed silhouette),   2986 px differ in silhouette
+6_Z4_Z5          -> 7_all_deployed   :   1944 px differ in colour (1.01 % of the deployed silhouette),   1622 px differ in silhouette
+
+== 4. top view, all deployed (nose to the image left, 850 px/m): width of the silhouette per column
+widest column 413 (design x 0.415): 638 px = 0.7506 m (the model: 0.750 at the rear wheels, 0.750 at the front wheels)
+   nose tip             column   61: width   18 px = 0.021 m
+   nose x 0.10          column  146: width  595 px = 0.700 m
+   front wing x 0.15    column  189: width  595 px = 0.700 m
+   front wheels x 0.42  column  418: width  638 px = 0.751 m
+   tub x 1.10           column  996: width  493 px = 0.580 m
+   side pods x 1.30     column 1166: width  493 px = 0.580 m
+   rear wheels x 1.77   column 1566: width  638 px = 0.751 m
+   rear wing x 1.85     column 1634: width  622 px = 0.732 m
+   tail x 2.10          column 1846: width  391 px = 0.460 m
+narrowest column of the whole silhouette: 18 px at column 61 (design x 0.000) ; the first non-background column is 61 (design x 0.000, the nose tip): width there 18 px
