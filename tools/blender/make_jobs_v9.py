@@ -137,14 +137,13 @@ def v7_jobs(v8_obj):
     return [dict(name='T038s1_v7v8_v8', obj=v8_obj, camera=cam_side(850), probe=pr), dict(name='T038s1_v7v8_v7', obj=v7, camera=cam_side(850), probe=pr)]
 
 
-def v8_deployed_state():
-    """the committed v8 car, all moving parts at s = 1, written as a state OBJ in car-local coordinates (the v8 modules are imported read-only)"""
-    import car_params_v8 as P8
-    import frame_v8 as F8
-    import parts_v8 as PT8
+def r1_deployed_state():
+    """the committed r1 car (T-037r1: frame_v8r1 / parts_v8r1, read only), all moving parts at s = 1, written as a state OBJ in car-local coordinates"""
+    import frame_v8r1 as F8
+    import parts_v8r1 as PT8
     parts8, by8 = PT8.all_parts()
     s8 = {p.name: 1.0 for p in parts8 if not p.fixed}
-    lines = ['# v8 deployed, car-local']
+    lines = ['# r1 deployed, car-local']
     off = 0
     items = [('FRAME', F8.merge([m for n, m in F8.frame_parts()]), 'Frame_Grey')] + [(n, m, 'Wheel_Grey') for n, m in F8.wheels().items()]
     for p in parts8:
@@ -152,14 +151,14 @@ def v8_deployed_state():
     for name, mesh, mat in items:
         l, off = to_obj_lines(name, mesh, mat, off)
         lines += l
-    path = STATES / 'v8_deployed.obj'
+    path = STATES / 'r1_deployed.obj'
     path.write_text(NL.join(lines) + NL, encoding='utf-8')
     return str(path)
 
 
 def zone_cam(zone, state_open):
     """close-up of a zone: an orthographic side view centred on the zone"""
-    centre = {'Z1': (0.22, 0.0, 0.10), 'Z2': (0.42, 0.375, 0.1355), 'Z3': (1.30, 0.0, 0.11), 'Z4': (1.33, 0.0, 0.26), 'Z5': (1.90, 0.0, 0.20)}[zone]
+    centre = {'Z1': (0.18, 0.0, 0.10), 'Z2': (0.42, 0.375, 0.1355), 'Z3': (1.30, 0.0, 0.11), 'Z4': (1.33, 0.0, 0.26), 'Z5': (1.90, 0.0, 0.20)}[zone]       # T-038: Z1 is centred on the nose tip (the flap Z1B at x 0.075..0.300)
     c = P.to_car(centre)
     px = {'Z1': 700, 'Z2': 2200, 'Z3': 780, 'Z4': 880, 'Z5': 1500}[zone]        # each close-up is a 640 x 720 picture: the zone must fit into 640 px
     return dict(type='ortho', eye=[c[0], 4.0, c[2]], right=[-1, 0, 0], up=[0, 0, 1], px_per_m=px)
@@ -172,7 +171,7 @@ def probes():
 
 
 def main():
-    want = sys.argv[1:] or ['main', 'chase', 'zones', 'v7v8']
+    want = sys.argv[1:] or ['main', 'chase', 'zones']
     if 'previews' in want:
         want = ['previews']
     jobs = []
@@ -189,22 +188,21 @@ def main():
         for tag in ('stowed', 'deployed'):
             jobs += [dict(name='T038s1_side_ortho_%s' % tag, obj=st[tag], camera=cam_side(850), probe=pr),
                      dict(name='T038s1_top_ortho_%s' % tag, obj=st[tag], camera=cam_top(850), probe=pr),
-                     dict(name='T038s1_front_ortho_%s' % tag, obj=st[tag], camera=cam_front(850), probe=pr),
                      dict(name='T038s1_rear_ortho_%s' % tag, obj=st[tag], camera=cam_rear(850), probe=pr)]
+        jobs.append(dict(name='T038s1_front_ortho_deployed', obj=st['deployed'], camera=cam_front(850), probe=pr))
     if 'chase' in want:
         combos = [('1_all_stowed', set()), ('2_Z3_only', {'Z3'}), ('3_Z3_Z4', {'Z3', 'Z4'}), ('4_Z1_only', {'Z1'}), ('5_Z1_Z3_Z4', {'Z1', 'Z3', 'Z4'}), ('6_Z4_Z5', {'Z4', 'Z5'}), ('7_all_deployed', {'Z1', 'Z2', 'Z3', 'Z4', 'Z5'})]
         for tag, zs in combos:
             obj = write_state('chase_' + tag, zone_state(zs))
             jobs.append(dict(name='T038s1_chase_%s' % tag, obj=obj, camera=cam_chase(), probe=pr))
-    if 'chase' in want:
-        jobs.append(dict(name='T038s1_chase_v8_deployed_raw', obj=v8_deployed_state(), camera=cam_chase(), probe=pr))
+        r1 = r1_deployed_state()
+        jobs.append(dict(name='T038s1_chase_r1_deployed_raw', obj=r1, camera=cam_chase(), probe=pr))
+        jobs.append(dict(name='T038s1_top_r1_deployed_raw', obj=r1, camera=cam_top(850), probe=pr))
     if 'zones' in want:
-        for z in ('Z1', 'Z2', 'Z3', 'Z4', 'Z5'):
-            for tag, s in (('stowed', 0.0), ('half', 0.5), ('deployed', 1.0)):
-                obj = write_state('zone_%s_%s' % (z, tag), {p.name: (s if p.zone == z else 0.0) for p in MOVING})
+        for z in ('Z1', 'Z3', 'Z5'):
+            for tag, s_ in (('stowed', 0.0), ('half', 0.5), ('deployed', 1.0)):
+                obj = write_state('zone_%s_%s' % (z, tag), {p.name: (s_ if p.zone == z else 0.0) for p in MOVING})
                 jobs.append(dict(name='T038s1_zone_%s_%s' % (z, tag), obj=obj, camera=zone_cam(z, tag), probe=pr, res=[640, 720]))
-    if 'v7v8' in want:
-        jobs += v7_jobs(st['deployed'])
     (JOBDIR / 'jobs.json').write_text(json.dumps(dict(outdir=str(JOBDIR / 'raw'), jobs=jobs), indent=1), encoding='utf-8')
     print('jobs written:', len(jobs))
 

@@ -1,0 +1,86 @@
+{
+ "chase_silhouette": {
+  "only_deployed": 16118,
+  "only_deployed_pct": 8.722144658376354,
+  "only_stowed": 5296,
+  "colour_diff": 65610,
+  "colour_diff_pct": 35.50439949349005
+ },
+ "pods_only": {
+  "total": 6442,
+  "left": 3221,
+  "right": 3221
+ },
+ "seethrough between the two blades (|y| < 0.054)": {
+  "bg": 0,
+  "recess": 562,
+  "area": 6624
+ },
+ "seethrough left of the blades (0.066 < y < 0.350)": {
+  "bg": 1511,
+  "recess": 0,
+  "area": 17928
+ },
+ "seethrough right of the blades (-0.350 < y < -0.066)": {
+  "bg": 1511,
+  "recess": 0,
+  "area": 17928
+ },
+ "slot_chase": {
+  "rows": [
+   605,
+   693
+  ],
+  "height_px": 89,
+  "width_px": 52
+ },
+ "top width x=0.700": {
+  "px": 356,
+  "m": 0.4188235294117647,
+  "outermost": "floor",
+  "outermost_hw": 0.20895061728395062
+ },
+ "top width x=0.900": {
+  "px": 402,
+  "m": 0.47294117647058825,
+  "outermost": "Z3A shell",
+  "outermost_hw": 0.237
+ },
+ "top width x=1.000": {
+  "px": 425,
+  "m": 0.5,
+  "outermost": "Z3A shell",
+  "outermost_hw": 0.25
+ },
+ "top width x=1.250": {
+  "px": 425,
+  "m": 0.5,
+  "outermost": "Z3A shell",
+  "outermost_hw": 0.25
+ },
+ "top width x=1.450": {
+  "px": 408,
+  "m": 0.48,
+  "outermost": "Z3A shell",
+  "outermost_hw": 0.23944591029023748
+ },
+ "top width x=1.629": {
+  "px": 392,
+  "m": 0.4611764705882353,
+  "outermost": "Z3A shell",
+  "outermost_hw": 0.23
+ },
+ "flap_front_rise_px": 33,
+ "topline x=0.90": 0.19988235294117646,
+ "topline x=0.95": 0.20458823529411763,
+ "topline x=1.00": 0.22576470588235292,
+ "topline x=1.05": 0.2481176470588235,
+ "topline x=1.10": 0.28458823529411764,
+ "rear": {
+  "slot_px": 51,
+  "face_w_px": 255,
+  "face_h_px": 39,
+  "deck_span_px": 450,
+  "wing_px": 606
+ }
+}

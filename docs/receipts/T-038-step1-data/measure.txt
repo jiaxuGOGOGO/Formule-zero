@@ -1,0 +1,46 @@
+== 1. chase, all stowed against all deployed (the silhouette: any pixel that is not the background colour)
+silhouette pixels: stowed 173972, deployed 184794, both 168676 ; only deployed 16118 = 8.72 % of the deployed silhouette (acceptance line >= 8.0 %; r1 6.04 %) ; only stowed 5296 = 2.87 %
+pixels whose colour differs: 65610 = 35.50 % of the deployed silhouette (r1 30.90 %)
+
+== 2. chase, "only the side pods open" against "all stowed": colour-different pixels, the left and the right half of the picture (the car centre line is the column 960)
+total 6442 ; left half 3221 ; right half 3221 (reference >= 2500 on each side; r1 3745 on each side) ; the silhouette differs in 2312 px (left 1156, right 1156)
+the seven states, adjacent pairs (colour-different pixels, % of the deployed silhouette):
+   1_all_stowed   -> 2_Z3_only      :   6442 px (3.49 %), silhouette differs in 2312 px
+   2_Z3_only      -> 3_Z3_Z4        :   7372 px (3.99 %), silhouette differs in 1592 px
+   3_Z3_Z4        -> 4_Z1_only      :  15360 px (8.31 %), silhouette differs in 4584 px
+   4_Z1_only      -> 5_Z1_Z3_Z4     :  13640 px (7.38 %), silhouette differs in 3042 px
+   5_Z1_Z3_Z4     -> 6_Z4_Z5        :  55102 px (29.82 %), silhouette differs in 19492 px
+   6_Z4_Z5        -> 7_all_deployed :  10470 px (5.67 %), silhouette differs in 3576 px
+
+== 3. chase, all deployed: under the rear wing (design x 1.945..2.045, z 0.262..0.3245) the pixels of the background colour and of the third grey (#2E323B), and the dark slot
+   between the two blades (|y| < 0.054)         bounding box of the projected corners columns 914..1005 rows 544..615 (6624 px): background colour 0 px, third grey 562 px  (reference only: perspective, other parts hide or show things)
+   left of the blades (0.066 < y < 0.350)       bounding box of the projected corners columns 657..905 rows 544..615 (17928 px): background colour 1511 px, third grey 0 px  (reference only: perspective, other parts hide or show things)
+   right of the blades (-0.350 < y < -0.066)    bounding box of the projected corners columns 1014..1262 rows 544..615 (17928 px): background colour 1511 px, third grey 0 px  (reference only: perspective, other parts hide or show things)
+   where the 1511 background pixels of the box left of the blades are: rows 564..615, columns 657..823; per row: first [0, 0, 0] ... last [34, 34, 11] ; per column counts min 0 max 51
+the third grey on the car centre column 960: vertical runs (rows): [(605, 693), (707, 742)]
+   the slot (the first run from the top): rows 605..693 = 89 px high ; on its middle row 649 the third grey runs through the centre over columns 934..985 = 52 px wide
+
+== 4. top view, all stowed: the width of the body at nine design positions (the contiguous run through the centre line, row 540) and the outermost part (from the meshes)
+   x 0.700 : column  656, body width 356 px = 0.4188 m (half 0.2094) ; outermost part from the meshes: floor 0.2090 ; all: floor 0.2090, Z1 nose 0.1326
+   x 0.900 : column  826, body width 402 px = 0.4729 m (half 0.2365) ; outermost part from the meshes: Z3A shell 0.2370 ; all: Z3A shell 0.2370, floor 0.2250, Z3 core 0.2145, tub 0.1450
+   x 1.000 : column  911, body width 425 px = 0.5000 m (half 0.2500) ; outermost part from the meshes: Z3A shell 0.2500 ; all: Z3A shell 0.2500, floor 0.2380, Z3 core 0.2275, tub 0.1450
+   x 1.250 : column 1123, body width 425 px = 0.5000 m (half 0.2500) ; outermost part from the meshes: Z3A shell 0.2500 ; all: Z3A shell 0.2500, floor 0.2380, Z3 core 0.2275, tub 0.1450
+   x 1.450 : column 1293, body width 408 px = 0.4800 m (half 0.2400) ; outermost part from the meshes: Z3A shell 0.2394 ; all: Z3A shell 0.2394, floor 0.2274, Z3 core 0.2169, tub 0.1450
+   x 1.629 : column 1445, body width 392 px = 0.4612 m (half 0.2306) ; outermost part from the meshes: Z3A shell 0.2300 ; all: Z3A shell 0.2300, floor 0.2180, tub 0.1450
+
+== 5. side view: the nose flap front edge (design x 0.080), stowed against deployed; the stowed top line at x 0.90, 0.95, 1.00, 1.05, 1.10
+   column 129 (x 0.080, the flap front edge): top row stowed 596 (z 0.1116), deployed 563 (z 0.1505) -> the front edge rises 33 px = 0.0388 m ; target >= 30 px ; the design number 0.0384 m x 850 = 32.6 px
+   x 0.90 : column  826, top row 521 -> z 0.1999 m  (instruction-side expectation: the tub top 0.200, the ramp rising from 0.200 at x 0.940 to 0.250 at x 1.055: 0.2000)
+   x 0.95 : column  868, top row 517 -> z 0.2046 m  (instruction-side expectation: the tub top 0.200, the ramp rising from 0.200 at x 0.940 to 0.250 at x 1.055: 0.2043)
+   x 1.00 : column  911, top row 499 -> z 0.2258 m  (instruction-side expectation: the tub top 0.200, the ramp rising from 0.200 at x 0.940 to 0.250 at x 1.055: 0.2261)
+   x 1.05 : column  953, top row 480 -> z 0.2481 m  (instruction-side expectation: the tub top 0.200, the ramp rising from 0.200 at x 0.940 to 0.250 at x 1.055: 0.2478)
+   x 1.10 : column  996, top row 449 -> z 0.2846 m  (instruction-side expectation: the tub top 0.200, the ramp rising from 0.200 at x 0.940 to 0.250 at x 1.055: nan)
+
+== 6. rear view, all deployed (850 px/m; the image right is the car -y): read by COLOUR where the parts touch (fixed parts #656C7C, third grey #2E323B, tyres #7A808E)
+   the dark slot, row 508 (z 0.215): the third grey runs through the centre over columns (934, 984) -> 51 px = 0.0600 m (design 0.060)
+   the tail shell rear face, row 582 (z 0.1275): the third grey runs through the centre over columns (832, 1086) -> 255 px = 0.3000 m (design 0.300)
+   its height, column 875 (y = +0.100, outside the slot): the third grey runs vertically over rows (563, 601) -> 39 px = 0.0459 m (design 0.045)
+   the deck, row 552 (z 0.163): the fixed-part colour runs through the centre over columns [] -> ['199 px', '200 px'] (design 0.530; it is cut at the slot, so the two halves are read apart: see the list)
+   the deck seen as the left end of the left half to the right end of the right half: (735, 1184) -> 450 px = 0.5294 m
+   the rear wing, row 401 (z 0.340): (651, 1256) -> 606 px = 0.7129 m (design 0.700; the end plates 0.726)
+   the rear wing, row 401, from the leftmost to the rightmost non-background pixel (not requiring one run): columns 651..1268 = 618 px = 0.7271 m ; left of the centre 309 px (0.3635 m), right of the centre 309 px (0.3635 m)
