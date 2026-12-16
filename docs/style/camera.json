@@ -1,9 +1,10 @@
 {
-  "position": [0.8, 0.6, 1.8],
-  "rotation": [15, 212.4, 0],
-  "fov": 40,
+  "position": [1.0, 0.75, 2.3],
+  "rotation": [21.067, 214.328, 0],
+  "fov": 28.088,
   "resolution": [1920, 1080],
   "near": 0.1,
   "far": 100,
-  "note": "Fixed camera for all style rounds. T-029: true front-quarter view. Unity coords, car nose = +Z, so the camera sits on the nose side (z=+1.8), x=+0.8 is the car's right side, and it looks back at the car centre (0, 0.2, 0.5385) with a 15 deg pitch (euler y=212.4 is the yaw that aims at it, residual 0.02 deg). T-001..T-028 used position (0.8,0.6,-1.8) rotation (15,-20,0), which is behind the car."
+  "margins_measured": {"left": 0.1075, "right": 0.1075, "top": 0.0850, "bottom": 0.0850},
+  "note": "Fixed 3/4 camera for all style rounds. Replaces the 2026-12-15 value (0.8, 0.6, 1.8) / fov 40, which could not fit the whole car: T-033 measured right/bottom margins of 0 px with it (car cropped). This pose is the T-031/T-032 fitted one: position (1.0, 0.75, 2.3), euler (21.067, 214.328, 0), vertical fov 28.088 deg, measured margins 0.1075 L/R and 0.0850 T/B on the 1.627 x 0.750 x 0.300 bounding box. Requirement: all four margins >= 8%. Car nose = +Z."
 }
