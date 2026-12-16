@@ -21,6 +21,12 @@ Shader "Q18/ScreenOutline"
         _DepthRel ("Relative second-difference depth threshold", Float) = 0.04
         _NormalDot ("Normal edge: 1 - dot threshold", Float) = 0.30
         _Radii ("Number of sampling radii (1 or 2)", Float) = 1
+        // ---- T-033 additions. Every one of them defaults to OFF, so with the defaults this file draws exactly what the T-027 version drew. ----
+        _InvertDark ("Invert line colour on dark surfaces (0/1)", Float) = 0
+        _DarkLineColor ("Line colour on dark surfaces", Color) = (1,1,1,1)
+        _DarkThreshold ("Local luminance below which the line turns to _DarkLineColor", Float) = 0.35
+        _DarkRadius ("Decision neighbourhood radius (px, integer)", Float) = 3
+        _FarCull ("Ignore edges whose nearest side is farther than this many metres (0 = off)", Float) = 0
     }
     SubShader
     {
@@ -30,6 +36,7 @@ Shader "Q18/ScreenOutline"
             CGPROGRAM
             #pragma vertex vert_img
             #pragma fragment frag
+            #pragma target 3.0      // T-033: tex2Dlod in the dark-line branch
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
@@ -40,6 +47,11 @@ Shader "Q18/ScreenOutline"
             float _DepthRel;
             float _NormalDot;
             float _Radii;
+            float _InvertDark;
+            fixed4 _DarkLineColor;
+            float _DarkThreshold;
+            float _DarkRadius;
+            float _FarCull;
 
             // linear eye depth in metres + view-space normal; sky (nothing rendered) comes back as depth ~ 1 -> far plane
             void Fetch(float2 uv, out float z, out float3 n)
@@ -81,10 +93,34 @@ Shader "Q18/ScreenOutline"
                         float dep = (solid && curv > _DepthRel && (nChanged || curv > _DepthRel * 4.0)) ? 1.0 : 0.0;
                         // crease / contact: normals differ. Car wall -> ground is ~90 deg even though depth is continuous there.
                         float nor = (solid && ((1.0 - dot(n0, nA)) > _NormalDot || (1.0 - dot(n0, nB)) > _NormalDot)) ? 1.0 : 0.0;
-                        edge = max(edge, max(sil, max(dep, nor)));
+                        // T-033: far-field cull. With _FarCull = 0 keep is exactly 1.0 and this line is the T-027 line.
+                        // Decided on the CENTRE pixel's own depth (z0) only: a test on min(z0,zA,zB) flips inside the 3 px band where the ground crosses the
+                        // cull distance, so the cull itself drew a horizontal line (measured in the 0.01 depth variant of the close-up: 2162 px at y 252..255,
+                        // exactly the rows where the ground is 14.6..15.8 m away).  Sky pixels have z0 = far plane > any cull distance and stay culled.
+                        float keep = (_FarCull > 0.0 && z0 > _FarCull) ? 0.0 : 1.0;
+                        edge = max(edge, keep * max(sil, max(dep, nor)));
                     }
                 }
-                return lerp(col, _OutlineColor, edge);   // edge is exactly 0 or 1 -> hard pure-black line
+                fixed4 lineCol = _OutlineColor;
+                // T-033 dark-surface branch (off by default). Colour of the line = black where the LOCAL surface is bright, white where it is dark.
+                // "Local" = the brightest of the centre pixel and 8 pixels at an INTEGER offset of _DarkRadius (3 px) around it, in the image BEFORE the outline
+                // (_MainTex), BT.601 luminance. The neighbourhood is wider than the 3 px band, so every pixel of the band across one edge makes the same
+                // decision (a narrower one splits a band into a black half and a white half at a light/dark crease). Switch = hard compare, no blend.
+                if (_InvertDark > 0.5 && edge > 0.5)
+                {
+                    float2 t = _MainTex_TexelSize.xy;
+                    float r = _DarkRadius, rd = floor(r * 0.7071 + 0.5);
+                    const float2 o8[8] = { float2(1,0), float2(-1,0), float2(0,1), float2(0,-1), float2(1,1), float2(-1,1), float2(1,-1), float2(-1,-1) };
+                    float3 w601 = float3(0.299, 0.587, 0.114);
+                    float lmax = dot(tex2Dlod(_MainTex, float4(i.uv, 0, 0)).rgb, w601);
+                    [unroll] for (int q = 0; q < 8; q++)
+                    {
+                        float2 off = (q < 4 ? o8[q] * r : o8[q] * rd) * t;
+                        lmax = max(lmax, dot(tex2Dlod(_MainTex, float4(i.uv + off, 0, 0)).rgb, w601));
+                    }
+                    lineCol = (lmax >= _DarkThreshold) ? _OutlineColor : _DarkLineColor;
+                }
+                return lerp(col, lineCol, edge);   // edge is exactly 0 or 1 -> hard line, pure colour
             }
             ENDCG
         }

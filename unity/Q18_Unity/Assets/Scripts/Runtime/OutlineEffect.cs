@@ -25,6 +25,17 @@ namespace Q18.Runtime
         [Tooltip("1 - dot(normalA, normalB) that counts as an edge (0.30 = ~45 deg).")]
         public float normalOneMinusDot = 0.30f;
 
+        [Header("T-033: line colour follows the local brightness")]
+        [Tooltip("On: the line is black where the local surface is bright and white where it is dark (art-spec: bright faces black line, dark faces white line). Off = the T-027 pure-black line.")]
+        public bool invertDark = true;
+        public Color darkLineColor = Color.white;
+        [Tooltip("BT.601 luminance (0..1) of the brightest pixel in the decision neighbourhood below which the line is drawn in darkLineColor.")]
+        [Range(0f, 1f)] public float darkLuminanceThreshold = 0.35f;
+        [Tooltip("Radius in screen pixels of the neighbourhood that decides the colour (wider than the band so one edge gets one colour).")]
+        [Range(1, 6)] public int darkDecisionRadiusPx = 3;
+        [Tooltip("Metres. Edges whose nearest side is farther than this are not drawn (kills the ground/sky horizon line). 0 = off = the T-027 behaviour.")]
+        public float farCullMetres = 0f;
+
         Material _mat;
         Camera _cam;
         public int renderImageCalls;   // diagnostics for the T-027 probe
@@ -51,6 +62,11 @@ namespace Q18.Runtime
             _mat.SetFloat("_DepthRel", depthRelative);
             _mat.SetFloat("_NormalDot", normalOneMinusDot);
             _mat.SetFloat("_Radii", radii);
+            _mat.SetFloat("_InvertDark", invertDark ? 1f : 0f);
+            _mat.SetColor("_DarkLineColor", darkLineColor);
+            _mat.SetFloat("_DarkThreshold", darkLuminanceThreshold);
+            _mat.SetFloat("_DarkRadius", darkDecisionRadiusPx);
+            _mat.SetFloat("_FarCull", farCullMetres);
             Graphics.Blit(src, dst, _mat);
         }
     }
