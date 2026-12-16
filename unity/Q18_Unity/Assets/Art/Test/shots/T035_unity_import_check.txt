@@ -1,0 +1,46 @@
+T-035 Unity import check, Unity 2022.3.61f1
+assembled: Assets/Art/Production/car/q18_car_v6.obj  root=q18_car_v6 childMeshes=15
+  child BODY           localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=15880 submeshes=3 mats=[Body_MossGreen,Front_Scarlet,Tyre_Black] bboxMin=(-0.3655,0.0160,-0.3500) bboxMax=(0.3655,0.3000,1.5000)
+  child DIFF_FLAP      localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=12 submeshes=1 mats=[Tyre_Black] bboxMin=(-0.0200,0.0480,-0.2400) bboxMax=(0.0200,0.0760,-0.1600)
+  child DISC_FR        localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=60 submeshes=1 mats=[Rim_Steel] bboxMin=(0.2315,0.0540,0.9400) bboxMax=(0.2495,0.1740,1.0600)
+  child FENDER_FL      localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=12 submeshes=1 mats=[Tyre_Black] bboxMin=(-0.3020,0.1120,0.9980) bboxMax=(-0.2980,0.1160,1.0020)
+  child FENDER_FR      localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=12 submeshes=1 mats=[Tyre_Black] bboxMin=(0.2980,0.1120,0.9980) bboxMax=(0.3020,0.1160,1.0020)
+  child FW_FLAP        localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=352 submeshes=1 mats=[Body_MossGreen] bboxMin=(-0.3585,0.1083,1.2335) bboxMax=(0.3585,0.1817,1.3560)
+  child POD_LOUVER_L   localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=60 submeshes=1 mats=[Tyre_Black] bboxMin=(-0.1788,0.0618,0.4750) bboxMax=(-0.1612,0.1342,0.5650)
+  child POD_LOUVER_R   localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=60 submeshes=1 mats=[Tyre_Black] bboxMin=(0.1612,0.0618,0.4750) bboxMax=(0.1788,0.1342,0.5650)
+  child RW_FLAP        localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=176 submeshes=1 mats=[Body_MossGreen] bboxMin=(-0.1810,0.2500,-0.3500) bboxMax=(0.1810,0.2849,-0.2544)
+  child SPINE          localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=84 submeshes=1 mats=[Tyre_Black] bboxMin=(-0.0060,0.2057,-0.1000) bboxMax=(0.0060,0.2500,0.2000)
+  child TAIL_BAR       localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=12 submeshes=1 mats=[Front_Scarlet] bboxMin=(-0.0300,0.0930,-0.3500) bboxMax=(0.0300,0.1070,-0.3380)
+  child WHEEL_FL       localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=1492 submeshes=5 mats=[Tyre_Black,Rim_Steel,Marking_White,Tyre_Sidewall,Wheel_Face] bboxMin=(-0.3485,0.0000,0.8860) bboxMax=(-0.2515,0.2280,1.1140)
+  child WHEEL_FR       localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=1492 submeshes=5 mats=[Tyre_Black,Rim_Steel,Marking_White,Tyre_Sidewall,Wheel_Face] bboxMin=(0.2515,0.0000,0.8860) bboxMax=(0.3485,0.2280,1.1140)
+  child WHEEL_RL       localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=1652 submeshes=5 mats=[Tyre_Black,Rim_Steel,Marking_White,Tyre_Sidewall,Wheel_Face] bboxMin=(-0.3750,0.0000,-0.1140) bboxMax=(-0.2250,0.2280,0.1140)
+  child WHEEL_RR       localPos=(0.0000,0.0000,0.0000) localEuler=(0.00,0.00,0.00) localScale=(1.000,1.000,1.000) tris=1652 submeshes=5 mats=[Tyre_Black,Rim_Steel,Marking_White,Tyre_Sidewall,Wheel_Face] bboxMin=(0.2250,0.0000,-0.1140) bboxMax=(0.3750,0.2280,0.1140)
+assembled UNITY bbox min=(-0.375000,0.000000,-0.350000) max=(0.375000,0.300000,1.500000) size(x,y,z)=(0.750000,0.300000,1.850000) triangles=23008
+expected Unity width x = 0.750000 (diff 0.000000); length z = 1.850000 (diff 0.000000); height y = 0.300 +-0.005 -> 0.300000 (diff 0.000000, PASS); triangles <= 24000 -> PASS
+front is +Z: zMax=1.5000 (front-wing leading edge 1.500), zMin=-0.3500 (rear 0.350 behind rear axle); ground: yMin=0.000000
+highest vertex (Unity y): BODY y=0.300000  PASS (BODY / intake)
+  WHEEL_RL: wheel top y=0.228000 dia=0.228000 (0.228 -> PASS), centre height=0.114000 (0.114), tyre width x=0.150000 (0.150 -> PASS)
+  WHEEL_RR: wheel top y=0.228000 dia=0.228000 (0.228 -> PASS), centre height=0.114000 (0.114), tyre width x=0.150000 (0.150 -> PASS)
+  WHEEL_FL: wheel top y=0.228000 dia=0.228000 (0.228 -> PASS), centre height=0.114000 (0.114), tyre width x=0.097000 (0.097 -> PASS)
+  WHEEL_FR: wheel top y=0.228000 dia=0.228000 (0.228 -> PASS), centre height=0.114000 (0.114), tyre width x=0.097000 (0.097 -> PASS)
+per-part files (origin = pivot):
+  PASS RW_FLAP       partBboxMin=(-0.1810,-0.0029,-0.0880) partBboxMax=(0.1810,0.0321,0.0076) pivot_unity=(0.0000,0.2529,-0.2620) tris=176 maxDiffVsAssembled=0.00E+000
+  PASS FW_FLAP       partBboxMin=(-0.3585,-0.0026,-0.1217) partBboxMax=(0.3585,0.0708,0.0008) pivot_unity=(0.0000,0.1109,1.3552) tris=352 maxDiffVsAssembled=1.19E-007
+  PASS FENDER_FL     partBboxMin=(-0.0020,-0.0020,-0.0020) partBboxMax=(0.0020,0.0020,0.0020) pivot_unity=(-0.3000,0.1140,1.0000) tris=12 maxDiffVsAssembled=2.98E-008
+  PASS FENDER_FR     partBboxMin=(-0.0020,-0.0020,-0.0020) partBboxMax=(0.0020,0.0020,0.0020) pivot_unity=(0.3000,0.1140,1.0000) tris=12 maxDiffVsAssembled=2.98E-008
+  PASS POD_LOUVER_L  partBboxMin=(-0.0088,-0.0362,-0.0450) partBboxMax=(0.0088,0.0362,0.0450) pivot_unity=(-0.1700,0.0980,0.5200) tris=60 maxDiffVsAssembled=2.98E-008
+  PASS POD_LOUVER_R  partBboxMin=(-0.0088,-0.0362,-0.0450) partBboxMax=(0.0088,0.0362,0.0450) pivot_unity=(0.1700,0.0980,0.5200) tris=60 maxDiffVsAssembled=2.98E-008
+  PASS DIFF_FLAP     partBboxMin=(-0.0200,-0.0140,-0.0400) partBboxMax=(0.0200,0.0140,0.0400) pivot_unity=(0.0000,0.0620,-0.2000) tris=12 maxDiffVsAssembled=1.49E-008
+  PASS SPINE         partBboxMin=(-0.0060,-0.0378,-0.1500) partBboxMax=(0.0060,0.0066,0.1500) pivot_unity=(0.0000,0.2434,0.0500) tris=84 maxDiffVsAssembled=7.45E-009
+  PASS DISC_FR       partBboxMin=(-0.0090,-0.0600,-0.0600) partBboxMax=(0.0090,0.0600,0.0600) pivot_unity=(0.2405,0.1140,1.0000) tris=60 maxDiffVsAssembled=0.00E+000
+  PASS TAIL_BAR      partBboxMin=(-0.0300,-0.0070,-0.0060) partBboxMax=(0.0300,0.0070,0.0060) pivot_unity=(0.0000,0.1000,-0.3440) tris=12 maxDiffVsAssembled=2.98E-008
+  PASS BODY          partBboxMin=(-0.3655,0.0160,-0.3500) partBboxMax=(0.3655,0.3000,1.5000) pivot_unity=(0.0000,0.0000,0.0000) tris=15880 maxDiffVsAssembled=0.00E+000
+  PASS WHEEL_RL      partBboxMin=(-0.0750,-0.1140,-0.1140) partBboxMax=(0.0750,0.1140,0.1140) pivot_unity=(-0.3000,0.1140,0.0000) tris=1652 maxDiffVsAssembled=1.49E-008
+  PASS WHEEL_RR      partBboxMin=(-0.0750,-0.1140,-0.1140) partBboxMax=(0.0750,0.1140,0.1140) pivot_unity=(0.3000,0.1140,0.0000) tris=1652 maxDiffVsAssembled=1.49E-008
+  PASS WHEEL_FL      partBboxMin=(-0.0485,-0.1140,-0.1140) partBboxMax=(0.0485,0.1140,0.1140) pivot_unity=(-0.3000,0.1140,1.0000) tris=1492 maxDiffVsAssembled=0.00E+000
+  PASS WHEEL_FR      partBboxMin=(-0.0485,-0.1140,-0.1140) partBboxMax=(0.0485,0.1140,0.1140) pivot_unity=(0.3000,0.1140,1.0000) tris=1492 maxDiffVsAssembled=0.00E+000
+per-part failures: 0
+assembled material names seen by Unity: Body_MossGreen, Front_Scarlet, Marking_White, Rim_Steel, Tyre_Black, Tyre_Sidewall, Wheel_Face
+smoothnormals twin: tris=23008 size=(0.750000,0.300000,1.850000)
+formal 3/4 camera -> Unity: position=(1.0800,0.8100,2.4840) euler=(21.360,214.833,0.000) fov=27.995 forward=(-0.5320,-0.3642,-0.7644); camera z 2.48 > nose z 1.352 -> front side PASS
+  margins as a fraction of the frame: left 0.1110 right 0.1110 bottom 0.0850 top 0.0850; every margin >= 0.08 -> PASS; vertex behind the camera: False
