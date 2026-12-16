@@ -1,0 +1,106 @@
+D:\Q18_verify\tools\blender\build_car_v7.py:52: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+T035r1| triangles_total 23076 budget 24000 body 16116 bbox_min [-0.35, -0.375, 0.0] bbox_max [1.5, 0.375, 0.3] size(x,y,z) [1.85, 0.75, 0.3]
+T035r1| RW_FLAP tris 176 closed True bnd 0 nonman 0 isl 1 zmax 0.284948
+T035r1| FW_FLAP tris 208 closed True bnd 0 nonman 0 isl 1 zmax 0.070227
+T035r1| POD_LOUVER_L tris 60 closed True bnd 0 nonman 0 isl 5 zmax 0.134163
+T035r1| POD_LOUVER_R tris 60 closed True bnd 0 nonman 0 isl 5 zmax 0.134163
+T035r1| DIFF_FLAP tris 12 closed True bnd 0 nonman 0 isl 1 zmax 0.076
+T035r1| SPINE tris 84 closed True bnd 0 nonman 0 isl 1 zmax 0.249995
+T035r1| DISC_FR tris 60 closed True bnd 0 nonman 0 isl 1 zmax 0.174
+T035r1| TAIL_BAR tris 12 closed True bnd 0 nonman 0 isl 1 zmax 0.107
+T035r1| BODY tris 16116 closed True bnd 0 nonman 0 isl 70 zmax 0.3
+T035r1| WHEEL_RL tris 1652 closed True bnd 0 nonman 0 isl 12 zmax 0.228
+T035r1| WHEEL_RR tris 1652 closed True bnd 0 nonman 0 isl 12 zmax 0.228
+T035r1| WHEEL_FL tris 1492 closed True bnd 0 nonman 0 isl 12 zmax 0.228
+T035r1| WHEEL_FR tris 1492 closed True bnd 0 nonman 0 isl 12 zmax 0.228
+T035r1| highest part BODY 0.3
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+Info: File exported successfully
+T035r1| OBJ readback size(L,W,H) [1.85, 0.75, 0.3] diff L/W vs contract [0.0, 0.0] height 0.3 tris 23076 objects ['RW_FLAP', 'FW_FLAP', 'POD_LOUVER_L', 'POD_LOUVER_R', 'DIFF_FLAP', 'SPINE', 'DISC_FR', 'TAIL_BAR', 'BODY', 'WHEEL_RL', 'WHEEL_RR', 'WHEEL_FL', 'WHEEL_FR']
+T035r1| report written D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\geometry_report_v7.json
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7.obj
+OBJ export of 'q18_car_v7.obj' took 76.71 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_RW_FLAP.obj
+OBJ export of 'q18_car_v7_RW_FLAP.obj' took 13.46 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_FW_FLAP.obj
+OBJ export of 'q18_car_v7_FW_FLAP.obj' took 11.33 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_POD_LOUVER_L.obj
+OBJ export of 'q18_car_v7_POD_LOUVER_L.obj' took 8.98 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_POD_LOUVER_R.obj
+OBJ export of 'q18_car_v7_POD_LOUVER_R.obj' took 11.17 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_DIFF_FLAP.obj
+OBJ export of 'q18_car_v7_DIFF_FLAP.obj' took 12.01 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_SPINE.obj
+OBJ export of 'q18_car_v7_SPINE.obj' took 9.88 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_DISC_FR.obj
+OBJ export of 'q18_car_v7_DISC_FR.obj' took 9.55 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_TAIL_BAR.obj
+OBJ export of 'q18_car_v7_TAIL_BAR.obj' took 15.93 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_BODY.obj
+OBJ export of 'q18_car_v7_BODY.obj' took 67.08 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_WHEEL_RL.obj
+OBJ export of 'q18_car_v7_WHEEL_RL.obj' took 14.88 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_WHEEL_RR.obj
+OBJ export of 'q18_car_v7_WHEEL_RR.obj' took 13.05 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_WHEEL_FL.obj
+OBJ export of 'q18_car_v7_WHEEL_FL.obj' took 14.54 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_WHEEL_FR.obj
+OBJ export of 'q18_car_v7_WHEEL_FR.obj' took 12.19 ms
+Writing to D:\Q18_verify\unity\Q18_Unity\Assets\Art\Production\car\q18_car_v7_smoothnormals.obj
+OBJ export of 'q18_car_v7_smoothnormals.obj' took 76.09 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\monocoque.obj
+OBJ export of 'monocoque.obj' took 34.13 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\airbox.obj
+OBJ export of 'airbox.obj' took 8.73 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\floor.obj
+OBJ export of 'floor.obj' took 11.01 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\pod_L.obj
+OBJ export of 'pod_L.obj' took 23.98 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\pod_extras_L.obj
+OBJ export of 'pod_extras_L.obj' took 12.69 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\pod_R.obj
+OBJ export of 'pod_R.obj' took 19.00 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\pod_extras_R.obj
+OBJ export of 'pod_extras_R.obj' took 8.65 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\suspension.obj
+OBJ export of 'suspension.obj' took 17.57 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\halo.obj
+OBJ export of 'halo.obj' took 14.13 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\turning_vanes.obj
+OBJ export of 'turning_vanes.obj' took 8.47 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\front_wing.obj
+OBJ export of 'front_wing.obj' took 11.33 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\nose.obj
+OBJ export of 'nose.obj' took 15.19 ms
+Writing to D:\Q18_verify\tools\blender\fixtures_v7\rear_wing.obj
+OBJ export of 'rear_wing.obj' took 9.22 ms
+
+Blender quit

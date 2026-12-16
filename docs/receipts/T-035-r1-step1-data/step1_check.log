@@ -1,0 +1,103 @@
+INFO front wing: 5 aerofoil elements (4 in the BODY solid + FW_FLAP), 2 end plates
+PASS 5 aerofoil elements and 2 end plates  5 / 2
+INFO el1  x_le 1.4750  x_te 1.4100  chord 0.0650  span 0.6800  z 0.0220..0.0310  max vertical thickness 8.01 mm at x=1.4461 = 12.3 % of the chord
+INFO el2  x_le 1.4028  x_te 1.3430  chord 0.0598  span 0.6500  z 0.0300..0.0416  max vertical thickness 8.05 mm at x=1.3761 = 13.5 % of the chord
+INFO el3  x_le 1.3354  x_te 1.2808  chord 0.0546  span 0.6200  z 0.0380..0.0517  max vertical thickness 8.11 mm at x=1.3088 = 14.9 % of the chord
+INFO el4  x_le 1.2729  x_te 1.2236  chord 0.0493  span 0.5900  z 0.0460..0.0612  max vertical thickness 8.19 mm at x=1.2494 = 16.6 % of the chord
+INFO el5  x_le 1.2156  x_te 1.1716  chord 0.0440  span 0.5600  z 0.0540..0.0702  max vertical thickness 8.29 mm at x=1.1953 = 18.9 % of the chord
+PASS el1 chord 0.065 (+-0.002)  measured 0.0650
+PASS el1 span 0.68 (+-0.002)  measured 0.6800
+PASS el1 max thickness >= 0.004 (the instruction stops here if not)  8.01 mm = 12.3 % of the chord
+PASS el1 trailing edge x 1.410 +-0.003  measured 1.4100
+PASS el2 chord 0.060 (+-0.002)  measured 0.0598
+PASS el2 span 0.65 (+-0.002)  measured 0.6500
+PASS el2 max thickness >= 0.004 (the instruction stops here if not)  8.05 mm = 13.5 % of the chord
+PASS el2 trailing edge x 1.343 +-0.003  measured 1.3430
+PASS el3 chord 0.055 (+-0.002)  measured 0.0546
+PASS el3 span 0.62 (+-0.002)  measured 0.6200
+PASS el3 max thickness >= 0.004 (the instruction stops here if not)  8.11 mm = 14.9 % of the chord
+PASS el3 trailing edge x 1.281 +-0.003  measured 1.2808
+PASS el4 chord 0.050 (+-0.002)  measured 0.0493
+PASS el4 span 0.59 (+-0.002)  measured 0.5900
+PASS el4 max thickness >= 0.004 (the instruction stops here if not)  8.19 mm = 16.6 % of the chord
+PASS el4 trailing edge x 1.223 +-0.003  measured 1.2236
+PASS el5 chord 0.045 (+-0.002)  measured 0.0440
+PASS el5 span 0.56 (+-0.002)  measured 0.5600
+PASS el5 max thickness >= 0.004 (the instruction stops here if not)  8.29 mm = 18.9 % of the chord
+PASS el5 trailing edge x 1.171 +-0.003  measured 1.1716
+PASS last trailing edge x >= 1.150  1.1716
+PASS static group top <= 0.085  0.0702
+PASS static group top below the front wheel centre 0.114  0.0702
+PASS lowest point of element 1 about 0.022 (+-0.002)  0.0220
+PASS first leading edge x <= 1.475  1.4750
+INFO gap 1 between element 1 and 2: nearest surface-to-surface distance 8.00 mm at (x 1.4025, z 0.0300)
+PASS gap 1 within 0.006 .. 0.012  8.00 mm
+INFO gap 2 between element 2 and 3: nearest surface-to-surface distance 8.00 mm at (x 1.3430, z 0.0378)
+PASS gap 2 within 0.006 .. 0.012  8.00 mm
+INFO gap 3 between element 3 and 4: nearest surface-to-surface distance 8.00 mm at (x 1.2808, z 0.0481)
+PASS gap 3 within 0.006 .. 0.012  8.00 mm
+INFO gap 4 between element 4 and 5: nearest surface-to-surface distance 8.00 mm at (x 1.2236, z 0.0567)
+PASS gap 4 within 0.006 .. 0.012  8.00 mm
+INFO x distance between element 1 and 2: rear end (trailing edge) of 1 at x 1.4100, front end (leading edge) of 2 at x 1.4028 -> 7.2 mm of EMPTY x range between them (a positive number = the two elements do not overlap in x; the top view sees the background through it)
+INFO x distance between element 2 and 3: rear end (trailing edge) of 2 at x 1.3430, front end (leading edge) of 3 at x 1.3354 -> 7.6 mm of EMPTY x range between them (a positive number = the two elements do not overlap in x; the top view sees the background through it)
+INFO x distance between element 3 and 4: rear end (trailing edge) of 3 at x 1.2808, front end (leading edge) of 4 at x 1.2729 -> 8.0 mm of EMPTY x range between them (a positive number = the two elements do not overlap in x; the top view sees the background through it)
+INFO x distance between element 4 and 5: rear end (trailing edge) of 4 at x 1.2236, front end (leading edge) of 5 at x 1.2156 -> 8.0 mm of EMPTY x range between them (a positive number = the two elements do not overlap in x; the top view sees the background through it)
+INFO top line (|y| = 0)  x 1.50  z 0.1100   slope per metre towards the rear -
+INFO top line (|y| = 0)  x 1.45  z 0.1185   slope per metre towards the rear +0.1696
+INFO top line (|y| = 0)  x 1.40  z 0.1263   slope per metre towards the rear +0.1557
+INFO top line (|y| = 0)  x 1.35  z 0.1335   slope per metre towards the rear +0.1439
+INFO top line (|y| = 0)  x 1.30  z 0.1400   slope per metre towards the rear +0.1308
+INFO top line (|y| = 0)  x 1.25  z 0.1459   slope per metre towards the rear +0.1182
+INFO top line (|y| = 0)  x 1.20  z 0.1513   slope per metre towards the rear +0.1072
+INFO top line (|y| = 0)  x 1.15  z 0.1557   slope per metre towards the rear +0.0878
+INFO top line (|y| = 0)  x 1.10  z 0.1597   slope per metre towards the rear +0.0815
+INFO top line (|y| = 0)  x 1.05  z 0.1631   slope per metre towards the rear +0.0668
+INFO top line (|y| = 0)  x 1.00  z 0.1658   slope per metre towards the rear +0.0539
+INFO top line (|y| = 0)  x 0.95  z 0.1679   slope per metre towards the rear +0.0419
+INFO top line (|y| = 0)  x 0.90  z 0.1695   slope per metre towards the rear +0.0327
+INFO top line (|y| = 0)  x 0.85  z 0.1700   slope per metre towards the rear +0.0100
+PASS top line rises monotonically from the tip (x 1.50) to x 0.85  [0.11, 0.1185, 0.1263, 0.1335, 0.14, 0.1459, 0.1513, 0.1557, 0.1597, 0.1631, 0.1658, 0.1679, 0.1695, 0.17]
+PASS slope only decreases from the tip to x 0.85 (0.5 mm/m read tolerance)  [0.1696, 0.1557, 0.1439, 0.1308, 0.1182, 0.1072, 0.0878, 0.0815, 0.0668, 0.0539, 0.0419, 0.0327, 0.01]
+PASS nose tip is the front-most point of the whole car x = 1.500  nose 1.50000 wing max 1.47500
+PASS top line at x=1.30 is 0.140 (+-0.003)  0.14
+PASS top line at x=0.85 is 0.170 (+-0.003)  0.17
+PASS top line at the tip is about 0.110 (+-0.004)  0.11017695238095236
+INFO monocoque front ring x=1.30: full width 0.1180
+PASS full width at x=1.30 within 0.10 .. 0.12  0.1180
+INFO nose body underside (|y| > 0.045, x > 1.30) min z 0.0973 ; posts: lowest z 0.0252 over x 1.420..1.460 ; highest wing point 0.0702
+PASS nose body underside - highest wing point >= 0.015  0.0271
+INFO post foot x 1.420..1.460 |y| 0.020..0.040 lowest z 0.0252 lands over element 1 (its top surface there z 0.0306 -> clearance -5.5 mm)
+INFO monocoque front: station x | lowest z | highest z | max half width  (exported surface, nearest vertex ring)
+INFO    x 1.3000   lowest 0.0950   highest 0.1400   half width 0.0590
+INFO    x 1.2863   lowest 0.0950   highest 0.1417   half width 0.0585
+INFO    x 1.2453   lowest 0.0950   highest 0.1464   half width 0.0570
+INFO    x 1.2043   lowest 0.0950   highest 0.1508   half width 0.0555
+INFO    x 1.1600   lowest 0.0950   highest 0.1549   half width 0.0544
+INFO    x 1.1360   lowest 0.0893   highest 0.1568   half width 0.0574
+INFO    x 1.1050   lowest 0.0750   highest 0.1594   half width 0.0641
+INFO    x 1.0677   lowest 0.0538   highest 0.1620   half width 0.0699
+INFO    x 1.0500   lowest 0.0488   highest 0.1631   half width 0.0727
+INFO    x 1.0000   lowest 0.0480   highest 0.1658   half width 0.0812
+INFO    x 0.9447   lowest 0.0472   highest 0.1681   half width 0.0911
+INFO    x 0.9037   lowest 0.0467   highest 0.1694   half width 0.0986
+INFO    x 0.8500   lowest 0.0460   highest 0.1700   half width 0.1080
+PASS monocoque x in [1.16, 1.30]: nothing lower than 0.095 (-0.2 mm read tolerance)  lowest 0.09500
+INFO transition rings x [1.16, 1.1497, 1.136, 1.1223, 1.1087, 1.105, 1.095, 1.0813, 1.0677, 1.054, 1.05]
+INFO underside z at the rings [0.095, 0.0938, 0.0893, 0.083, 0.0766, 0.075, 0.07, 0.0616, 0.0538, 0.0492, 0.0488]
+INFO underside slope dz/dx between rings [0.116, 0.326, 0.459, 0.475, 0.429, 0.5, 0.612, 0.571, 0.34, 0.097]
+PASS underside goes down monotonically while x goes from 1.16 to 1.05  rings 11
+INFO largest change of the underside slope between neighbouring ring pairs: 0.243 (dz per dx)
+PASS no kink in the transition: the slope changes by less than 1.5 between neighbouring rings and has one sign  max change 0.243 ; signs [1]
+INFO slope after 1.05 (v6 part) [0.026, 0.017, 0.012] ; last transition slope 0.097
+INFO post foot at x 1.420: post lowest z 0.0280 ; element-1 top surface z 0.0310 -> the foot is 3.00 mm BELOW the wing surface
+INFO post foot at x 1.425: post lowest z 0.0277 ; element-1 top surface z 0.0310 -> the foot is 3.35 mm BELOW the wing surface
+INFO post foot at x 1.430: post lowest z 0.0273 ; element-1 top surface z 0.0310 -> the foot is 3.63 mm BELOW the wing surface
+INFO post foot at x 1.435: post lowest z 0.0270 ; element-1 top surface z 0.0308 -> the foot is 3.86 mm BELOW the wing surface
+INFO post foot at x 1.440: post lowest z 0.0266 ; element-1 top surface z 0.0306 -> the foot is 4.02 mm BELOW the wing surface
+INFO post foot at x 1.445: post lowest z 0.0262 ; element-1 top surface z 0.0304 -> the foot is 4.12 mm BELOW the wing surface
+INFO post foot at x 1.450: post lowest z 0.0259 ; element-1 top surface z 0.0299 -> the foot is 4.05 mm BELOW the wing surface
+INFO post foot at x 1.455: post lowest z 0.0255 ; element-1 top surface z 0.0291 -> the foot is 3.57 mm BELOW the wing surface
+INFO post foot at x 1.460: post lowest z 0.0252 ; element-1 top surface z 0.0282 -> the foot is 3.00 mm BELOW the wing surface
+PASS post foot never above the element-1 top surface (nothing visible on element 1)  sink min 3.00 mm max 4.12 mm
+
+RESULT: ALL PASS  (42 PASS, 0 FAIL)

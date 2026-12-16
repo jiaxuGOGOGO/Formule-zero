@@ -1,0 +1,6 @@
+side_ortho_flat               48333 bytes  sha e48381733523987d  decodes ok  size (1920, 1080)  colours 8  bg 85.20%
+top_ortho_flat                41693 bytes  sha 6db5970851bac7ea  decodes ok  size (1920, 1080)  colours 7  bg 59.35%
+wing_side_crop_flat           47730 bytes  sha 616ae6ff51054609  decodes ok  size (1920, 1080)  colours 8  bg 85.27%
+wing_top_crop_flat            38266 bytes  sha 141994cea2f381c1  decodes ok  size (1920, 1080)  colours 5  bg 52.42%
+wing_top_crop_1400_flat       37839 bytes  sha 6968c9f6e81928f7  decodes ok  size (1920, 1080)  colours 5  bg 63.04%
+front_ortho_steer_flat        39570 bytes  sha 963e6367a9a5c23c  decodes ok  size (1920, 1080)  colours 7  bg 80.24%

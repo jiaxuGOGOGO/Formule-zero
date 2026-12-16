@@ -1,0 +1,74 @@
+{
+ "side_ortho_flat": {
+  "px_per_m": 1000.0,
+  "origin_px": [
+   1535.0,
+   690.0
+  ],
+  "mapping": "nose at the image left: column = 960 + (0.575 - x) * 1000 ; row = 540 + (0.150 - z) * 1000",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "top_ortho_flat": {
+  "px_per_m": 1000.0,
+  "origin_px": [
+   1535.0,
+   540.0
+  ],
+  "mapping": "nose to the image LEFT ; column = 960 + (0.575 - x) * 1000 ; row measured downwards",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "wing_side_crop_flat": {
+  "px_per_m": 2000.0,
+  "origin_px": [
+   3610.0,
+   700.0
+  ],
+  "mapping": "nose at the image left: column = 960 + (1.325 - x) * 2000 ; row = 540 + (0.080 - z) * 2000 ; the requested range x 1.10..1.55, z 0..0.16 = columns 509..1409, rows 380..700",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "wing_top_crop_flat": {
+  "px_per_m": 2000.0,
+  "origin_px": [
+   3610.0,
+   540.0
+  ],
+  "mapping": "nose to the image LEFT ; column = 960 + (1.325 - x) * 2000 ; row = 540 + y * 2000 (+y = image down; the right side of the car (-y) is in the upper half) ; |y| <= 0.36 = rows -180..1260",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "wing_top_crop_1400_flat": {
+  "px_per_m": 1400.0,
+  "origin_px": [
+   2815.0,
+   540.0
+  ],
+  "mapping": "nose to the image LEFT ; column = 960 + (1.325 - x) * 1400 ; row = 540 + y * 1400 (+y = image down, checked on the DISC_FR block of the right side of the car, which is in the upper half) ; |y| <= 0.386 = rows 0..1080",
+  "size": [
+   1920,
+   1080
+  ]
+ },
+ "front_ortho_steer_flat": {
+  "px_per_m": 1700.0,
+  "origin_px": [
+   960.0,
+   829.0
+  ],
+  "mapping": "looking along -x from the front ; +y (car left) is the image RIGHT ; column = 960 + y * 1700 ; row = 540 + (0.17 - z) * 1700 ; front wheels steered +0.4636 rad",
+  "size": [
+   1920,
+   1080
+  ]
+ }
+}

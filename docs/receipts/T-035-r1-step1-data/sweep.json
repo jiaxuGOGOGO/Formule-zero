@@ -1,0 +1,1225 @@
+{
+ "pivot": [
+  1.214808,
+  0.0,
+  0.056898
+ ],
+ "flap_sweep": {
+  "opens (TE up)": {
+   "worst": {
+    "element4": {
+     "min_mm": 8.0,
+     "at_angle": 0.02,
+     "point": [
+      1.2156,
+      -0.28,
+      0.0569
+     ]
+    },
+    "plate_L": {
+     "min_mm": 209.216,
+     "at_angle": 0.0,
+     "point": [
+      1.2156,
+      0.28,
+      0.0569
+     ]
+    },
+    "plate_R": {
+     "min_mm": 209.216,
+     "at_angle": 0.0,
+     "point": [
+      1.2156,
+      -0.28,
+      0.0569
+     ]
+    },
+    "nose_body": {
+     "min_mm": 82.258,
+     "at_angle": 0.0,
+     "point": [
+      1.29,
+      -0.044,
+      0.092
+     ]
+    },
+    "post1": {
+     "min_mm": 206.411,
+     "at_angle": 0.145,
+     "point": [
+      1.42,
+      0.02,
+      0.028
+     ]
+    },
+    "post2": {
+     "min_mm": 206.411,
+     "at_angle": 0.145,
+     "point": [
+      1.42,
+      -0.04,
+      0.028
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 13.954,
+     "at_angle": 0.3,
+     "point": [
+      1.177,
+      -0.037,
+      0.095
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 787.143,
+     "at_angle": 0.065,
+     "point": [
+      0.4198,
+      0.027,
+      0.3
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 56.252,
+     "at_angle": 0.0,
+     "point": [
+      1.12,
+      0.03,
+      0.043
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 391.623,
+     "at_angle": 0.0,
+     "point": [
+      0.78,
+      0.06,
+      0.065
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 391.623,
+     "at_angle": 0.0,
+     "point": [
+      0.78,
+      -0.06,
+      0.065
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 371.831,
+     "at_angle": 0.0,
+     "point": [
+      0.8,
+      0.056,
+      0.0535
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 371.831,
+     "at_angle": 0.0,
+     "point": [
+      0.8,
+      -0.169,
+      0.0535
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 123.066,
+     "at_angle": 0.0,
+     "point": [
+      1.0508,
+      0.0554,
+      0.09
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 546.458,
+     "at_angle": 0.0,
+     "point": [
+      0.6329,
+      0.0,
+      0.1577
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 28.8,
+     "at_angle": 0.0,
+     "point": [
+      1.24,
+      0.138,
+      0.04
+     ]
+    },
+    "WHEEL_FL": {
+     "min_mm": 64.31,
+     "at_angle": 0.005,
+     "point": [
+      1.1718,
+      0.28,
+      0.0673
+     ]
+    },
+    "WHEEL_FR": {
+     "min_mm": 64.31,
+     "at_angle": 0.005,
+     "point": [
+      1.1718,
+      -0.28,
+      0.0673
+     ]
+    }
+   },
+   "top_z_at_0p3": 0.08132,
+   "x_range_at_0p3": [
+    1.1761,
+    1.21557
+   ],
+   "z_range_at_0p3": [
+    0.05412,
+    0.08132
+   ],
+   "n_angles": 61
+  },
+  "closes (TE down, control)": {
+   "worst": {
+    "element4": {
+     "min_mm": 8.0,
+     "at_angle": 0.0,
+     "point": [
+      1.2156,
+      -0.28,
+      0.0569
+     ]
+    },
+    "plate_L": {
+     "min_mm": 209.14,
+     "at_angle": 0.3,
+     "point": [
+      1.2157,
+      0.28,
+      0.0541
+     ]
+    },
+    "plate_R": {
+     "min_mm": 209.14,
+     "at_angle": 0.3,
+     "point": [
+      1.2157,
+      -0.28,
+      0.0541
+     ]
+    },
+    "nose_body": {
+     "min_mm": 82.189,
+     "at_angle": 0.3,
+     "point": [
+      1.29,
+      -0.044,
+      0.092
+     ]
+    },
+    "post1": {
+     "min_mm": 205.972,
+     "at_angle": 0.3,
+     "point": [
+      1.42,
+      0.02,
+      0.028
+     ]
+    },
+    "post2": {
+     "min_mm": 205.972,
+     "at_angle": 0.3,
+     "point": [
+      1.42,
+      -0.04,
+      0.028
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 24.793,
+     "at_angle": 0.0,
+     "point": [
+      1.177,
+      -0.037,
+      0.095
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 787.239,
+     "at_angle": 0.0,
+     "point": [
+      0.4198,
+      0.027,
+      0.3
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 51.806,
+     "at_angle": 0.3,
+     "point": [
+      1.12,
+      0.03,
+      0.043
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 390.59,
+     "at_angle": 0.245,
+     "point": [
+      0.78,
+      0.0827,
+      0.052
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 390.59,
+     "at_angle": 0.245,
+     "point": [
+      0.78,
+      -0.06,
+      0.052
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 370.577,
+     "at_angle": 0.24,
+     "point": [
+      0.8,
+      0.056,
+      0.0535
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 370.577,
+     "at_angle": 0.24,
+     "point": [
+      0.8,
+      -0.169,
+      0.0535
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 123.033,
+     "at_angle": 0.035,
+     "point": [
+      1.0508,
+      0.0554,
+      0.09
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 546.369,
+     "at_angle": 0.06,
+     "point": [
+      0.6329,
+      0.0,
+      0.1577
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 28.124,
+     "at_angle": 0.3,
+     "point": [
+      1.24,
+      0.138,
+      0.04
+     ]
+    },
+    "WHEEL_FL": {
+     "min_mm": 64.31,
+     "at_angle": 0.0,
+     "point": [
+      1.1718,
+      0.28,
+      0.0671
+     ]
+    },
+    "WHEEL_FR": {
+     "min_mm": 64.31,
+     "at_angle": 0.0,
+     "point": [
+      1.1718,
+      -0.28,
+      0.0671
+     ]
+    }
+   },
+   "top_z_at_0p3": 0.05976,
+   "x_range_at_0p3": [
+    1.17066,
+    1.21569
+   ],
+   "z_range_at_0p3": [
+    0.05036,
+    0.05976
+   ],
+   "n_angles": 61
+  }
+ },
+ "steer_sweep": {
+  "flap_0.0": {
+   "WHEEL_FL": {
+    "element1": {
+     "min_mm": 299.851,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      0.2996,
+      0.0963
+     ]
+    },
+    "element2": {
+     "min_mm": 232.208,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      0.2996,
+      0.0963
+     ]
+    },
+    "element3": {
+     "min_mm": 169.306,
+     "at_steer": 0.3564,
+     "point": [
+      1.1144,
+      0.3004,
+      0.0791
+     ]
+    },
+    "element4": {
+     "min_mm": 111.324,
+     "at_steer": 0.3364,
+     "point": [
+      1.2237,
+      0.295,
+      0.0579
+     ]
+    },
+    "element5(flap@0.0)": {
+     "min_mm": 59.717,
+     "at_steer": 0.2364,
+     "point": [
+      1.1718,
+      0.28,
+      0.0671
+     ]
+    },
+    "plate_L": {
+     "min_mm": 302.629,
+     "at_steer": -0.2636,
+     "point": [
+      1.1179,
+      0.3091,
+      0.0963
+     ]
+    },
+    "plate_R": {
+     "min_mm": 643.257,
+     "at_steer": -0.4636,
+     "point": [
+      1.418,
+      -0.333,
+      0.065
+     ]
+    },
+    "nose_body": {
+     "min_mm": 257.552,
+     "at_steer": -0.3636,
+     "point": [
+      1.0915,
+      0.2229,
+      0.114
+     ]
+    },
+    "post1": {
+     "min_mm": 374.55,
+     "at_steer": -0.2236,
+     "point": [
+      1.1013,
+      0.2364,
+      0.114
+     ]
+    },
+    "post2": {
+     "min_mm": 408.585,
+     "at_steer": -0.30907,
+     "point": [
+      1.0955,
+      0.228,
+      0.114
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 114.556,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 545.693,
+     "at_steer": 0.03863,
+     "point": [
+      0.8942,
+      0.2564,
+      0.1489
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 67.408,
+     "at_steer": 0.4636,
+     "point": [
+      0.9375,
+      0.2158,
+      0.0663
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 135.965,
+     "at_steer": 0.1964,
+     "point": [
+      0.897,
+      0.2392,
+      0.114
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 306.958,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 119.48,
+     "at_steer": 0.2364,
+     "point": [
+      0.8995,
+      0.2351,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 293.725,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 25.69,
+     "at_steer": 0.0564,
+     "point": [
+      1.0027,
+      0.2516,
+      0.114
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 352.952,
+     "at_steer": 0.3164,
+     "point": [
+      0.9063,
+      0.2277,
+      0.1317
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 43.197,
+     "at_steer": 0.3964,
+     "point": [
+      0.9111,
+      0.22,
+      0.114
+     ]
+    }
+   },
+   "WHEEL_FR": {
+    "element1": {
+     "min_mm": 299.851,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      -0.3004,
+      0.0963
+     ]
+    },
+    "element2": {
+     "min_mm": 232.208,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      -0.3004,
+      0.0963
+     ]
+    },
+    "element3": {
+     "min_mm": 169.306,
+     "at_steer": 0.3564,
+     "point": [
+      1.1144,
+      -0.2996,
+      0.0791
+     ]
+    },
+    "element4": {
+     "min_mm": 111.318,
+     "at_steer": 0.3764,
+     "point": [
+      1.2237,
+      -0.295,
+      0.0579
+     ]
+    },
+    "element5(flap@0.0)": {
+     "min_mm": 59.719,
+     "at_steer": -0.2318,
+     "point": [
+      1.1718,
+      -0.28,
+      0.0671
+     ]
+    },
+    "plate_L": {
+     "min_mm": 643.257,
+     "at_steer": 0.4636,
+     "point": [
+      1.418,
+      0.333,
+      0.065
+     ]
+    },
+    "plate_R": {
+     "min_mm": 302.631,
+     "at_steer": -0.4236,
+     "point": [
+      1.1179,
+      -0.3098,
+      0.0963
+     ]
+    },
+    "nose_body": {
+     "min_mm": 257.548,
+     "at_steer": 0.3564,
+     "point": [
+      1.092,
+      -0.2236,
+      0.114
+     ]
+    },
+    "post1": {
+     "min_mm": 408.583,
+     "at_steer": 0.3164,
+     "point": [
+      1.095,
+      -0.2273,
+      0.114
+     ]
+    },
+    "post2": {
+     "min_mm": 374.547,
+     "at_steer": 0.2164,
+     "point": [
+      1.1018,
+      -0.2372,
+      0.114
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 114.556,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 545.691,
+     "at_steer": -0.0436,
+     "point": [
+      0.8945,
+      -0.2558,
+      0.1489
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 67.408,
+     "at_steer": -0.4636,
+     "point": [
+      0.9375,
+      -0.2158,
+      0.0663
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 306.958,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 135.967,
+     "at_steer": -0.19317,
+     "point": [
+      0.8968,
+      -0.2395,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 293.725,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 119.475,
+     "at_steer": -0.2436,
+     "point": [
+      0.9,
+      -0.2344,
+      0.114
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 25.691,
+     "at_steer": -0.0436,
+     "point": [
+      1.0021,
+      -0.2515,
+      0.114
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 352.95,
+     "at_steer": -0.3236,
+     "point": [
+      0.9069,
+      -0.2271,
+      0.1317
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 43.18,
+     "at_steer": -0.4036,
+     "point": [
+      0.9117,
+      -0.2193,
+      0.114
+     ]
+    }
+   }
+  },
+  "flap_0.3": {
+   "WHEEL_FL": {
+    "element1": {
+     "min_mm": 299.851,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      0.2996,
+      0.0963
+     ]
+    },
+    "element2": {
+     "min_mm": 232.208,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      0.2996,
+      0.0963
+     ]
+    },
+    "element3": {
+     "min_mm": 169.306,
+     "at_steer": 0.3564,
+     "point": [
+      1.1144,
+      0.3004,
+      0.0791
+     ]
+    },
+    "element4": {
+     "min_mm": 111.324,
+     "at_steer": 0.3364,
+     "point": [
+      1.2237,
+      0.295,
+      0.0579
+     ]
+    },
+    "element5(flap@0.3)": {
+     "min_mm": 61.583,
+     "at_steer": 0.2318,
+     "point": [
+      1.1762,
+      0.28,
+      0.0783
+     ]
+    },
+    "plate_L": {
+     "min_mm": 302.629,
+     "at_steer": -0.2636,
+     "point": [
+      1.1179,
+      0.3091,
+      0.0963
+     ]
+    },
+    "plate_R": {
+     "min_mm": 643.257,
+     "at_steer": -0.4636,
+     "point": [
+      1.418,
+      -0.333,
+      0.065
+     ]
+    },
+    "nose_body": {
+     "min_mm": 257.552,
+     "at_steer": -0.3636,
+     "point": [
+      1.0915,
+      0.2229,
+      0.114
+     ]
+    },
+    "post1": {
+     "min_mm": 374.55,
+     "at_steer": -0.2236,
+     "point": [
+      1.1013,
+      0.2364,
+      0.114
+     ]
+    },
+    "post2": {
+     "min_mm": 408.585,
+     "at_steer": -0.30907,
+     "point": [
+      1.0955,
+      0.228,
+      0.114
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 114.556,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 545.693,
+     "at_steer": 0.03863,
+     "point": [
+      0.8942,
+      0.2564,
+      0.1489
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 67.408,
+     "at_steer": 0.4636,
+     "point": [
+      0.9375,
+      0.2158,
+      0.0663
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 135.965,
+     "at_steer": 0.1964,
+     "point": [
+      0.897,
+      0.2392,
+      0.114
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 306.958,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 119.48,
+     "at_steer": 0.2364,
+     "point": [
+      0.8995,
+      0.2351,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 293.725,
+     "at_steer": 0.4636,
+     "point": [
+      0.9216,
+      0.2114,
+      0.114
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 25.69,
+     "at_steer": 0.0564,
+     "point": [
+      1.0027,
+      0.2516,
+      0.114
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 352.952,
+     "at_steer": 0.3164,
+     "point": [
+      0.9063,
+      0.2277,
+      0.1317
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 43.197,
+     "at_steer": 0.3964,
+     "point": [
+      0.9111,
+      0.22,
+      0.114
+     ]
+    }
+   },
+   "WHEEL_FR": {
+    "element1": {
+     "min_mm": 299.851,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      -0.3004,
+      0.0963
+     ]
+    },
+    "element2": {
+     "min_mm": 232.208,
+     "at_steer": -0.3436,
+     "point": [
+      1.1183,
+      -0.3004,
+      0.0963
+     ]
+    },
+    "element3": {
+     "min_mm": 169.306,
+     "at_steer": 0.3564,
+     "point": [
+      1.1144,
+      -0.2996,
+      0.0791
+     ]
+    },
+    "element4": {
+     "min_mm": 111.318,
+     "at_steer": 0.3764,
+     "point": [
+      1.2237,
+      -0.295,
+      0.0579
+     ]
+    },
+    "element5(flap@0.3)": {
+     "min_mm": 61.583,
+     "at_steer": 0.4564,
+     "point": [
+      1.1762,
+      -0.28,
+      0.0783
+     ]
+    },
+    "plate_L": {
+     "min_mm": 643.257,
+     "at_steer": 0.4636,
+     "point": [
+      1.418,
+      0.333,
+      0.065
+     ]
+    },
+    "plate_R": {
+     "min_mm": 302.631,
+     "at_steer": -0.4236,
+     "point": [
+      1.1179,
+      -0.3098,
+      0.0963
+     ]
+    },
+    "nose_body": {
+     "min_mm": 257.548,
+     "at_steer": 0.3564,
+     "point": [
+      1.092,
+      -0.2236,
+      0.114
+     ]
+    },
+    "post1": {
+     "min_mm": 408.583,
+     "at_steer": 0.3164,
+     "point": [
+      1.095,
+      -0.2273,
+      0.114
+     ]
+    },
+    "post2": {
+     "min_mm": 374.547,
+     "at_steer": 0.2164,
+     "point": [
+      1.1018,
+      -0.2372,
+      0.114
+     ]
+    },
+    "BODY:monocoque": {
+     "min_mm": 114.556,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:airbox": {
+     "min_mm": 545.691,
+     "at_steer": -0.0436,
+     "point": [
+      0.8945,
+      -0.2558,
+      0.1489
+     ]
+    },
+    "BODY:floor": {
+     "min_mm": 67.408,
+     "at_steer": -0.4636,
+     "point": [
+      0.9375,
+      -0.2158,
+      0.0663
+     ]
+    },
+    "BODY:pod_L": {
+     "min_mm": 306.958,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_R": {
+     "min_mm": 135.967,
+     "at_steer": -0.19317,
+     "point": [
+      0.8968,
+      -0.2395,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_L": {
+     "min_mm": 293.725,
+     "at_steer": -0.4636,
+     "point": [
+      0.9216,
+      -0.2114,
+      0.114
+     ]
+    },
+    "BODY:pod_extras_R": {
+     "min_mm": 119.475,
+     "at_steer": -0.2436,
+     "point": [
+      0.9,
+      -0.2344,
+      0.114
+     ]
+    },
+    "BODY:suspension": {
+     "min_mm": 25.691,
+     "at_steer": -0.0436,
+     "point": [
+      1.0021,
+      -0.2515,
+      0.114
+     ]
+    },
+    "BODY:halo": {
+     "min_mm": 352.95,
+     "at_steer": -0.3236,
+     "point": [
+      0.9069,
+      -0.2271,
+      0.1317
+     ]
+    },
+    "BODY:turning_vanes": {
+     "min_mm": 43.18,
+     "at_steer": -0.4036,
+     "point": [
+      0.9117,
+      -0.2193,
+      0.114
+     ]
+    }
+   }
+  }
+ },
+ "suspension_attachment": [
+  {
+   "point": [
+    1.045,
+    0.054,
+    0.09
+   ],
+   "distance_to_surface_mm": 19.006,
+   "nearest": [
+    1.048,
+    0.0726,
+    0.0874
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    0.955,
+    0.058,
+    0.094
+   ],
+   "distance_to_surface_mm": 29.952,
+   "nearest": [
+    0.9595,
+    0.0867,
+    0.0866
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    1.04,
+    0.054,
+    0.06
+   ],
+   "distance_to_surface_mm": 6.42,
+   "nearest": [
+    1.0408,
+    0.0592,
+    0.0563
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    0.96,
+    0.058,
+    0.064
+   ],
+   "distance_to_surface_mm": 15.733,
+   "nearest": [
+    0.9621,
+    0.0713,
+    0.0558
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    1.045,
+    -0.054,
+    0.09
+   ],
+   "distance_to_surface_mm": 19.006,
+   "nearest": [
+    1.048,
+    -0.0726,
+    0.0874
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    0.955,
+    -0.058,
+    0.094
+   ],
+   "distance_to_surface_mm": 29.952,
+   "nearest": [
+    0.9595,
+    -0.0867,
+    0.0866
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    1.04,
+    -0.054,
+    0.06
+   ],
+   "distance_to_surface_mm": 6.42,
+   "nearest": [
+    1.0408,
+    -0.0592,
+    0.0563
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  },
+  {
+   "point": [
+    0.96,
+    -0.058,
+    0.064
+   ],
+   "distance_to_surface_mm": 15.733,
+   "nearest": [
+    0.9621,
+    -0.0713,
+    0.0558
+   ],
+   "crossings_along_outward_y": 1,
+   "inside_by_parity": true,
+   "inside_by_normal": true
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+D:\Q18_verify\tools\blender\render_step1_v7.py:116: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:01.156  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_side_ortho_flat.png'
+00:01.265  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_top_ortho_flat.png'
+00:01.390  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_wing_side_crop_flat.png'
+00:01.469  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_wing_top_crop_flat.png'
+00:01.562  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_wing_top_crop_1400_flat.png'
+00:01.734  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_front_ortho_steer_flat.png'
+rendered side_ortho_flat {'px_per_m': 1000.0, 'origin_px': [1535.0, 690.0], 'mapping': 'nose at the image left: column = 960 + (0.575 - x) * 1000 ; row = 540 + (0.150 - z) * 1000', 'size': [1920, 1080]}
+rendered top_ortho_flat {'px_per_m': 1000.0, 'origin_px': [1535.0, 540.0], 'mapping': 'nose to the image LEFT ; column = 960 + (0.575 - x) * 1000 ; row measured downwards', 'size': [1920, 1080]}
+rendered wing_side_crop_flat {'px_per_m': 2000.0, 'origin_px': [3610.0, 700.0], 'mapping': 'nose at the image left: column = 960 + (1.325 - x) * 2000 ; row = 540 + (0.080 - z) * 2000 ; the requested range x 1.10..1.55, z 0..0.16 = columns 509..1409, rows 380..700', 'size': [1920, 1080]}
+rendered wing_top_crop_flat {'px_per_m': 2000.0, 'origin_px': [3610.0, 540.0], 'mapping': 'nose to the image LEFT ; column = 960 + (1.325 - x) * 2000 ; row = 540 + y * 2000 (+y = image down) ; |y| <= 0.36 = rows -180..1260', 'size': [1920, 1080]}
+rendered wing_top_crop_1400_flat {'px_per_m': 1400.0, 'origin_px': [2815.0, 540.0], 'mapping': 'nose to the image LEFT ; column = 960 + (1.325 - x) * 1400 ; row = 540 + y * 1400 (sign checked by measurement, see the receipt) ; |y| <= 0.386 = rows 0..1080', 'size': [1920, 1080]}
+rendered front_ortho_steer_flat {'px_per_m': 1700.0, 'origin_px': [1249.0, 540.0], 'mapping': 'looking along -x from the front ; +y (car left) is the image RIGHT ; column = 960 + y * 1700 ; row = 540 + (0.17 - z) * 1700 ; front wheels steered +0.4636 rad', 'size': [1920, 1080]}
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+Error   : EXCEPTION_ACCESS_VIOLATION
+Address : 0x00007FFF9EBC4DC9
+Module  : igxelpicd64.dll
+Thread  : 00005d28
+
+Blender quit
+Writing: C:\Users\71034\AppData\Local\Temp\blender.crash.txt

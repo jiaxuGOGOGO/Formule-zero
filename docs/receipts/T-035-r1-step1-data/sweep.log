@@ -1,0 +1,88 @@
+solids: elements in BODY 4, end plates 2, nose components 3 (body 2060 faces + 2 posts)
+FLAP opens (TE up): top at 0.3 rad 0.0813 x 1.1761..1.2156
+   closest to element4                  8.000 mm at 0.0200 rad  point [1.2156, -0.28, 0.0569]
+   closest to BODY:monocoque           13.954 mm at 0.3000 rad  point [1.177, -0.037, 0.095]
+   closest to BODY:turning_vanes       28.800 mm at 0.0000 rad  point [1.24, 0.138, 0.04]
+   closest to BODY:floor               56.252 mm at 0.0000 rad  point [1.12, 0.03, 0.043]
+   closest to WHEEL_FL                 64.310 mm at 0.0050 rad  point [1.1718, 0.28, 0.0673]
+   closest to WHEEL_FR                 64.310 mm at 0.0050 rad  point [1.1718, -0.28, 0.0673]
+   closest to nose_body                82.258 mm at 0.0000 rad  point [1.29, -0.044, 0.092]
+   closest to BODY:suspension         123.066 mm at 0.0000 rad  point [1.0508, 0.0554, 0.09]
+   closest to post1                   206.411 mm at 0.1450 rad  point [1.42, 0.02, 0.028]
+   closest to post2                   206.411 mm at 0.1450 rad  point [1.42, -0.04, 0.028]
+   closest to plate_L                 209.216 mm at 0.0000 rad  point [1.2156, 0.28, 0.0569]
+   closest to plate_R                 209.216 mm at 0.0000 rad  point [1.2156, -0.28, 0.0569]
+   closest to BODY:pod_extras_L       371.831 mm at 0.0000 rad  point [0.8, 0.056, 0.0535]
+   closest to BODY:pod_extras_R       371.831 mm at 0.0000 rad  point [0.8, -0.169, 0.0535]
+   closest to BODY:pod_L              391.623 mm at 0.0000 rad  point [0.78, 0.06, 0.065]
+   closest to BODY:pod_R              391.623 mm at 0.0000 rad  point [0.78, -0.06, 0.065]
+   closest to BODY:halo               546.458 mm at 0.0000 rad  point [0.6329, 0.0, 0.1577]
+   closest to BODY:airbox             787.143 mm at 0.0650 rad  point [0.4198, 0.027, 0.3]
+FLAP closes (TE down, control): top at 0.3 rad 0.0598 x 1.1707..1.2157
+   closest to element4                  8.000 mm at 0.0000 rad  point [1.2156, -0.28, 0.0569]
+   closest to BODY:monocoque           24.793 mm at 0.0000 rad  point [1.177, -0.037, 0.095]
+   closest to BODY:turning_vanes       28.124 mm at 0.3000 rad  point [1.24, 0.138, 0.04]
+   closest to BODY:floor               51.806 mm at 0.3000 rad  point [1.12, 0.03, 0.043]
+   closest to WHEEL_FL                 64.310 mm at 0.0000 rad  point [1.1718, 0.28, 0.0671]
+   closest to WHEEL_FR                 64.310 mm at 0.0000 rad  point [1.1718, -0.28, 0.0671]
+   closest to nose_body                82.189 mm at 0.3000 rad  point [1.29, -0.044, 0.092]
+   closest to BODY:suspension         123.033 mm at 0.0350 rad  point [1.0508, 0.0554, 0.09]
+   closest to post1                   205.972 mm at 0.3000 rad  point [1.42, 0.02, 0.028]
+   closest to post2                   205.972 mm at 0.3000 rad  point [1.42, -0.04, 0.028]
+   closest to plate_L                 209.140 mm at 0.3000 rad  point [1.2157, 0.28, 0.0541]
+   closest to plate_R                 209.140 mm at 0.3000 rad  point [1.2157, -0.28, 0.0541]
+   closest to BODY:pod_extras_L       370.577 mm at 0.2400 rad  point [0.8, 0.056, 0.0535]
+   closest to BODY:pod_extras_R       370.577 mm at 0.2400 rad  point [0.8, -0.169, 0.0535]
+   closest to BODY:pod_L              390.590 mm at 0.2450 rad  point [0.78, 0.0827, 0.052]
+   closest to BODY:pod_R              390.590 mm at 0.2450 rad  point [0.78, -0.06, 0.052]
+   closest to BODY:halo               546.369 mm at 0.0600 rad  point [0.6329, 0.0, 0.1577]
+   closest to BODY:airbox             787.239 mm at 0.0000 rad  point [0.4198, 0.027, 0.3]
+STEER sweep, flap 0.0, WHEEL_FL (71 angles):
+   closest to BODY:suspension           25.69 mm at steer +0.0564  point [1.0027, 0.2516, 0.114]
+   closest to BODY:turning_vanes        43.20 mm at steer +0.3964  point [0.9111, 0.22, 0.114]
+   closest to element5(flap@0.0)        59.72 mm at steer +0.2364  point [1.1718, 0.28, 0.0671]
+   closest to BODY:floor                67.41 mm at steer +0.4636  point [0.9375, 0.2158, 0.0663]
+   closest to element4                 111.32 mm at steer +0.3364  point [1.2237, 0.295, 0.0579]
+   closest to BODY:monocoque           114.56 mm at steer +0.4636  point [0.9216, 0.2114, 0.114]
+   closest to BODY:pod_extras_L        119.48 mm at steer +0.2364  point [0.8995, 0.2351, 0.114]
+   closest to BODY:pod_L               135.97 mm at steer +0.1964  point [0.897, 0.2392, 0.114]
+STEER sweep, flap 0.0, WHEEL_FR (71 angles):
+   closest to BODY:suspension           25.69 mm at steer -0.0436  point [1.0021, -0.2515, 0.114]
+   closest to BODY:turning_vanes        43.18 mm at steer -0.4036  point [0.9117, -0.2193, 0.114]
+   closest to element5(flap@0.0)        59.72 mm at steer -0.2318  point [1.1718, -0.28, 0.0671]
+   closest to BODY:floor                67.41 mm at steer -0.4636  point [0.9375, -0.2158, 0.0663]
+   closest to element4                 111.32 mm at steer +0.3764  point [1.2237, -0.295, 0.0579]
+   closest to BODY:monocoque           114.56 mm at steer -0.4636  point [0.9216, -0.2114, 0.114]
+   closest to BODY:pod_extras_R        119.47 mm at steer -0.2436  point [0.9, -0.2344, 0.114]
+   closest to BODY:pod_R               135.97 mm at steer -0.1932  point [0.8968, -0.2395, 0.114]
+STEER sweep, flap 0.3, WHEEL_FL (71 angles):
+   closest to BODY:suspension           25.69 mm at steer +0.0564  point [1.0027, 0.2516, 0.114]
+   closest to BODY:turning_vanes        43.20 mm at steer +0.3964  point [0.9111, 0.22, 0.114]
+   closest to element5(flap@0.3)        61.58 mm at steer +0.2318  point [1.1762, 0.28, 0.0783]
+   closest to BODY:floor                67.41 mm at steer +0.4636  point [0.9375, 0.2158, 0.0663]
+   closest to element4                 111.32 mm at steer +0.3364  point [1.2237, 0.295, 0.0579]
+   closest to BODY:monocoque           114.56 mm at steer +0.4636  point [0.9216, 0.2114, 0.114]
+   closest to BODY:pod_extras_L        119.48 mm at steer +0.2364  point [0.8995, 0.2351, 0.114]
+   closest to BODY:pod_L               135.97 mm at steer +0.1964  point [0.897, 0.2392, 0.114]
+STEER sweep, flap 0.3, WHEEL_FR (71 angles):
+   closest to BODY:suspension           25.69 mm at steer -0.0436  point [1.0021, -0.2515, 0.114]
+   closest to BODY:turning_vanes        43.18 mm at steer -0.4036  point [0.9117, -0.2193, 0.114]
+   closest to element5(flap@0.3)        61.58 mm at steer +0.4564  point [1.1762, -0.28, 0.0783]
+   closest to BODY:floor                67.41 mm at steer -0.4636  point [0.9375, -0.2158, 0.0663]
+   closest to element4                 111.32 mm at steer +0.3764  point [1.2237, -0.295, 0.0579]
+   closest to BODY:monocoque           114.56 mm at steer -0.4636  point [0.9216, -0.2114, 0.114]
+   closest to BODY:pod_extras_R        119.47 mm at steer -0.2436  point [0.9, -0.2344, 0.114]
+   closest to BODY:pod_R               135.97 mm at steer -0.1932  point [0.8968, -0.2395, 0.114]
+SUSPENSION attachment points (front, 4 per side) vs the monocoque surface:
+   point [1.045, 0.054, 0.09]  distance to the shell surface 19.006 mm  nearest [1.048, 0.0726, 0.0874]  crossings outward 1  inside(parity) True
+   point [0.955, 0.058, 0.094]  distance to the shell surface 29.952 mm  nearest [0.9595, 0.0867, 0.0866]  crossings outward 1  inside(parity) True
+   point [1.04, 0.054, 0.06]  distance to the shell surface 6.420 mm  nearest [1.0408, 0.0592, 0.0563]  crossings outward 1  inside(parity) True
+   point [0.96, 0.058, 0.064]  distance to the shell surface 15.733 mm  nearest [0.9621, 0.0713, 0.0558]  crossings outward 1  inside(parity) True
+   point [1.045, -0.054, 0.09]  distance to the shell surface 19.006 mm  nearest [1.048, -0.0726, 0.0874]  crossings outward 1  inside(parity) True
+   point [0.955, -0.058, 0.094]  distance to the shell surface 29.952 mm  nearest [0.9595, -0.0867, 0.0866]  crossings outward 1  inside(parity) True
+   point [1.04, -0.054, 0.06]  distance to the shell surface 6.420 mm  nearest [1.0408, -0.0592, 0.0563]  crossings outward 1  inside(parity) True
+   point [0.96, -0.058, 0.064]  distance to the shell surface 15.733 mm  nearest [0.9621, -0.0713, 0.0558]  crossings outward 1  inside(parity) True
+written t035r1_sweep.json
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit

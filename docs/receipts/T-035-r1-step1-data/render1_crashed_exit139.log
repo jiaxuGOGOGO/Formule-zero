@@ -1,0 +1,22 @@
+D:\Q18_verify\tools\blender\render_step1_v7.py:116: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:01.046  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_side_ortho_flat.png'
+00:01.203  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_top_ortho_flat.png'
+00:01.359  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_wing_side_crop_flat.png'
+00:01.500  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_wing_top_crop_flat.png'
+00:01.656  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_iso34_flat.png'
+00:01.890  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_front_ortho_steer_flat.png'
+rendered side_ortho_flat {'px_per_m': 1600.0, 'origin_px': [1880.0, 812.0], 'mapping': 'image x increases towards the rear (nose left): x_car = cx - (px - W/2)/s + ...', 'size': [1920, 1080]}
+rendered top_ortho_flat {'px_per_m': 1600.0, 'origin_px': [960.0, 1460.0], 'mapping': 'nose to the image top (x_car up the image), left of the car (+y) to the image left', 'size': [1920, 1080]}
+rendered wing_side_crop_flat {'px_per_m': 2400.0, 'origin_px': [4104.0, 660.0], 'mapping': 'x 1.31 +- 0.40 m centred; nose left', 'size': [1920, 1080]}
+rendered wing_top_crop_flat {'px_per_m': 2400.0, 'origin_px': [960.0, 3684.0], 'mapping': 'nose to the image top', 'size': [1920, 1080]}
+rendered iso34_flat {'px_per_m': 0.0, 'origin_px': [794.44, 515.95], 'mapping': 'perspective, no scale', 'size': [1920, 1080]}
+rendered front_ortho_steer_flat {'px_per_m': 1700.0, 'origin_px': [960.0, 829.0], 'mapping': 'looking along -x from the front; +y (left of the car) is to the image RIGHT; front wheels steered +0.4636 rad', 'size': [1920, 1080]}
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+Error   : EXCEPTION_ACCESS_VIOLATION
+Address : 0x00007FFF9E734DC9
+Module  : igxelpicd64.dll
+Thread  : 00004c3c
+
+Blender quit
+Writing: C:\Users\71034\AppData\Local\Temp\blender.crash.txt

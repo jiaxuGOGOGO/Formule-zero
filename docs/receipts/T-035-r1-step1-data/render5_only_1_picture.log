@@ -1,0 +1,15 @@
+D:\Q18_verify\tools\blender\render_step1_v7.py:116: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  w.use_nodes = True
+00:01.047  render           | Saved: 'D:\Q18_verify\unity\Q18_Unity\Assets\Art\Test\shots\T035r1s1_side_ortho_flat.png'
+Traceback (most recent call last):
+  File "D:\Q18_verify\tools\blender\render_step1_v7.py", line 211, in <module>
+    main()
+    ~~~~^^
+  File "D:\Q18_verify\tools\blender\render_step1_v7.py", line 186, in main
+    cam.rotation_euler = Vector((0, 0, -1)).to_track_quat('-Z', '-Y').to_euler()      # up = -y: the image right is -x, the NOSE IS AT THE IMAGE LEFT (the +Y-up camera put the nose on the right)
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+ValueError: only X, Y or Z for up axis
+rendered side_ortho_flat {'px_per_m': 1000.0, 'origin_px': [1535.0, 690.0], 'mapping': 'nose at the image left: column = 960 + (0.575 - x) * 1000 ; row = 540 + (0.150 - z) * 1000', 'size': [1920, 1080]}
+Blender 5.1.1 (hash b70da489d7f4 built 2026-04-14 01:37:22)
+
+Blender quit
