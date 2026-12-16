@@ -1,0 +1,69 @@
+== 1. the shark fin (part of the tower Z4B) in its slot
+slot: |y| <= 0.006, x 1.656..1.904, floor z 0.160; fin: thickness 0.008, x 1.6570..1.9000, bottom 0.1655, top 0.2655 at the front and 0.1755 at the rear (stowed)
+  s=0.0  the fin (as one body) to the tub and platform: 2.00 mm, to Z5_FIXED (spine, ridge): 2.00 mm, to Z4_FIXED: 97.00 mm
+PASS   s=0.0 the fin touches nothing (>= 0.5 mm)
+  s=0.5  the fin (as one body) to the tub and platform: 2.00 mm, to Z5_FIXED (spine, ridge): 2.00 mm, to Z4_FIXED: 97.00 mm
+PASS   s=0.5 the fin touches nothing (>= 0.5 mm)
+  s=1.0  the fin (as one body) to the tub and platform: 20.60 mm, to Z5_FIXED (spine, ridge): 2.00 mm, to Z4_FIXED: 97.00 mm
+PASS   s=1.0 the fin touches nothing (>= 0.5 mm)
+PASS the whole tower with the fin, 21 steps: nearest to the frame 2.00 mm, to Z5_FIXED 2.00 mm (>= 0.5)
+  stowed: fin bottom 0.1655; per x [fin top / structure top / bottom buried below the structure top (mm) / fin standing above it (mm)]: x 1.670: 0.2610 / 0.2620 / 96.5 / 0.0; x 1.700: 0.2499 / 0.2620 / 96.5 / 0.0; x 1.800: 0.2127 / 0.2620 / 96.5 / 0.0; x 1.900: 0.1755 / 0.2620 / 96.5 / 0.0
+PASS   stowed: engagement in the slot (fin bottom below the ridge top) at x 1.800, 1.900 >= 6 mm (instruction: at least 6 mm)  min 96.5 mm
+  deployed: fin bottom 0.2555; per x [fin top / structure top / bottom buried below the structure top (mm) / fin standing above it (mm)]: x 1.670: 0.3510 / 0.2620 / 6.5 / 89.0; x 1.700: 0.3399 / 0.2620 / 6.5 / 77.9; x 1.800: 0.3027 / 0.2620 / 6.5 / 40.7; x 1.900: 0.2655 / 0.2620 / 6.5 / 3.5
+PASS   deployed: engagement in the slot (fin bottom below the ridge top) at x 1.800, 1.900 >= 6 mm (instruction: at least 6 mm)  min 6.5 mm
+  stowed: the fin top line is 0.2655 at x 1.658 falling to 0.1755 at x 1.900; the structure top is 0.262 (ridge) from x 1.662; so the fin stands above the ridge only where its top is above 0.262: from x 1.658 to x 1.667 (9.4 mm long), at most 3.5 mm high at x 1.658
+
+== 2. dorsal ridge against the tower; head-rest wall against the hood; ramp against the halo, the hood and Z4C
+PASS ridge front x 1.662 to the tower rear wall x 1.658: 4.00 mm (instruction: 4 mm)
+PASS head-rest wall to the hood Z4A at s = 0, 0.25 .. 1: 8.00 / 11.32 / 11.63 / 12.03 / 12.59 mm (>= 0.5)
+PASS the ramp is one component of Z4_FIXED (x 0.9000..1.0550)
+  ramp: 40 triangles; top points (x, z): (0.9194, 0.2043), (0.9388, 0.2098), (0.9581, 0.2163), (0.9775, 0.2240), (0.9969, 0.2328), (1.0162, 0.2428), (1.0356, 0.2538), (1.0550, 0.2660)
+  ramp to halo sleeves + rim + posts + skirts + inner + head-rest (rest of Z4_FIXED): 2.00 mm
+PASS ramp to the other Z4_FIXED parts (halo front sleeve x 1.057..1.077, rim) 2.00 mm (>= 0.5; touching by design only on the tub top z 0.200)
+PASS ramp to Z4A at s = 0 .. 1: 29.73 / 28.90 / 28.10 / 27.33 / 26.61 mm (>= 0.5)
+PASS ramp to Z4C at s = 0 .. 1: 7.00 / 7.00 / 7.00 / 7.00 / 7.00 mm (>= 0.5)
+  halo front sleeve components found: 4
+PASS ramp to the halo front sleeve: 2.00 mm (>= 0.5)
+  ramp slope: start 11.00 deg (about 11), end 33.31 deg (about 35: not reachable with top 0.266 and start 11 deg: the quadratic fixes it)
+  Z4A stowed top 0.2880 (x of the top 1.540); the roll bar top 0.290; the fairing top at x 1.440 0.2680, at x 1.540 0.2880
+PASS Z4A deployed top stays under 0.356 and the whole car height stays 0.3555
+PASS hood Z4A to the roll-bar posts at s = 0 .. 1: 20.00 / 20.50 / 20.78 / 20.98 / 21.73 mm (>= 0.5)
+
+== 3. the tail: blade struts, wells, slot, chamfers, the diffuser arcs
+  stowed blade 0: z 0.1845..0.2645, x 1.9550..2.0410, |y| 0.0690..0.0810; into the well 77.5 mm; nearest face of Z5_FIXED 1.64 mm
+PASS   stowed blade 0: no contact (>= 0.5 mm)
+  stowed blade 1: z 0.1845..0.2645, x 1.9550..2.0410, |y| 0.0690..0.0810; into the well 77.5 mm; nearest face of Z5_FIXED 1.64 mm
+PASS   stowed blade 1: no contact (>= 0.5 mm)
+  stowed: the strut z 0.1845..0.2645; the wing plate bottom 0.2625; the strut top is 2.0 mm inside the wing plate (strut length outside the wells: 0)
+  deployed blade 0: z 0.2465..0.3265, x 1.9550..2.0410, |y| 0.0690..0.0810; into the well 15.5 mm; nearest face of Z5_FIXED 2.00 mm
+PASS   deployed blade 0: no contact (>= 0.5 mm)
+  deployed blade 1: z 0.2465..0.3265, x 1.9550..2.0410, |y| 0.0690..0.0810; into the well 15.5 mm; nearest face of Z5_FIXED 2.00 mm
+PASS   deployed blade 1: no contact (>= 0.5 mm)
+PASS   deployed: the blade stays 15.5 mm in the well (>= 10)
+  well: x 1.9530..2.0413, |y| 0.067..0.083; blade lower end x 1.955..1.985, upper end rear edge x 2.0410; the well outer wall to the base outer face 7.0 mm (>= 5); the blade upper rear edge x 2.0410 <= the wing rear edge x 2.045
+PASS blade upper end not beyond the wing rear edge x 2.045
+PASS well outer wall to the base outer face >= 5 mm
+PASS blade sweep 35.0 deg (instruction 35)
+  Z5_FIXED against the floor, tub and platform: 297 triangle pairs touch (the zone interface: the tail shell front face x 1.700 lies on the tub rear face x 1.700, the ridge lies on the platform top z 0.235: face-to-face contact by design, as in every earlier version; the scan lists FRAME x Z5_FIXED among the 5 fixed-with-fixed touching pairs)
+PASS Z5_FIXED against the floor, tub and platform: volume overlap = 0 (6000 random points in the interface region x 1.655..1.705: 492 inside Z5_FIXED, 3158 inside the frame, 0 inside both)
+  the dark slot: |y| <= 0.024, x 2.000..2.115, z 0.170..0.262; edges chamfered 8 mm x 45 deg (the two upper edges of the base notch and the rear vertical edges)
+  third grey on Z5_FIXED: 16 triangles (slot floor, two slot sides, slot bottom, tail shell rear face)
+  tail shell bottom line: 14 points; two arcs R 0.030 of 5 segments each (instruction >= 4); the points (x, z): (1.7000, 0.0500), (1.8735, 0.0500), (1.8760, 0.0501), (1.8786, 0.0504), (1.8811, 0.0510), (1.8836, 0.0518), (1.8860, 0.0527), (1.9940, 0.1023), (1.9964, 0.1032), (1.9989, 0.1040), (2.0014, 0.1046), (2.0040, 0.1049), (2.0065, 0.1050), (2.0450, 0.1050)
+PASS diffuser arcs: each >= 4 segments
+  tail shell lower edge x 1.700: z 0.0500, x 2.045: z 0.1050 (v9: 0.050 / 0.105)
+
+== 4. the flap Z1B and the nose
+PASS Z1B turned in 41 steps: the main body keeps 2.07 mm from every fixed part (>= 2.0)
+PASS Z1B turned in 41 steps: the rear tongue (the overlap under the lip) keeps 1.92 mm (>= 1.0)
+PASS Z1B to Z1A_L (both at the same s): 51.93 / 49.21 / 45.52 / 41.83 / 38.23 mm (>= 2.0)
+PASS Z1B to Z1A_R (both at the same s): 51.93 / 49.21 / 45.52 / 41.83 / 38.23 mm (>= 2.0)
+  the flap front top edge: stowed z 0.1119, deployed z 0.1503 -> lift 0.0384 (instruction 0.038)
+  the front bevel: top edge x 0.0800, bottom edge x 0.0879 (7.9 mm wide in x), thickness 0.0079 (the instruction 12 mm x 45 does not fit a 7.9 mm plate)
+  side slits: nose half width - tray strip 0.008 - flap half width = 8.0 mm at the front and 8.0 mm at the rear (instruction 8)
+
+== 5. the whole car: triangle count, size
+PASS the whole car: 5844 triangles (frame incl. suspension 484 + wheels 1344 + fixed parts 2124 + moving parts 1892); limit 12000
+PASS the number of moving parts is still 16
+  travels / angles / durations: {'Z1B': ('rotate', 10.0854, 0.14), 'Z1A_L': ('slide', 0.042, 0.14), 'Z1A_R': ('slide', 0.042, 0.14), 'Z2A_FL': ('slide', 0.014, 0.12), 'Z2A_FR': ('slide', 0.014, 0.12), 'Z2A_RL': ('slide', 0.014, 0.12), 'Z2A_RR': ('slide', 0.014, 0.12), 'Z3A_L': ('slide', 0.08, 0.18), 'Z3B_L': ('slide', 0.09, 0.18), 'Z3A_R': ('slide', 0.08, 0.18), 'Z3B_R': ('slide', 0.09, 0.18), 'Z4A': ('rotate', -4.8, 0.18), 'Z4B': ('slide', 0.09, 0.18), 'Z4C': ('slide', 0.045, 0.14), 'Z5A': ('slide', 0.062, 0.1), 'Z5B': ('rotate', 90.0, 0.1)}
+
+RESULT: 31 of 31 PASS

@@ -1,0 +1,25 @@
+== 4. front wheels steered -0.4636 .. +0.4636 rad (step 0.02 + both ends) about the vertical axis through the wheel centre; every other object, all stowed and all deployed; clearance must be >= 0.010
+   the steered body = the tyre + its two rim layers (the fixed inner disc and Z2A in the pose of the run): they turn together.  The suspension stand-ins are listed on their own (they are the link to the wheel: zero distance at the
+   wheel inner face is the design contact, not a clearance).
+all stowed WHEEL_FL: nearest objects (only those within 50 mm at some angle)
+   SUSP_susp_FL_0      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FL)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   SUSP_susp_FL_1      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FL)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   FRAME              37.768 mm at steer +0.4636  (touching part of the steered body: WHEEL_FL)
+   Z1_FIXED           40.625 mm at steer +0.3364  (touching part of the steered body: WHEEL_FL)
+all stowed WHEEL_FR: nearest objects (only those within 50 mm at some angle)
+   SUSP_susp_FR_0      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   SUSP_susp_FR_1      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   FRAME              37.768 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)
+   Z1_FIXED           40.625 mm at steer +0.3364  (touching part of the steered body: WHEEL_FR)
+all deployed WHEEL_FL: nearest objects (only those within 50 mm at some angle)
+   SUSP_susp_FL_0      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FL)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   SUSP_susp_FL_1      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FL)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   FRAME              37.768 mm at steer +0.4636  (touching part of the steered body: WHEEL_FL)
+   Z1_FIXED           40.625 mm at steer +0.3364  (touching part of the steered body: WHEEL_FL)
+all deployed WHEEL_FR: nearest objects (only those within 50 mm at some angle)
+   SUSP_susp_FR_0      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   SUSP_susp_FR_1      0.000 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)   (suspension stand-in: the rod ends at the wheel inner face by design: not a clearance)
+   FRAME              37.768 mm at steer -0.4636  (touching part of the steered body: WHEEL_FR)
+   Z1_FIXED           40.625 mm at steer +0.3364  (touching part of the steered body: WHEEL_FR)
+smallest clearance over everything except the suspension stand-ins: 37.768 mm
+(steer took 219.9 s)

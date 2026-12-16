@@ -1,0 +1,44 @@
+== 2. bounding box of every part in both poses against its zone box (design coordinates)
+Z1_FIXED     fixed     x 0.0000..0.8800  y -0.3500..+0.3500  z 0.0200..0.1850   inside
+Z1B          stowed    x 0.0800..0.2970  y -0.0883..+0.0883  z 0.1053..0.1467   inside
+Z1B          deployed  x 0.0784..0.2977  y -0.0883..+0.0883  z 0.1416..0.1503   inside
+Z1A_L        stowed    x 0.0900..0.1650  y +0.0820..+0.3500  z 0.0360..0.0880   inside
+Z1A_L        deployed  x 0.0900..0.1650  y +0.0820..+0.3500  z 0.0780..0.1300   inside
+Z1A_R        stowed    x 0.0900..0.1650  y -0.3500..-0.0820  z 0.0360..0.0880   inside
+Z1A_R        deployed  x 0.0900..0.1650  y -0.3500..-0.0820  z 0.0780..0.1300   inside
+Z3_FIXED_L   fixed     x 0.9120..1.6180  y +0.1460..+0.2300  z 0.0300..0.1350   inside
+Z3A_L        stowed    x 0.9000..1.6995  y +0.1460..+0.2580  z 0.0305..0.1450   inside
+Z3A_L        deployed  x 0.9000..1.6995  y +0.1460..+0.2580  z 0.1105..0.2250   inside
+Z3B_L        stowed    x 0.9120..0.9900  y +0.1530..+0.2090  z 0.0495..0.1155   inside
+Z3B_L        deployed  x 1.0020..1.0800  y +0.1530..+0.2090  z 0.0495..0.1155   inside
+Z3_FIXED_R   fixed     x 0.9120..1.6180  y -0.2300..-0.1460  z 0.0300..0.1350   inside
+Z3A_R        stowed    x 0.9000..1.6995  y -0.2580..-0.1460  z 0.0305..0.1450   inside
+Z3A_R        deployed  x 0.9000..1.6995  y -0.2580..-0.1460  z 0.1105..0.2250   inside
+Z3B_R        stowed    x 0.9120..0.9900  y -0.2090..-0.1530  z 0.0495..0.1155   inside
+Z3B_R        deployed  x 1.0020..1.0800  y -0.2090..-0.1530  z 0.0495..0.1155   inside
+Z4_FIXED     fixed     x 0.9000..1.6000  y -0.1450..+0.1450  z 0.2000..0.2900   inside
+Z4A          stowed    x 1.0750..1.5400  y -0.1420..+0.1420  z 0.2065..0.2880   inside
+Z4A          deployed  x 1.0698..1.5383  y -0.1420..+0.1420  z 0.2078..0.3279   inside
+Z4B          stowed    x 1.5820..1.9000  y -0.0600..+0.0600  z 0.1250..0.2655   inside
+Z4B          deployed  x 1.5820..1.9000  y -0.0600..+0.0600  z 0.2150..0.3555   inside
+Z4C          stowed    x 1.0620..1.3560  y -0.1136..+0.1136  z 0.2070..0.2850   inside
+Z4C          deployed  x 1.0620..1.3560  y -0.1136..+0.1136  z 0.2520..0.3300   inside
+Z5_FIXED     fixed     x 1.6620..2.1150  y -0.2650..+0.2650  z 0.0500..0.2620   inside
+Z5A          stowed    x 1.9300..2.0600  y -0.3630..+0.3630  z 0.1845..0.2880   inside
+Z5A          deployed  x 1.9300..2.0600  y -0.3630..+0.3630  z 0.2465..0.3500   inside
+Z5B          stowed    x 1.9750..2.0450  y -0.1300..+0.1300  z 0.0245..0.0285   inside
+Z5B          deployed  x 2.0395..2.0435  y -0.1300..+0.1300  z 0.0300..0.1000   inside
+Z2_FIXED_FL  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_FL       stowed    radius 0.0842 (limit 0.088)  depth from the outer face 0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_FL       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_FR  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_FR       stowed    radius 0.0842 (limit 0.088)  depth from the outer face -0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_FR       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_RL  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_RL       stowed    radius 0.0842 (limit 0.088)  depth from the outer face 0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_RL       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+Z2_FIXED_RR  fixed     radius 0.0880 (limit 0.088)  depth from the outer face 0.0280..0.0340 (recess 0..0.034)  inside
+Z2A_RR       stowed    radius 0.0842 (limit 0.088)  depth from the outer face -0.0000..0.0060 (recess 0..0.034)  inside
+Z2A_RR       deployed  radius 0.0842 (limit 0.088)  depth from the outer face 0.0140..0.0200 (recess 0..0.034)  inside
+parts outside their zone box: 0
+(boxes took 0.0 s)

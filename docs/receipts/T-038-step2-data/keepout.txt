@@ -1,0 +1,30 @@
+== 1. wheel keep-out boxes (recomputed from the wheel geometry, the same two boxes as v8): front x 0.2642..0.5758 |y| 0.2002..0.4398 ; rear x 1.6285..1.9195 |y| 0.2550..0.3850 ; z 0..0.281
+   "enters" = still intersecting after every face of the box is pulled in by 0.2 mm; "touches" = intersects the box itself but not the shrunk box (a zero-gap contact); "nearest" = face-to-face distance when neither
+   parts within 100 mm of a box in some position: 18
+   part           nearest box state     distance / where
+   FRAME          front L    clear         1.21 mm  (FRAME)
+   Z5_FIXED       rear L     clear         5.50 mm  (Z5_FIXED)
+   Z2A_RL         rear L     clear        10.00 mm  (Z2A_RL@0.00)
+   Z2A_RR         rear R     clear        10.00 mm  (Z2A_RR@0.00)
+   Z5A            rear L     clear        10.50 mm  (Z5A@0.00)
+   Z1_FIXED       front L    clear        14.21 mm  (Z1_FIXED)
+   Z2_FIXED_RL    rear L     clear        38.00 mm  (Z2_FIXED_RL)
+   Z2_FIXED_RR    rear R     clear        38.00 mm  (Z2_FIXED_RR)
+   Z3A_L          rear L     clear        42.76 mm  (Z3A_L@0.00)
+   Z3A_R          rear R     clear        42.76 mm  (Z3A_R@0.00)
+   Z2_FIXED_FL    front L    clear        47.50 mm  (Z2_FIXED_FL)
+   Z2_FIXED_FR    front R    clear        47.50 mm  (Z2_FIXED_FR)
+   Z2A_FL         front L    clear        51.50 mm  (Z2A_FL@0.00)
+   Z2A_FR         front R    clear        51.50 mm  (Z2A_FR@0.00)
+   Z3_FIXED_L     rear L     clear        65.29 mm  (Z3_FIXED_L)
+   Z3_FIXED_R     rear R     clear        65.29 mm  (Z3_FIXED_R)
+   Z1A_L          front L    clear        99.21 mm  (Z1A_L@0.00)
+   Z1A_R          front R    clear        99.21 mm  (Z1A_R@0.00)
+parts that ENTER a keep-out box (deeper than 0.2 mm): 0 []
+parts that TOUCH a keep-out box (zero gap): 0 []
+the front floor section is |y| <= 0.199 against the front box |y| >= 0.2002: 1.21 mm clear (T-038: r1 had 0.200 and 0.21 mm)
+
+== 2. triangle count of the assembled car (design: ONE mesh per part)
+frame 388 + suspension stand-ins 96 + wheels 1344 + fixed parts 2124 + moving parts 1892 = 5844  (limit 12000)
+per zone: Z1 252, Z2 1392, Z3 1224, Z4 520, Z5 628
+RESULT: enters 0, touches 0, triangles 5844 <= 12000
