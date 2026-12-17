@@ -1,20 +1,20 @@
 'use strict';
-/* One-command handoff change pipeline (shares its rules with qa/gen_canonical.cjs through qa/handoff_v10.cjs):
- *   1. Compute canonical text + content_sha256 from handoff.json ONLY (never from the canonical file on disk)
- *   2. Validate the v10 registry group (parts_v10 / control_states_v10 / signals_v10: all or none)
+/* One-command handoff change pipeline. Shares ALL of its rules with qa/gen_canonical.cjs through qa/handoff_v10.cjs.
+ *   1. Read the four files ONCE into memory.
+ *   2. In memory: parse, decide the version, validate the v10 group, compute the canonical text and hash, check the FREEZE
+ *      record, and build the exact bytes that would be written. Nothing is written until every one of these passed.
  *   3. Default (no flag): read-only. Exit 0 ONLY if the hash matches, the canonical file on disk is current,
  *      the two handoff copies are byte-identical, and FREEZE.md agrees. Anything else exits non-zero.
- *   4. With --accept: write canonical, sync unity copy, update FREEZE.md (file hash + current content hash).
- *      On --accept failure: revert all changed files via git checkout.
+ *   4. With --accept: write canonical, sync unity copy, update FREEZE.md. A rejected input never reaches this step.
+ *      If a write itself fails half-way, the files are put back from the bytes held in memory (never with git).
  *
  * Usage (run from html/):
  *   node qa/change_handoff.cjs                 # dry-run: compare only, writes nothing
  *   node qa/change_handoff.cjs --accept        # write canonical, sync, update FREEZE
- *   node qa/change_handoff.cjs --require-v10   # v10 acceptance mode: the v10 group must be present (dry-run only compares)
+ *   node qa/change_handoff.cjs --require-v10   # v10 acceptance mode: the v10 group must be present
  *   node qa/change_handoff.cjs --root=<dir>    # operate on a copy: <dir>/html and <dir>/unity/... (tests, rehearsals) */
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
 const V = require('./handoff_v10.cjs');
 
 const accept = process.argv.includes('--accept');
@@ -28,163 +28,88 @@ const CANONICAL = path.join(HTML_ROOT, 'handoff.canonical.json');
 const HANDOFF_UNITY = path.join(MONO_ROOT, 'unity', 'Q18_Unity', 'Assets', 'Handoff', 'handoff.json');
 const FREEZE = path.join(MONO_ROOT, 'unity', 'Q18_Unity', 'Assets', 'Handoff', 'FREEZE.md');
 
-const FILES_TO_REVERT = [HANDOFF_HTML, CANONICAL, HANDOFF_UNITY, FREEZE];
-const sha256file = p => V.sha256buf(fs.readFileSync(p));
+const readBuf = p => (fs.existsSync(p) ? fs.readFileSync(p) : null);
+const ORIGINAL = new Map([HANDOFF_HTML, CANONICAL, HANDOFF_UNITY, FREEZE].map(p => [p, readBuf(p)]));   // bytes as they were at start
 
-function fail(msg) {
-  console.error('FAIL: ' + msg);
-  if (accept) {
-    console.error('Rolling back...');
-    for (const f of FILES_TO_REVERT) {
-      try {
-        const rel = path.relative(MONO_ROOT, f).replace(/\\/g, '/');
-        execSync(`git checkout HEAD -- "${rel}"`, { cwd: MONO_ROOT, stdio: 'pipe' });
-        console.error('  reverted: ' + rel);
-      } catch (e) { /* file may not be tracked yet, or the root is not a git checkout (rehearsal copy) */ }
-    }
-  }
+function stop(title, problems) {
+  console.error('FAIL: ' + title);
+  for (const l of V.formatProblems(problems)) console.error(l);
+  console.error(accept ? '=== --accept REFUSED: no file was written ===' : '=== DRY-RUN FAILED (no files written) ===');
   process.exit(1);
 }
+function restoreFromMemory() {
+  for (const [p, buf] of ORIGINAL) {
+    try { if (buf === null) { if (fs.existsSync(p)) fs.rmSync(p); } else if (!fs.existsSync(p) || Buffer.compare(fs.readFileSync(p), buf) !== 0) { fs.writeFileSync(p, buf); console.error('  restored from memory: ' + p); } }
+    catch (e) { console.error('  COULD NOT RESTORE ' + p + ': ' + e.message); }
+  }
+}
 
+let wrote = false;
 try {
   console.log('mode: ' + (accept ? '--accept (write)' : 'dry-run (compare only)') + (requireV10 ? ' + require-v10' : ''));
   console.log('');
-  console.log('=== 1. Compute canonical (from handoff.json only) ===');
-  const h = JSON.parse(fs.readFileSync(HANDOFF_HTML, 'utf8'));
-  const pr = V.presence(h);
-  console.log('  v10 registry group: ' + pr.mode + (pr.present.length ? ' (present: ' + pr.present.join(', ') + ')' : ''));
+  console.log('=== 1. Read and judge (all in memory) ===');
+  const htmlBuf = ORIGINAL.get(HANDOFF_HTML);
+  if (!htmlBuf) stop('html/handoff.json is missing', [{ file: 'html/handoff.json', field: '(file)', reason: 'cannot read' }]);
+  let h; try { h = JSON.parse(htmlBuf.toString('utf8')); } catch (e) { stop('html/handoff.json is not valid JSON', [{ file: 'html/handoff.json', field: '(file)', reason: e.message }]); }
+  const freezeBuf = ORIGINAL.get(FREEZE), canonBuf = ORIGINAL.get(CANONICAL), unityBuf = ORIGINAL.get(HANDOFF_UNITY);
+  const freezeText = freezeBuf ? freezeBuf.toString('utf8') : '';
+  const canonicalDisk = canonBuf ? canonBuf.toString('utf8') : null;
 
-  const freezeText = fs.existsSync(FREEZE) ? fs.readFileSync(FREEZE, 'utf8') : '';
-  const marker = V.freezeMarker(freezeText);
-  if (marker.declared && pr.mode !== 'v10') {
-    fail('FREEZE.md declares the v10 registry as present, but handoff.json has ' + (pr.mode === 'legacy' ? 'none of' : 'only part of') +
-      ' parts_v10 / control_states_v10 / signals_v10. The group was dropped or damaged; it will not be restored from the old canonical file.');
-  }
-  if (requireV10 && pr.mode !== 'v10') {
-    fail('v10 acceptance mode needs parts_v10, control_states_v10 and signals_v10 in handoff.json; found: ' + (pr.present.join(', ') || 'none'));
-  }
-
-  console.log('=== 1b. Validate v10 registry ===');
-  const errs = V.validateV10(h);
-  if (errs.length) {
-    for (const l of V.formatErrors(errs)) console.error(l);
-    fail(errs.length + ' v10 registry error(s)');
-  }
-  console.log(pr.mode === 'v10' ? '  v10 registry valid (' + h.parts_v10.items.length + ' parts, ' + h.control_states_v10.items.length + ' control states, ' + h.signals_v10.items.length + ' signals)' : '  no v10 group: legacy rules only');
-
-  const canonical = V.canonicalText(h);
-  const contentSha = V.sha256buf(Buffer.from(canonical));
-  console.log('  computed canonical sha256: ' + contentSha);
+  const a = V.assess({ h, freezeText, canonicalDisk, frozenCopy: unityBuf, requireV10, update: accept });
+  console.log('  v10 registry group: ' + a.mode + (a.present.length ? ' (present: ' + a.present.join(', ') + ')' : '') + (a.registered ? '   [already registered]' : ''));
+  if (a.errs.length) { for (const l of V.formatErrors(a.errs)) console.error(l); stop(a.errs.length + ' v10 registry error(s)', []); }
+  console.log(a.mode === 'v10' ? '  v10 registry valid (' + h.parts_v10.items.length + ' parts, ' + h.control_states_v10.items.length + ' control states, ' + h.signals_v10.items.length + ' signals)' : '  no v10 group: legacy rules only');
+  console.log('  computed canonical sha256: ' + a.sha);
   console.log('  handoff content_sha256:    ' + h.content_sha256);
-
-  let mismatch = false;
-  if (h.content_sha256 !== contentSha) {
-    mismatch = true;
-    console.log('  MISMATCH: content_sha256 field does not match computed canonical');
-    if (!accept) fail('content_sha256 mismatch (run with --accept to update)');
-    console.log('  --accept: updating handoff.json content_sha256');
-    const raw = fs.readFileSync(HANDOFF_HTML, 'utf8');
-    const updated = raw.replace(/"content_sha256": "[a-f0-9]{64}"/, '"content_sha256": "' + contentSha + '"');
-    if (updated === raw) fail('could not find the "content_sha256" field to update');
-    fs.writeFileSync(HANDOFF_HTML, updated);
-  } else {
-    console.log('  content_sha256 matches');
-  }
+  if (a.problems.length) stop(a.problems.length + ' problem(s) found before any write', a.problems);
 
   if (!accept) {
-    // Dry-run: every disagreement is a failure, not a warning.
-    const problems = [];
-    const diskCanonical = fs.existsSync(CANONICAL) ? fs.readFileSync(CANONICAL, 'utf8') : null;
+    const sync = V.checkSync({ canonical: a.canonical, canonicalDisk, htmlBuf, unityBuf, freezeText });
     console.log('');
-    console.log('=== 2. Canonical file on disk ===');
-    if (diskCanonical === null) problems.push('handoff.canonical.json is missing');
-    else if (diskCanonical !== canonical) {
-      problems.push('handoff.canonical.json on disk is stale: its sha256 is ' + V.sha256buf(Buffer.from(diskCanonical)) + ', the computed canonical is ' + contentSha);
-    } else console.log('  canonical file == computed canonical: OK');
-    console.log('');
-    console.log('=== 3. Dual-source check ===');
-    const htmlSha = sha256file(HANDOFF_HTML);
-    const unitySha = fs.existsSync(HANDOFF_UNITY) ? sha256file(HANDOFF_UNITY) : '(missing)';
-    console.log('  html  handoff sha256: ' + htmlSha);
-    console.log('  unity handoff sha256: ' + unitySha);
-    if (htmlSha !== unitySha) problems.push('html/unity handoff out of sync'); else console.log('  html == unity: OK');
-    console.log('');
-    console.log('=== 4. FREEZE.md ===');
-    const m1 = /- handoff\.json sha256: ([a-f0-9]{64})/.exec(freezeText);
-    if (!m1) problems.push('FREEZE.md has no "handoff.json sha256" line');
-    else if (m1[1] !== htmlSha) problems.push('FREEZE.md handoff.json sha256 ' + m1[1] + ' != actual ' + htmlSha);
-    else console.log('  FREEZE handoff.json sha256 == actual: OK');
-    const m2 = /^- content_sha256 \(current\): ([a-f0-9]{64})/m.exec(freezeText);
-    if (m2) {
-      if (m2[1] !== contentSha) problems.push('FREEZE.md content_sha256 (current) ' + m2[1] + ' != computed ' + contentSha);
-      else console.log('  FREEZE content_sha256 (current) == computed: OK');
-    } else console.log('  FREEZE has no "content_sha256 (current)" line (legacy FREEZE: content hash recorded as "(v5)" only)');
-    if (problems.length) {
-      console.log('');
-      for (const p of problems) console.error('FAIL: ' + p);
-      console.log('=== DRY-RUN FAILED (no files written) ===');
-      process.exit(1);
-    }
+    console.log('=== 2. Files agree with each other (canonical, unity copy, FREEZE) ===');
+    if (sync.length) stop(sync.length + ' disagreement(s)', sync);
+    console.log('  canonical == computed; html == unity; FREEZE file hash == actual' + (a.mode === 'v10' ? '; FREEZE current + marker == data' : ''));
     console.log('');
     console.log('=== DRY-RUN COMPLETE (no files written) ===');
     process.exit(0);
   }
 
-  // --accept mode: write everything
+  // --accept: build everything in memory first
   console.log('');
-  console.log('=== 2. Write canonical ===');
-  fs.writeFileSync(CANONICAL, canonical);
-  console.log('  written: ' + CANONICAL);
+  console.log('=== 2. Plan the writes (in memory) ===');
+  let newHtml = htmlBuf;
+  if (a.fieldStale) {
+    const raw = htmlBuf.toString('utf8');
+    const updated = raw.replace(/"content_sha256": "[a-f0-9]{64}"/, '"content_sha256": "' + a.sha + '"');
+    if (updated === raw) stop('cannot update handoff.json', [{ file: 'html/handoff.json', field: 'content_sha256', reason: 'could not find the "content_sha256" field to update' }]);
+    newHtml = Buffer.from(updated, 'utf8');
+    console.log('  handoff.json content_sha256: ' + h.content_sha256 + ' -> ' + a.sha);
+  } else console.log('  handoff.json content_sha256 already current');
+  const fileSha = V.sha256buf(newHtml);
+  let newFreeze;
+  try { newFreeze = V.planFreeze(freezeText, { h, mode: a.mode, sha: a.sha, fileSha, fieldStale: a.fieldStale }); }
+  catch (e) { stop('cannot plan the FREEZE.md update', [{ file: 'unity/Q18_Unity/Assets/Handoff/FREEZE.md', field: '(structure)', reason: e.message }]); }
+  // the planned result must itself pass the strict read-only judgement before anything is written
+  const planned = new Map([[HANDOFF_HTML, newHtml], [CANONICAL, Buffer.from(a.canonical, 'utf8')], [HANDOFF_UNITY, newHtml], [FREEZE, Buffer.from(newFreeze, 'utf8')]]);
+  const pj = V.judgePlanned({ htmlBuf: newHtml, canonical: a.canonical, freezeText: newFreeze, requireV10 });
+  if (pj.length) stop('the planned result would not pass its own dry-run', pj);
+  console.log('  planned result passes the read-only judgement: OK');
 
-  console.log('=== 3. Sync html → unity ===');
-  fs.copyFileSync(HANDOFF_HTML, HANDOFF_UNITY);
-  const shaHtml = sha256file(HANDOFF_HTML);
-  const shaUnity = sha256file(HANDOFF_UNITY);
-  console.log('  html  sha256: ' + shaHtml);
-  console.log('  unity sha256: ' + shaUnity);
-  if (shaHtml !== shaUnity) fail('html/unity handoff sha256 mismatch');
-
-  console.log('=== 4. Update FREEZE.md ===');
-  let freeze = fs.readFileSync(FREEZE, 'utf8');
-  const before = freeze;
-  const oldFreezeMatch = freeze.match(/- handoff\.json sha256: ([a-f0-9]{64})/);
-  if (!oldFreezeMatch) fail('FREEZE.md has no "handoff.json sha256" line');
-  if (oldFreezeMatch[1] !== shaHtml) {
-    freeze = freeze.replace(/- handoff\.json sha256: [a-f0-9]{64}/, '- handoff.json sha256: ' + shaHtml);
-    console.log('  FREEZE handoff sha: ' + oldFreezeMatch[1] + ' → ' + shaHtml);
-  } else console.log('  FREEZE handoff sha unchanged');
-  // Current content hash. Legacy FREEZE files (no marker line yet) are left alone so the legacy path stays byte-stable.
-  const curRe = /^- content_sha256 \(current\): ([a-f0-9]{64})$/m;
-  if (curRe.test(freeze)) {
-    const old = curRe.exec(freeze)[1];
-    if (old !== contentSha) { freeze = freeze.replace(curRe, '- content_sha256 (current): ' + contentSha); console.log('  FREEZE content_sha256 (current): ' + old + ' → ' + contentSha); }
-    else console.log('  FREEZE content_sha256 (current) unchanged');
-  } else if (pr.mode === 'v10' || /\(v5\): [a-f0-9]{64}/.test(freeze) && mismatch) {
-    // first time the content hash changes: keep the superseded value as history, add the current line
-    const v5 = /^- content_sha256 \(v5\): ([a-f0-9]{64})$/m.exec(freeze);
-    if (v5 && v5[1] !== contentSha) {
-      // The history line stays EXACTLY as written (value and label untouched); the current value is appended after it.
-      freeze = freeze.replace(v5[0], v5[0] + '\n- content_sha256 (current): ' + contentSha);
-      console.log('  FREEZE content_sha256: the (v5) history line is left untouched, current = ' + contentSha);
-    } else if (!v5) fail('FREEZE.md has neither "content_sha256 (current)" nor "content_sha256 (v5)" to update');
+  console.log('=== 3. Write ===');
+  for (const [p, buf] of planned) {
+    const old = ORIGINAL.get(p);
+    if (old && Buffer.compare(old, buf) === 0) { console.log('  unchanged: ' + path.relative(MONO_ROOT, p)); continue; }
+    wrote = true; fs.writeFileSync(p, buf); console.log('  written:   ' + path.relative(MONO_ROOT, p));
   }
-  if (pr.mode === 'v10') {
-    const line = V.freezeMarkerLine(h);
-    if (V.FREEZE_MARKER_RE.test(freeze)) freeze = freeze.replace(V.FREEZE_MARKER_RE, line);
-    else if (/^- content_sha256 \(current\): [a-f0-9]{64}$/m.test(freeze)) freeze = freeze.replace(/^(- content_sha256 \(current\): [a-f0-9]{64})$/m, '$1\n' + line);
-    else fail('FREEZE.md has no place for the v10 registry marker line');
-    console.log('  FREEZE v10 registry marker: ' + line);
-  }
-  if (freeze !== before) fs.writeFileSync(FREEZE, freeze);
-
-  console.log('=== 5. Final assertion ===');
-  const finalHtml = sha256file(HANDOFF_HTML);
-  const finalUnity = sha256file(HANDOFF_UNITY);
-  if (finalHtml !== finalUnity) fail('final sha256 mismatch');
+  console.log('=== 4. Final assertion ===');
+  const finalHtml = V.sha256buf(fs.readFileSync(HANDOFF_HTML)), finalUnity = V.sha256buf(fs.readFileSync(HANDOFF_UNITY));
+  if (finalHtml !== finalUnity) throw new Error('final sha256 mismatch between the html and unity copies');
   console.log('  ASSERT: both copies sha256 = ' + finalHtml + ' — PASS');
-
   console.log('=== DONE ===');
   process.exit(0);
 } catch (e) {
-  fail(e.message);
+  console.error('FAIL: ' + e.message);
+  if (accept && wrote) { console.error('A write failed half-way; restoring the files from the bytes read at start (git is not used):'); restoreFromMemory(); }
+  process.exit(1);
 }

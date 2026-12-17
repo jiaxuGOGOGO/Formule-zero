@@ -3,7 +3,7 @@
 Source: Q18_R12_workV2 commit fb272ea (HTML-side seal)
 
 ## File byte hashes (proves these copies are unmodified)
-- handoff.json sha256: 8c9d77b6635f2a0d9ad8f6d7abdc3a30927d97e13a36af3323ed1d93ca623aa1
+- handoff.json sha256: dd8637e6d7a9bafb2be3ce651e1194cc73bb71f02f2ebdb5c6e040bbabb458d3
 - handoff.schema.json sha256: a7eb45085bd87d6a6ff89c24188bc717327b6c8dae984447f1f21d2ed35fbeaf
 
 ## Design content hash (from handoff.canonical.json, covers simHash protocol + ARC parts contract)

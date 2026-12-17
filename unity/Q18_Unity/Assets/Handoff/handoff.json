@@ -209,8 +209,6 @@
     }
   ],
 
-  "_v10_registry_note": "T-038 v10 车动件登记（C9）。三段是一组：parts_v10 / control_states_v10 / signals_v10。旧 parts(10 件)、drivers、car_body 不动。数值来自 docs/receipts/T-038-step2-data/poses.json 与 v10 OBJ，由 qa 工具校验并锁进 content_sha256。",
-
   "parts_v10": {
     "registry_version": "1",
     "items": [

@@ -392,8 +392,191 @@ function validateV10(h) {
 
 function formatErrors(errs) { return errs.map(e => '  [' + e.object + '] ' + e.field + ': ' + e.reason); }
 
+/* ======================================================================================================
+ * Version judgement and write-before-check rules, shared by change_handoff.cjs and gen_canonical.cjs.
+ * Everything below is a PURE function over in-memory text/bytes: no file is read, written or removed here.
+ * A caller reads its inputs once, calls assess(), and only if that returns no problem does it write anything.
+ *
+ * Which version applies (per handoff.json):
+ *   - none of the three segments ........ legacy rules, UNLESS something shows that v10 was registered before
+ *     (FREEZE.md carries a v10 marker, the frozen Unity copy or the canonical file on disk holds v10 segments)
+ *     or the caller demanded v10 (--require-v10): then the missing group is an error, never a quiet fallback.
+ *   - one or two segments ............... always an error.
+ *   - all three ......................... validated, folded into the hash, and FREEZE.md must carry exactly one
+ *     well-formed marker and exactly one well-formed "(current)" hash that agree with the data.
+ * The canonical file on disk is only ever used as EVIDENCE that a group existed; it is never used to fill handoff.json.
+ * ====================================================================================================== */
+const HTML_HANDOFF = 'html/handoff.json', UNITY_HANDOFF = 'unity/Q18_Unity/Assets/Handoff/handoff.json', FREEZE_FILE = 'unity/Q18_Unity/Assets/Handoff/FREEZE.md', CANON_FILE = 'html/handoff.canonical.json';
+const FILE_HASH_PREFIX = /^- handoff\.json sha256:/;
+const FILE_HASH_RE = /^- handoff\.json sha256: ([a-f0-9]{64})$/;
+const CURRENT_PREFIX = /^- content_sha256 \(current\)/;
+const CURRENT_RE = /^- content_sha256 \(current\): ([a-f0-9]{64})$/;
+const V5_PREFIX = /^- content_sha256 \(v5\):/;
+const V5_RE = /^- content_sha256 \(v5\): ([a-f0-9]{64})$/;
+const MARKER_PREFIX = /^- v10 registry \(parts_v10 \/ control_states_v10 \/ signals_v10\)/;
+const MARKER_STRICT = /^- v10 registry \(parts_v10 \/ control_states_v10 \/ signals_v10\): present — (\d+) parts \/ (\d+) control states \/ (\d+) signals$/;
+
+function parseFreeze(text) {
+  const lines = String(text == null ? '' : text).split('\n');
+  const pick = re => lines.map((line, i) => ({ line, no: i + 1 })).filter(x => re.test(x.line));
+  return { lines, fileHash: pick(FILE_HASH_PREFIX), current: pick(CURRENT_PREFIX), v5: pick(V5_PREFIX), markers: pick(MARKER_PREFIX) };
+}
+const groupCounts = h => [h.parts_v10.items.length, h.control_states_v10.items.length, h.signals_v10.items.length];
+function groupKeysOf(obj) { return obj && typeof obj === 'object' ? V10_KEYS.filter(k => Object.prototype.hasOwnProperty.call(obj, k)) : []; }
+
+/* o: { h, freezeText, canonicalDisk (string|null), frozenCopy (Buffer|null: the Unity copy as it is on disk), requireV10, update }
+ * update=false: every file must already agree (dry-run, gen_canonical).  update=true: the SOURCE table may have moved ahead
+ * of the record, but the record must still match the frozen copy as it was before the update.
+ * Returns { mode, registered, evidence, canonical, sha, fieldStale, errs (registry errors), problems [{file, field, reason}] } */
+function assess(o) {
+  const h = o.h, requireV10 = !!o.requireV10, update = !!o.update;
+  const problems = [];
+  const P = (file, field, reason) => problems.push({ file, field, reason });
+  const pr = presence(h);
+  const fz = parseFreeze(o.freezeText);
+  const GROUP = V10_KEYS.join(' / ');
+  let canonical = null, sha = null;
+  try { canonical = canonicalText(h); sha = sha256buf(Buffer.from(canonical)); } catch (e) { P(HTML_HANDOFF, '(canonical)', 'cannot compute the canonical text: ' + e.message); }
+
+  // what the frozen Unity copy says about itself
+  let frozen = null;
+  if (o.frozenCopy) {
+    frozen = { sha256: sha256buf(o.frozenCopy) };
+    try { const fh = JSON.parse(o.frozenCopy.toString('utf8')); frozen.mode = presence(fh).mode; frozen.content = contentSha(fh); if (frozen.mode === 'v10') frozen.counts = groupCounts(fh); }
+    catch (e) { frozen.error = e.message; }
+  }
+  // Evidence that a v10 group was registered before this run. "registered" rests on the two RECORD files only (the FREEZE
+  // marker and the frozen Unity copy). The canonical file on disk is evidence of a dropped group, never of a registration:
+  // running gen_canonical.cjs before the first change_handoff.cjs --accept is a legitimate order of work.
+  const evidence = [];
+  if (fz.markers.length) evidence.push('FREEZE.md carries a v10 registry marker line');
+  if (frozen && frozen.mode && frozen.mode !== 'legacy') evidence.push('the frozen Unity copy holds ' + (frozen.mode === 'v10' ? 'the v10 segments' : 'part of the v10 segments'));
+  const registered = evidence.length > 0;
+  const dropEvidence = evidence.slice();
+  if (typeof o.canonicalDisk === 'string') {
+    let c = null; try { c = JSON.parse(o.canonicalDisk); } catch (e) { /* an unreadable canonical is reported by the file-agreement check */ }
+    if (groupKeysOf(c).length) dropEvidence.push('handoff.canonical.json on disk holds v10 segments');
+  }
+
+  const errs = validateV10(h);
+  if (pr.mode !== 'v10') {
+    if (requireV10) P(HTML_HANDOFF, GROUP, 'v10 acceptance mode needs parts_v10, control_states_v10 and signals_v10 in handoff.json; found: ' + (pr.present.join(', ') || 'none'));
+    if (dropEvidence.length) P(HTML_HANDOFF, GROUP, 'the v10 registry was dropped or damaged: handoff.json has ' + (pr.mode === 'legacy' ? 'none of' : 'only part of') + ' the three segments, but ' + dropEvidence.join('; ') + '. It will not be restored from the old canonical file and will not fall back to the legacy rules.');
+  }
+
+  // ---- FREEZE: file hash line, current line, marker line
+  if (fz.fileHash.length > 1) P(FREEZE_FILE, 'handoff.json sha256', 'appears ' + fz.fileHash.length + ' times (lines ' + fz.fileHash.map(x => x.no).join(', ') + '); exactly one is allowed');
+  else if (fz.fileHash.length === 1 && !FILE_HASH_RE.test(fz.fileHash[0].line)) P(FREEZE_FILE, 'handoff.json sha256', 'line ' + fz.fileHash[0].no + ' is not "- handoff.json sha256: <64 lowercase hex>"');
+  if (fz.current.length > 1) P(FREEZE_FILE, 'content_sha256 (current)', 'appears ' + fz.current.length + ' times (lines ' + fz.current.map(x => x.no).join(', ') + '); exactly one is allowed');
+  else if (fz.current.length === 1 && !CURRENT_RE.test(fz.current[0].line)) P(FREEZE_FILE, 'content_sha256 (current)', 'line ' + fz.current[0].no + ' is not "- content_sha256 (current): <64 lowercase hex>"');
+  const curVal = fz.current.length === 1 && CURRENT_RE.test(fz.current[0].line) ? CURRENT_RE.exec(fz.current[0].line)[1] : null;
+  const v5Val = fz.v5.length === 1 && V5_RE.test(fz.v5[0].line) ? V5_RE.exec(fz.v5[0].line)[1] : null;
+  if (fz.v5.length > 1) P(FREEZE_FILE, 'content_sha256 (v5)', 'history line appears ' + fz.v5.length + ' times; exactly one is expected');
+
+  if (pr.mode === 'v10') {
+    if (fz.markers.length > 1) P(FREEZE_FILE, 'v10 registry marker', 'appears ' + fz.markers.length + ' times (lines ' + fz.markers.map(x => x.no).join(', ') + '); exactly one is allowed');
+    else if (fz.markers.length === 1) {
+      const m = MARKER_STRICT.exec(fz.markers[0].line);
+      if (!m) P(FREEZE_FILE, 'v10 registry marker', 'line ' + fz.markers[0].no + ' is not "- v10 registry (…): present — N parts / N control states / N signals" (it may say "absent", or be cut)');
+      else if (errs.length === 0) {
+        const got = [+m[1], +m[2], +m[3]], want = groupCounts(h);
+        if (!update && got.join('/') !== want.join('/')) P(FREEZE_FILE, 'v10 registry marker', 'says ' + got.join('/') + ' parts/states/signals but handoff.json holds ' + want.join('/'));
+        if (update && frozen && frozen.counts && got.join('/') !== frozen.counts.join('/')) P(FREEZE_FILE, 'v10 registry marker', 'says ' + got.join('/') + ' but the frozen copy holds ' + frozen.counts.join('/'));
+      }
+    } else if (registered) P(FREEZE_FILE, 'v10 registry marker', 'missing, although ' + evidence.join('; ') + '. A registered group needs its marker line; --accept does not re-create it for a damaged record.');
+
+    if (registered) {
+      if (fz.current.length === 0) P(FREEZE_FILE, 'content_sha256 (current)', 'missing. A registered v10 FREEZE needs it; the (v5) history line is not a substitute and --accept does not re-create it for a damaged record.');
+      else if (curVal !== null && !update && sha && curVal !== sha) P(FREEZE_FILE, 'content_sha256 (current)', 'is ' + curVal + ' but handoff.json computes to ' + sha);
+    } else if (!update) {
+      P(FREEZE_FILE, 'v10 registry marker / content_sha256 (current)', 'handoff.json holds the v10 group but FREEZE.md has no marker: the registration was never recorded (run change_handoff.cjs --accept to register it)');
+    }
+  } else if (pr.mode === 'legacy' && !dropEvidence.length) {
+    // legacy rules, exactly as before: a "(current)" line is optional; if one is there it has to be right
+    if (curVal !== null && !update && sha && curVal !== sha) P(FREEZE_FILE, 'content_sha256 (current)', 'is ' + curVal + ' but handoff.json computes to ' + sha);
+  }
+
+  // ---- the hash field inside handoff.json
+  const fieldStale = !!sha && h.content_sha256 !== sha;
+  if (fieldStale && !update) P(HTML_HANDOFF, 'content_sha256', 'mismatch: the field says ' + h.content_sha256 + ' but the canonical content computes to ' + sha + ' (run change_handoff.cjs --accept to update)');
+
+  // ---- update only: the frozen copy must still match the record it is about to replace
+  if (update) {
+    if (!frozen) P(UNITY_HANDOFF, '(file)', 'the frozen Unity copy is missing, so the record cannot be verified before the update');
+    else if (frozen.error) P(UNITY_HANDOFF, '(file)', 'the frozen Unity copy cannot be read as JSON (' + frozen.error + ') or its content hash cannot be computed');
+    else {
+      if (fz.fileHash.length === 1 && FILE_HASH_RE.test(fz.fileHash[0].line)) {
+        const rec = FILE_HASH_RE.exec(fz.fileHash[0].line)[1];
+        if (rec !== frozen.sha256) P(FREEZE_FILE, 'handoff.json sha256', 'FREEZE.md records ' + rec + ' but the frozen Unity copy is ' + frozen.sha256 + ': the record and the frozen copy already disagree before this update; fix that first (--accept will not paper over it)');
+      } else if (fz.fileHash.length === 0) P(FREEZE_FILE, 'handoff.json sha256', 'no "- handoff.json sha256:" line');
+      const recorded = curVal !== null ? curVal : (registered ? null : v5Val);
+      if (recorded === null) { if (fz.current.length <= 1 && !(registered && fz.current.length === 0)) P(FREEZE_FILE, 'content_sha256 (current) / (v5)', 'no well-formed recorded content hash to check the frozen copy against'); }
+      else if (frozen.content && recorded !== frozen.content) P(FREEZE_FILE, 'content_sha256 (current)', 'FREEZE.md records ' + recorded + ' but the frozen Unity copy computes to ' + frozen.content + ': the record and the frozen copy already disagree before this update');
+    }
+  }
+  return { mode: pr.mode, present: pr.present, registered, evidence: dropEvidence, canonical, sha, fieldStale, errs, problems };
+}
+
+/* Agreement between the four files (read-only comparison of in-memory contents). */
+function checkSync(o) {
+  const problems = [], P = (file, field, reason) => problems.push({ file, field, reason });
+  if (o.canonicalDisk === null || o.canonicalDisk === undefined) P(CANON_FILE, '(file)', 'handoff.canonical.json is missing');
+  else if (o.canonicalDisk !== o.canonical) P(CANON_FILE, '(file)', 'handoff.canonical.json on disk is stale: its sha256 is ' + sha256buf(Buffer.from(o.canonicalDisk)) + ', the computed canonical is ' + sha256buf(Buffer.from(o.canonical)));
+  const htmlSha = sha256buf(o.htmlBuf), unitySha = o.unityBuf ? sha256buf(o.unityBuf) : '(missing)';
+  if (htmlSha !== unitySha) P(UNITY_HANDOFF, '(file)', 'html/unity handoff out of sync: html ' + htmlSha + ', unity ' + unitySha);
+  const fz = parseFreeze(o.freezeText);
+  if (fz.fileHash.length !== 1) P(FREEZE_FILE, 'handoff.json sha256', fz.fileHash.length ? 'appears ' + fz.fileHash.length + ' times' : 'FREEZE.md has no "handoff.json sha256" line');
+  else {
+    const m = FILE_HASH_RE.exec(fz.fileHash[0].line);
+    if (!m) P(FREEZE_FILE, 'handoff.json sha256', 'malformed line');
+    else if (m[1] !== htmlSha) P(FREEZE_FILE, 'handoff.json sha256', 'FREEZE.md handoff.json sha256 ' + m[1] + ' != actual ' + htmlSha);
+  }
+  return problems;
+}
+
+/* The FREEZE.md text that --accept intends to write. Throws instead of guessing when an anchor line is missing.
+ * o: { h, mode ('v10'|'legacy'), sha, fileSha, fieldStale }. History lines are never touched. */
+function planFreeze(text, o) {
+  const lines = String(text).split('\n');
+  const idx = re => lines.findIndex(l => re.test(l));
+  const fi = idx(FILE_HASH_PREFIX);
+  if (fi < 0) throw new Error('FREEZE.md has no "handoff.json sha256" line');
+  lines[fi] = '- handoff.json sha256: ' + o.fileSha;
+  let ci = idx(CURRENT_PREFIX);
+  const v5i = idx(V5_PREFIX);
+  const curLine = '- content_sha256 (current): ' + o.sha;
+  if (o.mode === 'v10') {
+    if (ci >= 0) lines[ci] = curLine;
+    else {
+      if (v5i < 0) throw new Error('FREEZE.md has neither "content_sha256 (current)" nor "content_sha256 (v5)" to anchor the registration');
+      lines.splice(v5i + 1, 0, curLine); ci = v5i + 1;       // the history line stays exactly as written; the current value follows it
+    }
+    const mline = freezeMarkerLine(o.h), mi = idx(MARKER_PREFIX);
+    if (mi >= 0) lines[mi] = mline; else lines.splice(ci + 1, 0, mline);
+  } else if (ci >= 0) lines[ci] = curLine;
+  else if (o.fieldStale && v5i >= 0) {
+    const m = V5_RE.exec(lines[v5i]);
+    if (m && m[1] !== o.sha) lines.splice(v5i + 1, 0, curLine);
+  }
+  return lines.join('\n');
+}
+
+/* The net under --accept: the files it is about to write are judged by the SAME strict read-only rules a later dry-run would apply.
+ * o: { htmlBuf (the handoff.json bytes that will be written to both places), canonical (text), freezeText (planned), requireV10 }.
+ * Returns the list of problems; empty = the plan is acceptable. Pure: reads and writes nothing. */
+function judgePlanned(o) {
+  const h2 = JSON.parse(o.htmlBuf.toString('utf8'));
+  const a2 = assess({ h: h2, freezeText: o.freezeText, canonicalDisk: o.canonical, frozenCopy: o.htmlBuf, requireV10: !!o.requireV10, update: false });
+  const s2 = checkSync({ canonical: a2.canonical, canonicalDisk: o.canonical, htmlBuf: o.htmlBuf, unityBuf: o.htmlBuf, freezeText: o.freezeText });
+  const regErrs = a2.errs.map(e => ({ file: 'html/handoff.json', field: e.object + '.' + e.field, reason: e.reason }));
+  return [...a2.problems, ...s2, ...regErrs];
+}
+
+function formatProblems(ps) { return ps.map(p => '  [' + p.file + '] ' + p.field + ': ' + p.reason); }
+
 module.exports = {
   V10_KEYS, REGISTRY_VERSION, TOL, ROT_AXIS, EXPECTED_PARTS, EXPECTED_STATES, MIRROR_PAIRS, REQUIRED_SIGNALS,
   sortKeys, sha256buf, legacyBase, presence, buildCanonicalObject, canonicalText, contentSha,
-  freezeMarker, freezeMarkerLine, FREEZE_MARKER_RE, validateV10, formatErrors, probeAt, rotateAbout
+  freezeMarker, freezeMarkerLine, FREEZE_MARKER_RE, validateV10, formatErrors, probeAt, rotateAbout,
+  parseFreeze, assess, checkSync, planFreeze, judgePlanned, formatProblems, MARKER_STRICT, CURRENT_RE, FILE_HASH_RE
 };
