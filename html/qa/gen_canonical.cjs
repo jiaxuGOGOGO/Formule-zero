@@ -1,69 +1,43 @@
 'use strict';
 /* Regenerate handoff.canonical.json from handoff.json and verify content_sha256.
- * Usage: node qa/gen_canonical.cjs
- * Exit 0 = sha matches handoff.json content_sha256 field; non-0 = mismatch. */
+ * Shares ONE rule set with qa/change_handoff.cjs through qa/handoff_v10.cjs (the v10 group is validated here too).
+ * The canonical text is built from handoff.json only; the old canonical file is never read, so a segment that was
+ * lost from handoff.json cannot be restored from stale canonical data.
+ * Usage: node qa/gen_canonical.cjs                 (writes handoff.canonical.json — as it always did)
+ *        node qa/gen_canonical.cjs --check         (writes nothing; non-zero if the file on disk differs)
+ *        node qa/gen_canonical.cjs --root=<dir>    (operate on a copy: <dir>/html)
+ * Exit 0 = sha matches handoff.json content_sha256 field and the v10 group (if any) is valid; non-0 = otherwise. */
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const V = require('./handoff_v10.cjs');
 
-const ROOT = path.resolve(__dirname, '..');
+const check = process.argv.includes('--check');
+const rootArg = process.argv.find(a => a.startsWith('--root='));
+const ROOT = rootArg ? path.join(path.resolve(rootArg.slice(7)), 'html') : path.resolve(__dirname, '..');
+const CANON = path.join(ROOT, 'handoff.canonical.json');
 const h = JSON.parse(fs.readFileSync(path.join(ROOT, 'handoff.json'), 'utf8'));
-const old = JSON.parse(fs.readFileSync(path.join(ROOT, 'handoff.canonical.json'), 'utf8'));
 
-function sortKeys(obj) {
-  if (Array.isArray(obj)) return obj.map(sortKeys);
-  if (obj && typeof obj === 'object') {
-    const sorted = {};
-    for (const k of Object.keys(obj).sort()) sorted[k] = sortKeys(obj[k]);
-    return sorted;
-  }
-  return obj;
+const errs = V.validateV10(h);
+if (errs.length) {
+  for (const l of V.formatErrors(errs)) console.error(l);
+  console.error('FAIL: ' + errs.length + ' v10 registry error(s); canonical file not written');
+  process.exit(1);
 }
 
-// Extract ARC parts contract fields (including pivot_measured and max_actual_rad)
-const partsContract = h.parts.map(p => {
-  const o = { name: p.name, driver: p.driver };
-  if (p.pivot) o.pivot = p.pivot;
-  // pivot_measured: include even if null (explicit absence is contractual)
-  o.pivot_measured = p.pivot_measured || null;
-  // max_actual_rad: include even if absent
-  o.max_actual_rad = p.max_actual_rad != null ? p.max_actual_rad : null;
-  if (p.axis) o.axis = p.axis;
-  if (p.range_rad) o.range_rad = p.range_rad;
-  if (p.range_emissive) o.range_emissive = p.range_emissive;
-  if (p.range_color) o.range_color = p.range_color;
-  if (p.range_state) o.range_state = p.range_state;
-  if (p.pivot_space) o.pivot_space = p.pivot_space;
-  if (p.axis_space) o.axis_space = p.axis_space;
-  if (p.positive_direction) o.positive_direction = p.positive_direction;
-  return o;
-});
-
-// Add render_pipeline from world section
-if (h.world && h.world.render_pipeline) {
-  old.render_pipeline = h.world.render_pipeline;
-}
-
-// Add geometry_truth from car_body section
-if (h.car_body && h.car_body.geometry_truth) {
-  old.geometry_truth = h.car_body.geometry_truth;
-}
-
-// Add track_geometry from car_body section
-if (h.car_body && h.car_body.track_geometry) {
-  old.track_geometry = h.car_body.track_geometry;
-}
-
-// Rebuild canonical: keep existing simHash protocol fields, add/update arc_parts
-old.arc_parts = partsContract;
-const canonical = JSON.stringify(sortKeys(old)) + '\n';
-fs.writeFileSync(path.join(ROOT, 'handoff.canonical.json'), canonical);
-
-const sha = crypto.createHash('sha256').update(canonical).digest('hex');
+const canonical = V.canonicalText(h);
+const sha = V.sha256buf(Buffer.from(canonical));
 const expected = h.content_sha256;
 
+console.log('v10 registry group: ' + V.presence(h).mode);
 console.log('canonical sha256: ' + sha);
 console.log('handoff.json content_sha256: ' + expected);
+
+if (check) {
+  const disk = fs.existsSync(CANON) ? fs.readFileSync(CANON, 'utf8') : null;
+  if (disk !== canonical) { console.log('ASSERT: canonical file on disk differs from computed — FAIL (nothing written)'); process.exit(1); }
+} else {
+  fs.writeFileSync(CANON, canonical);
+}
 
 if (sha === expected) {
   console.log('ASSERT: content_sha256 matches — PASS');
