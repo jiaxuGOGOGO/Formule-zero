@@ -189,8 +189,12 @@ const roots = [];
   check('after accept: dry-run with --require-v10 exits 0', dr.status === 0, dr.stdout.slice(-300) + dr.stderr.slice(-300));
   check('after accept: unity copy is byte-identical to the html copy', read(hvp) === read(path.join(r, 'unity/Q18_Unity/Assets/Handoff/handoff.json')));
   const frz = read(path.join(r, 'unity/Q18_Unity/Assets/Handoff/FREEZE.md'));
-  check('after accept: FREEZE has the v10 marker, the current content hash and the kept v5 history',
-    V.FREEZE_MARKER_RE.test(frz) && /content_sha256 \(current\): [a-f0-9]{64}/.test(frz) && frz.includes('a7ea09ed08c3bcfc0674d141665111d391bd65db5d8a2c119fe8d901f013b51e'));
+  check('after accept: FREEZE has the v10 marker and the current content hash',
+    V.FREEZE_MARKER_RE.test(frz) && /content_sha256 \(current\): [a-f0-9]{64}/.test(frz));
+  check('after accept: the old "(v5)" history line is byte-for-byte untouched (value and label)',
+    frz.split('\n').includes('- content_sha256 (v5): ' + LEGACY_SHA) && frz.includes('- content_sha256 (v3, 作废): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1'));
+  check('after accept: every FREEZE line of the baseline is still present unchanged except the handoff file-hash line',
+    read(path.join(MONO, 'unity/Q18_Unity/Assets/Handoff/FREEZE.md')).split('\n').filter(l => !/^- handoff\.json sha256:/.test(l)).every(l => frz.split('\n').includes(l)));
   const again = snap(r); run('change_handoff.cjs', ['--accept'], r);
   check('second --accept produces no further change (idempotent)', snap(r) === again);
   const g2 = run('gen_canonical.cjs', [], r);

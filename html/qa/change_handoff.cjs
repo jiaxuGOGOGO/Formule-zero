@@ -163,8 +163,9 @@ try {
     // first time the content hash changes: keep the superseded value as history, add the current line
     const v5 = /^- content_sha256 \(v5\): ([a-f0-9]{64})$/m.exec(freeze);
     if (v5 && v5[1] !== contentSha) {
-      freeze = freeze.replace(v5[0], '- content_sha256 (v5, 作废): ' + v5[1] + '\n- content_sha256 (current): ' + contentSha);
-      console.log('  FREEZE content_sha256: v5 kept as history, current = ' + contentSha);
+      // The history line stays EXACTLY as written (value and label untouched); the current value is appended after it.
+      freeze = freeze.replace(v5[0], v5[0] + '\n- content_sha256 (current): ' + contentSha);
+      console.log('  FREEZE content_sha256: the (v5) history line is left untouched, current = ' + contentSha);
     } else if (!v5) fail('FREEZE.md has neither "content_sha256 (current)" nor "content_sha256 (v5)" to update');
   }
   if (pr.mode === 'v10') {
