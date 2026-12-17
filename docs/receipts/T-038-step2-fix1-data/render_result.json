@@ -1,0 +1,182 @@
+{
+ "fix1_side_stowed": {
+  "nose_tip": [
+   61.13,
+   631.38
+  ],
+  "rear_wheel_centre_left": [
+   1569.03,
+   575.7
+  ],
+  "front_wheel_centre_left": [
+   418.13,
+   575.7
+  ],
+  "origin_physical_rear_axle": [
+   1418.58,
+   690.88
+  ]
+ },
+ "fix1_top_stowed": {
+  "nose_tip": [
+   61.13,
+   540.0
+  ],
+  "rear_wheel_centre_left": [
+   1569.02,
+   812.0
+  ],
+  "front_wheel_centre_left": [
+   418.12,
+   812.0
+  ],
+  "origin_physical_rear_axle": [
+   1418.57,
+   540.0
+  ]
+ },
+ "fix1_rear_stowed": {
+  "nose_tip": [
+   960.0,
+   631.38
+  ],
+  "rear_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "front_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   690.88
+  ]
+ },
+ "fix1_chase_stowed": {
+  "nose_tip": [
+   960.0,
+   460.12
+  ],
+  "rear_wheel_centre_left": [
+   724.53,
+   648.95
+  ],
+  "front_wheel_centre_left": [
+   817.55,
+   465.24
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   699.4
+  ]
+ },
+ "fix1_side_deployed": {
+  "nose_tip": [
+   61.13,
+   631.38
+  ],
+  "rear_wheel_centre_left": [
+   1569.03,
+   575.7
+  ],
+  "front_wheel_centre_left": [
+   418.13,
+   575.7
+  ],
+  "origin_physical_rear_axle": [
+   1418.58,
+   690.88
+  ]
+ },
+ "fix1_top_deployed": {
+  "nose_tip": [
+   61.13,
+   540.0
+  ],
+  "rear_wheel_centre_left": [
+   1569.02,
+   812.0
+  ],
+  "front_wheel_centre_left": [
+   418.12,
+   812.0
+  ],
+  "origin_physical_rear_axle": [
+   1418.57,
+   540.0
+  ]
+ },
+ "fix1_rear_deployed": {
+  "nose_tip": [
+   960.0,
+   631.38
+  ],
+  "rear_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "front_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   690.88
+  ]
+ },
+ "fix1_chase_deployed": {
+  "nose_tip": [
+   960.0,
+   460.12
+  ],
+  "rear_wheel_centre_left": [
+   724.53,
+   648.95
+  ],
+  "front_wheel_centre_left": [
+   817.55,
+   465.24
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   699.4
+  ]
+ },
+ "fix1_rear_pods_only": {
+  "nose_tip": [
+   960.0,
+   631.38
+  ],
+  "rear_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "front_wheel_centre_left": [
+   688.0,
+   575.7
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   690.88
+  ]
+ },
+ "fix1_chase_pods_only": {
+  "nose_tip": [
+   960.0,
+   460.12
+  ],
+  "rear_wheel_centre_left": [
+   724.53,
+   648.95
+  ],
+  "front_wheel_centre_left": [
+   817.55,
+   465.24
+  ],
+  "origin_physical_rear_axle": [
+   960.0,
+   699.4
+  ]
+ }
+}

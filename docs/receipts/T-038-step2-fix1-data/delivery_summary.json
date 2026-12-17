@@ -1,0 +1,158 @@
+{
+ "dims": {
+  "triangles": 5844,
+  "ok": true
+ },
+ "fin_sections": [
+  {
+   "x": 1.665,
+   "y": 0.001,
+   "frame": [
+    [
+     0.012,
+     0.020000000000000004
+    ],
+    [
+     0.03,
+     0.16000000000000003
+    ]
+   ],
+   "frame_parity_ok": true,
+   "z4b": [
+    [
+     0.1655,
+     0.26253703703703707
+    ]
+   ],
+   "z4b_parity_ok": true,
+   "overlap_mm": 0.0
+  },
+  {
+   "x": 1.68,
+   "y": 0.001,
+   "frame": [
+    [
+     0.011999999999999999,
+     0.02
+    ],
+    [
+     0.03,
+     0.16
+    ]
+   ],
+   "frame_parity_ok": true,
+   "z4b": [
+    [
+     0.1655,
+     0.25698148148148153
+    ]
+   ],
+   "z4b_parity_ok": true,
+   "overlap_mm": 0.0
+  },
+  {
+   "x": 1.695,
+   "y": 0.001,
+   "frame": [
+    [
+     0.011999999999999999,
+     0.02
+    ],
+    [
+     0.03,
+     0.16
+    ]
+   ],
+   "frame_parity_ok": true,
+   "z4b": [
+    [
+     0.1655,
+     0.25142592592592594
+    ]
+   ],
+   "z4b_parity_ok": true,
+   "overlap_mm": 0.0
+  }
+ ],
+ "fin_min_mm": 2.0,
+ "fin_min_where": [
+  "FRAME",
+  0.0
+ ],
+ "fin_engage_mm": 6.500000000000005,
+ "flap": {
+  "cross": false,
+  "main_mm": 2.0691468428392605,
+  "tongue_mm": 1.9247450968104725
+ },
+ "controls_ok": true,
+ "keepout": {
+  "enters": 0,
+  "touches": 0,
+  "nearest": [
+   [
+    "FRAME",
+    1.1999999999999789
+   ],
+   [
+    "Z5_FIXED",
+    5.50000000000006
+   ],
+   [
+    "Z2A_RL",
+    10.000000000000009
+   ],
+   [
+    "Z2A_RR",
+    10.000000000000009
+   ],
+   [
+    "Z5A",
+    10.499999999999954
+   ],
+   [
+    "Z1_FIXED",
+    14.19999999999999
+   ]
+  ]
+ },
+ "positions": {
+  "crossings": 0,
+  "below_half_mm": [],
+  "min_mm": 0.49999999999994493
+ },
+ "combos": {
+  "bad": 0,
+  "fixed_pairs": [
+   [
+    "FRAME",
+    "Z1_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_L"
+   ],
+   [
+    "FRAME",
+    "Z3_FIXED_R"
+   ],
+   [
+    "FRAME",
+    "Z4_FIXED"
+   ],
+   [
+    "FRAME",
+    "Z5_FIXED"
+   ]
+  ]
+ },
+ "steer": {
+  "min_mm": 37.76809256335448,
+  "where": [
+   "all stowed",
+   "WHEEL_FL",
+   "FRAME",
+   "-0.4636"
+  ]
+ }
+}

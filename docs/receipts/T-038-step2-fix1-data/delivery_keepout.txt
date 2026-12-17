@@ -1,0 +1,26 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 6. the two wheel keep-out boxes (the hard rule, from the instruction): front x (0.2642, 0.5758) |y| (0.2002, 0.4398), rear x (1.6285, 1.9195) |y| (0.255, 0.385), z 0..0.281, both sides; every object at s = 0, 0.25, 0.5, 0.75, 1
+   FRAME          front L  clear        1.20 mm  (FRAME)
+   Z5_FIXED       rear L   clear        5.50 mm  (Z5_FIXED)
+   Z2A_RL         rear L   clear       10.00 mm  (Z2A_RL@0.00)
+   Z2A_RR         rear R   clear       10.00 mm  (Z2A_RR@0.00)
+   Z5A            rear L   clear       10.50 mm  (Z5A@0.00)
+   Z1_FIXED       front L  clear       14.20 mm  (Z1_FIXED)
+   Z2_FIXED_RL    rear L   clear       38.00 mm  (Z2_FIXED_RL)
+   Z2_FIXED_RR    rear R   clear       38.00 mm  (Z2_FIXED_RR)
+   Z3A_L          rear L   clear       42.76 mm  (Z3A_L@0.00)
+   Z3A_R          rear R   clear       42.76 mm  (Z3A_R@0.00)
+   Z2_FIXED_FL    front L  clear       47.50 mm  (Z2_FIXED_FL)
+   Z2_FIXED_FR    front R  clear       47.50 mm  (Z2_FIXED_FR)
+   Z2A_FL         front L  clear       51.50 mm  (Z2A_FL@0.00)
+   Z2A_FR         front R  clear       51.50 mm  (Z2A_FR@0.00)
+   Z3_FIXED_L     rear L   clear       65.29 mm  (Z3_FIXED_L)
+   Z3_FIXED_R     rear R   clear       65.29 mm  (Z3_FIXED_R)
+   Z1A_L          front L  clear       99.20 mm  (Z1A_L@0.00)
+   Z1A_R          front R  clear       99.20 mm  (Z1A_R@0.00)
+objects that ENTER a box: 0 [] ; that touch (zero gap): 0 []

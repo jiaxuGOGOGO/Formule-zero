@@ -1,0 +1,46 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 4. the five zones each stowed or deployed (32 combinations): every pair that involves a moving part is tested for intersection; fixed-with-fixed contacts are listed on their own (the zone interfaces)
+fixed-with-fixed pairs that touch or overlap (independent of the combination): 5
+   FRAME        x Z1_FIXED
+   FRAME        x Z3_FIXED_L
+   FRAME        x Z3_FIXED_R
+   FRAME        x Z4_FIXED
+   FRAME        x Z5_FIXED
+  SSSSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSSSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSSDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSSDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSDSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSDSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSDDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SSDDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDSSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDSSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDSDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDSDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDDSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDDSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDDDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  SDDDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSSSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSSSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSSDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSSDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSDSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSDSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSDDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DSDDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDSSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDSSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDSDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDSDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDDSS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDDSD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDDDS  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+  DDDDD  (Z1..Z5 stowed/deployed)  pairs with a moving part that intersect: 0
+combinations with an intersection involving a moving part: 0 of 32

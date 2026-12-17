@@ -1,0 +1,10 @@
+# counter-example: the skeleton as committed in 80dba32 and still in the baseline 8b9c5a3, read back by the same three-section test
+#   q18_car_v10_FRAME.obj  sha256 872bae55750b01088932fc89df77265934f8213ae3d4d2a3a2e4a133ba521b39
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+FRAME triangles 448, Z4B triangles 72
+x 1.665 y 0.001  FRAME [0.0120, 0.0200] + [0.0300, 0.2350] | Z4B (stowed) [0.1655, 0.2625] | overlap 69.50 mm -> REPORTED (overlap)
+x 1.680 y 0.001  FRAME [0.0120, 0.0200] + [0.0300, 0.2350] | Z4B (stowed) [0.1655, 0.2570] | overlap 69.50 mm -> REPORTED (overlap)
+x 1.695 y 0.001  FRAME [0.0120, 0.0200] + [0.0300, 0.2350] | Z4B (stowed) [0.1655, 0.2514] | overlap 69.50 mm -> REPORTED (overlap)

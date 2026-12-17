@@ -1,0 +1,17 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 8. positive controls on the DELIVERED files: each intentional error must be reported by the same test; and the counter-example of the old skeleton
+Z3A_L pushed 6 mm DOWN (beyond its travel)                                                 reported crossings ['FRAME', 'Z3_FIXED_L'] -> DETECTED
+Z5A sunk 20 mm                                                                             reported crossings ['Z5_FIXED'] -> DETECTED
+Z4B tower sunk 10 mm (into the well floor)                                                 reported crossings ['FRAME', 'Z5_FIXED'] -> DETECTED
+Z1B flap pushed 8 mm down into the tray floor                                              reported crossings ['Z1_FIXED'] -> DETECTED
+Z5B fins sunk 10 mm into the floor                                                         reported crossings ['FRAME'] -> DETECTED
+Z5A (wing with both blades) pushed 5 mm along +y (blades into the well walls)              reported crossings ['Z5_FIXED'] -> DETECTED
+Z4B (tower with the shark fin) pushed 5 mm along +y (fin into the slot walls)              reported crossings ['FRAME', 'Z5_FIXED'] -> DETECTED
+Z3A_L rear bulkhead built 5 mm too far forward (x 1.620/1.628 -> 1.615/1.623)              reported crossings ['Z3_FIXED_L'] -> DETECTED
+all eight positive controls detected: True
+(the old-skeleton counter-example is run by the separate three-section call on the preserved old files: see the correction receipt)

@@ -1,0 +1,21 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 5. front wheels steered -0.4636 .. +0.4636 rad about the vertical axis through the wheel centre, all stowed and all deployed; the steered body = tyre + its two rim layers; clearance to everything else (suspension rods apart)
+all stowed WHEEL_FL: nearest objects (within 50 mm at some angle)
+   FRAME              37.768 mm at steer -0.4636  (steered body part: WHEEL_FL)
+   Z1_FIXED           40.625 mm at steer +0.3364  (steered body part: WHEEL_FL)
+all stowed WHEEL_FR: nearest objects (within 50 mm at some angle)
+   FRAME              37.768 mm at steer +0.4636  (steered body part: WHEEL_FR)
+   Z1_FIXED           40.625 mm at steer +0.3364  (steered body part: WHEEL_FR)
+all deployed WHEEL_FL: nearest objects (within 50 mm at some angle)
+   FRAME              37.768 mm at steer -0.4636  (steered body part: WHEEL_FL)
+   Z1_FIXED           40.625 mm at steer +0.3364  (steered body part: WHEEL_FL)
+all deployed WHEEL_FR: nearest objects (within 50 mm at some angle)
+   FRAME              37.768 mm at steer +0.4636  (steered body part: WHEEL_FR)
+   Z1_FIXED           40.625 mm at steer +0.3364  (steered body part: WHEEL_FR)
+smallest clearance over everything except the suspension rods (they are inside FRAME in the delivery and were taken out of it): 37.768 mm  (('all stowed', 'WHEEL_FL', 'FRAME', -0.4636))
+check: clearance >= 10 mm (the keep-out clearance of the instruction) -> PASS

@@ -1,0 +1,10 @@
+{
+ "delivery_dir": "t038s2_fix1\\clean_view",
+ "sha256": {
+  "q18_car_v10_FRAME.obj": "7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219",
+  "q18_car_v10_PARTS.obj": "26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98",
+  "q18_car_v10_WHEELS.obj": "543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837",
+  "q18_car_v10.mtl": "0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016",
+  "poses.json": "ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789"
+ }
+}

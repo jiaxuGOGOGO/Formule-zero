@@ -1,0 +1,16 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 1. size, ratios and triangles of the delivered car (every number read from the files)
+objects: FRAME 484 triangles (stand-in rods inside it: 8 components), PARTS 25 objects 4016 triangles, WHEELS 1344 triangles; whole car 5844 triangles (limit 12000)
+all stowed: x 0.0000..2.1150 (length 2.1150)  y -0.3750..+0.3750 (width 0.7500)  z 0.0000..0.2900 (height 0.2900), tallest 0.2900 on Z4_FIXED
+   ratios: length/width 2.8200 | wheelbase/length 0.6402 | wheel d/length 0.1281 | wheel d/height 0.9345 | length/height 7.2931   (wheel d 0.2710, wheelbase 1.3540)
+all deployed: x 0.0000..2.1150 (length 2.1150)  y -0.3750..+0.3750 (width 0.7500)  z 0.0000..0.3555 (height 0.3555), tallest 0.3555 on Z4B
+   ratios: length/width 2.8200 | wheelbase/length 0.6402 | wheel d/length 0.1281 | wheel d/height 0.7623 | length/height 5.9494   (wheel d 0.2710, wheelbase 1.3540)
+check: length 2.115, width 0.750, height <= 0.356 -> PASS
+check: whole car triangles 5844 <= 12000 -> PASS
+moving parts in poses.json: 16 (must be 16) -> PASS
+material per object (from the files): FRAME ['Fixed_DarkGrey']; WHEEL_FL ['Wheel_Grey']; Z3A_L ['Moving_Grey', 'Recess_Grey']; Z5_FIXED ['Fixed_DarkGrey', 'Recess_Grey']; Z4B ['Moving_Grey']

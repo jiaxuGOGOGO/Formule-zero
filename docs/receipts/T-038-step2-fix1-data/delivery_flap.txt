@@ -1,0 +1,11 @@
+# delivery files read from t038s2_fix1\clean_view
+#   q18_car_v10_FRAME.obj  sha256 7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219
+#   q18_car_v10_PARTS.obj  sha256 26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98
+#   q18_car_v10_WHEELS.obj sha256 543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837
+#   q18_car_v10.mtl        sha256 0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016
+#   poses.json             sha256 ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789
+== 7. the nose flap Z1B turned in 41 steps against the fixed nose (Z1_FIXED): the main body (x < 0.279) and the rear tongue under the lip (x >= 0.279) apart
+41 steps: any intersection False; main body nearest 2.07 mm at s=0.000 -> PASS (>= 2.0); rear tongue nearest 1.92 mm at s=1.000 -> PASS (>= 1.0)
+   Z1B to Z1A_L (same s): 51.93 / 49.21 / 45.52 / 41.83 / 38.23 mm
+   Z1B to Z1A_R (same s): 51.93 / 49.21 / 45.52 / 41.83 / 38.23 mm
+   front top edge z stowed 0.1119 deployed 0.1503 -> lift 0.0384 (angle 10.0854 deg from poses.json)

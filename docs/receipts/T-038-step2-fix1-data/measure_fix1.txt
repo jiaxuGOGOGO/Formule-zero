@@ -1,0 +1,33 @@
+== A. the ten pictures of the delivered car against the original pictures (same camera, same resolution): colour-different pixels, silhouette-different pixels, where they are
+   fix1_side_stowed       vs T038s2_side_ortho_stowed       size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 01c7d4072c085bf7
+   fix1_side_deployed     vs T038s2_side_ortho_deployed     size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 98c6418822424f1f
+   fix1_top_stowed        vs T038s2_top_ortho_stowed        size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new d0321345b98c04a4
+   fix1_top_deployed      vs T038s2_top_ortho_deployed      size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 15e0de3259d0e43b
+   fix1_rear_stowed       vs T038s2_rear_ortho_stowed       size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 5c2b0d4bcd4d9219
+   fix1_rear_deployed     vs T038s2_rear_ortho_deployed     size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 69b2601375895587
+   fix1_chase_stowed      vs T038s2_chase_1_all_stowed      size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 3a5c12ca2c9fda3c
+   fix1_chase_deployed    vs T038s2_chase_7_all_deployed    size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 4fab4d1f2d8af573
+   fix1_rear_pods_only    vs T038s2_rear_pods_only          size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new b6533015ae5e960f
+   fix1_chase_pods_only   vs T038s2_chase_2_Z3_only         size (1080, 1920)/(1080, 1920)  colour-different      0 px  silhouette-different     0 px  -   sha256 new 9894fe05e2e3a073
+
+== B. chase, all stowed against all deployed (delivered car): the two outline counts and the only-stowed pixels (the acceptance lines are >= 8 %, >= 10 %, >= 4000 px; the previous round gave 8.96 %, 11.90 %, 6032 as reference values)
+silhouette pixels: stowed 170362, deployed 180496, both 164330, union 186528 ; only deployed 16166 ; only stowed 6032
+(a) only deployed / deployed silhouette = 8.96 %  (>= 8.0 %) -> PASS
+(b) (only deployed + only stowed) / union = 11.90 %  (>= 10.0 %) -> PASS
+(c) only stowed pixels = 6032  (>= 4000) -> PASS
+
+== C. chase, "only the side pods open" against "all stowed": colour-different pixels, left and right of the centre column 960
+total 5024 ; left half 2512 ; right half 2512 ; silhouette differs in 1244 px (left 622, right 622)
+   the previous round (original pictures): total 5024 ; left 2512 ; right 2512
+
+== D. rear view: background-colour pixels in the window |y| 0.147..0.200 (both sides), z 0.135..0.220, all deployed and only-the-pods-open (target 0 for both)
+   all deployed                 24 background pixels  [(1, 790, 835, 504, 576, 24, 3358, 'rows 513..536 columns 835..835'), (-1, 1085, 1130, 504, 576, 0, 3358)]
+   only pods open               24 background pixels  [(1, 790, 835, 504, 576, 24, 3358, 'rows 513..536 columns 835..835'), (-1, 1085, 1130, 504, 576, 0, 3358)]
+   all stowed (for reference)   3126 background pixels  [(1, 790, 835, 504, 576, 1558, 3358, 'rows 504..567 columns 790..835'), (-1, 1085, 1130, 504, 576, 1568, 3358, 'rows 504..567 columns 1085..1130')]
+   previous round all deployed  24 background pixels  [(1, 790, 835, 504, 576, 24, 3358, 'rows 513..536 columns 835..835'), (-1, 1085, 1130, 504, 576, 0, 3358)]
+   previous round only pods open 24 background pixels  [(1, 790, 835, 504, 576, 24, 3358, 'rows 513..536 columns 835..835'), (-1, 1085, 1130, 504, 576, 0, 3358)]
+
+== E. rear view all deployed: the dark slot and the tail shell rear face (read by colour), the distance between them (target >= 20 px; the previous round 17 px)
+   the third grey on the centre column: runs [(468, 545), (563, 601)]
+   slot rows (468, 545) = 78 px high, width on row 508: (940, 979) = 40 px; tail shell rear face width (832, 1086) = 255 px, height (column y +0.100) (563, 601) = 39 px
+   the distance from the bottom edge of the slot (row 545) to the top edge of the tail shell rear face (row 563): 17 px  (target >= 20 px) -> NOT REACHED (known remainder; the design value 0.170 - 0.150 = 20 mm = 17 px)

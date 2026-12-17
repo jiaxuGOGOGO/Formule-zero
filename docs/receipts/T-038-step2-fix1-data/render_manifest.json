@@ -1,0 +1,32 @@
+{
+ "delivery_dir": "D:\\Q18_verify\\t038s2_fix1\\clean_view",
+ "inputs": {
+  "q18_car_v10_FRAME.obj": "7ff07378b8b0215c71c9eb3d562beb4a1d02f175cc1e07b6ca7549f8c7492219",
+  "q18_car_v10_PARTS.obj": "26d1164426171f9e5dda9e83ebb6e0e58026b406be35a300aae0aadc0bba4d98",
+  "q18_car_v10_WHEELS.obj": "543325595ee10612730438de20db70e54bd0bfbef13582f17dcf6a58126fc837",
+  "q18_car_v10.mtl": "0cb45ff95ccefa8f7836f99859410c37ca33325eb16e3820c637ad2ef8e8c016",
+  "poses.json": "ace1714917f17ec64e0b3342c3088f0ed8381a8756dbdadd82aa77003efdb789"
+ },
+ "states": {
+  "stowed": "b3cbc9a8e563fb7bd59bf82fd0e63c5d4bb2e44dd222afe9eb5d45026753145a",
+  "deployed": "bc71669390a5667e363519b332b5275c4082beb8407977e49c664100fb0cebe6",
+  "pods": "73f1280d94fa4764d92425e95f252b19cbca9247b44b7d19e9c8ec25602d2b76"
+ },
+ "pictures": [
+  "fix1_side_stowed",
+  "fix1_top_stowed",
+  "fix1_rear_stowed",
+  "fix1_chase_stowed",
+  "fix1_side_deployed",
+  "fix1_top_deployed",
+  "fix1_rear_deployed",
+  "fix1_chase_deployed",
+  "fix1_rear_pods_only",
+  "fix1_chase_pods_only"
+ ],
+ "scripts": {
+  "render_delivery_v10.py": "1dd3fd05121bed2b6e513b1a92fd558ddfe658812b0bde2ef81930405b4e6f7a",
+  "render_v10.py": "128d7f57943301fbaffdc0345e131bc85e931b08db7936b81e7780c2755288c3",
+  "verify_delivery_v10.py": "422400378da0ae50dbbe575a2b0083097f7998dd0ca3667eaef139b5d7146108"
+ }
+}
