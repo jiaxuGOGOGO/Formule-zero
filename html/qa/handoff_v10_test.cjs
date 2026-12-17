@@ -22,18 +22,28 @@ function check(label, cond, detail) {
 }
 const section = t => console.log('\n== ' + t);
 
+const FIX = path.join(__dirname, 'fixtures_v10');
 const real = JSON.parse(read(path.join(HTML, 'handoff.json')));
 const hasV10 = V.presence(real).mode === 'v10';
-// "legacy" data = the real file with the three segments removed (today that is the file itself)
-const legacy = clone(real); for (const k of V.V10_KEYS) delete legacy[k];
+// The reference points below are FROZEN copies of the pre-registration baseline (ced4893), checked into qa/fixtures_v10/.
+// They never depend on what the working tree holds today, so the meaning of every check is the same on any commit.
+const LEGACY_FILE_SHA = '42516c9332afddc879e7b8f01011e26666d6279c8f672b19721fec88aa70c8c0';
+const BASELINE_FREEZE_SHA = '2bf591fbc72a5a9de590505c117a038d0c9c8033412e92d24b46e81bf6afd81b';
+const legacyRaw0 = fs.readFileSync(path.join(FIX, 'handoff_legacy_ced4893.json'));
+const baselineFreeze = fs.readFileSync(path.join(FIX, 'FREEZE_baseline_ced4893.md'));
+const sha256 = b => require('crypto').createHash('sha256').update(b).digest('hex');
+if (sha256(legacyRaw0) !== LEGACY_FILE_SHA || sha256(baselineFreeze) !== BASELINE_FREEZE_SHA) { console.log('  FAIL  the frozen baseline fixtures were altered'); process.exit(1); }
+const legacy = JSON.parse(legacyRaw0.toString('utf8'));       // the old data, exactly as it was before the v10 registration
 const grp = F.buildFixtureGroup();
 const withGroup = (h, g) => Object.assign(clone(h), clone(g));
 
 section('1. legacy path is unchanged');
 check('legacy data: group is "legacy" and has 0 errors', V.presence(legacy).mode === 'legacy' && V.validateV10(legacy).length === 0);
 check('legacy data: content sha is the frozen a7ea09ed…', V.contentSha(legacy) === LEGACY_SHA, V.contentSha(legacy));
-check('legacy canonical text == the canonical file bytes of the baseline (when the file is legacy)',
-  hasV10 || V.canonicalText(legacy) === read(path.join(HTML, 'handoff.canonical.json')));
+check('frozen old data -> content hash a7ea09ed… (the baseline value), and the file itself still says so',
+  V.contentSha(legacy) === LEGACY_SHA && legacy.content_sha256 === LEGACY_SHA);
+check('the registered data (if present) is still the old data plus the three segments: old top-level keys identical except content_sha256',
+  !hasV10 || Object.keys(legacy).every(k => k === 'content_sha256' || JSON.stringify(legacy[k]) === JSON.stringify(real[k])));
 const oldParts = legacy.parts.map(p => p.name);
 check('the 10 old parts keep their names and order',
   JSON.stringify(oldParts) === JSON.stringify(['RW_FLAP', 'FW_FLAP', 'FENDER_FL', 'FENDER_FR', 'POD_LOUVER_L', 'POD_LOUVER_R', 'DIFF_FLAP', 'SPINE', 'DISC_FR', 'TAIL_BAR']), oldParts.join(','));
@@ -194,7 +204,7 @@ const roots = [];
   check('after accept: the old "(v5)" history line is byte-for-byte untouched (value and label)',
     frz.split('\n').includes('- content_sha256 (v5): ' + LEGACY_SHA) && frz.includes('- content_sha256 (v3, 作废): 0d8644f3dd183e51627900806af173b57318fc4367f66dd7764accfea07421f1'));
   check('after accept: every FREEZE line of the baseline is still present unchanged except the handoff file-hash line',
-    read(path.join(MONO, 'unity/Q18_Unity/Assets/Handoff/FREEZE.md')).split('\n').filter(l => !/^- handoff\.json sha256:/.test(l)).every(l => frz.split('\n').includes(l)));
+    baselineFreeze.toString('utf8').split('\n').filter(l => !/^- handoff\.json sha256:/.test(l)).every(l => frz.split('\n').includes(l)));
   const again = snap(r); run('change_handoff.cjs', ['--accept'], r);
   check('second --accept produces no further change (idempotent)', snap(r) === again);
   const g2 = run('gen_canonical.cjs', [], r);
