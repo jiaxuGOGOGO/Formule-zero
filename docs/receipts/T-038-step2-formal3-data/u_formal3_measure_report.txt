@@ -1,0 +1,52 @@
+== 0. the sizes and the camera: all pictures 1920 x 1080, same materials and background
+   rear_deployed    A (1920, 1080)  B (1920, 1080)   background colour of the corner: A (np.int64(58), np.int64(63), np.int64(74)) B (np.int64(58), np.int64(63), np.int64(74))
+   rear_pods_only   A (1920, 1080)  B (1920, 1080)   background colour of the corner: A (np.int64(58), np.int64(63), np.int64(74)) B (np.int64(58), np.int64(63), np.int64(74))
+   chase_pods_only  A (1920, 1080)  B (1920, 1080)   background colour of the corner: A (np.int64(58), np.int64(63), np.int64(74)) B (np.int64(58), np.int64(63), np.int64(74))
+   side_stowed      A (1920, 1080)  B (1920, 1080)   background colour of the corner: A (np.int64(58), np.int64(63), np.int64(74)) B (np.int64(58), np.int64(63), np.int64(74))
+   side_deployed    A (1920, 1080)  B (1920, 1080)   background colour of the corner: A (np.int64(58), np.int64(63), np.int64(74)) B (np.int64(58), np.int64(63), np.int64(74))
+
+== 1. B against A, the same picture, the same camera: where do they differ (colour / silhouette)
+   rear_deployed    colour-different    68 px, silhouette-different    48 px
+        component   34 px  rows 503..536 columns 1084..1084
+        component   34 px  rows 503..536 columns 835..835
+   rear_pods_only   colour-different    68 px, silhouette-different    48 px
+        component   34 px  rows 503..536 columns 1084..1084
+        component   34 px  rows 503..536 columns 835..835
+   chase_pods_only  colour-different     0 px, silhouette-different     0 px
+   side_stowed      colour-different     0 px, silhouette-different     0 px
+   side_deployed    colour-different     0 px, silhouette-different     0 px
+
+== 2. rear view: the window |y| 0.147..0.200, z 0.135..0.220 (rows 504..576 ; left columns 790..835 ; right columns 1085..1130), background-coloured pixels, left and right apart
+   A rear_deployed   left 24 | right 0   (window rows (504, 576) columns left (790, 835) right (1085, 1130))  where: {'left (y>0)': 'rows 513..536, columns [835]'}
+   B rear_deployed   left 0 | right 0   (window rows (504, 576) columns left (790, 835) right (1085, 1130))
+   A rear_pods_only  left 24 | right 0   (window rows (504, 576) columns left (790, 835) right (1085, 1130))  where: {'left (y>0)': 'rows 513..536, columns [835]'}
+   B rear_pods_only  left 0 | right 0   (window rows (504, 576) columns left (790, 835) right (1085, 1130))
+
+== 3. rear view: the columns around the slit, rows 456..600 (background-coloured pixels; the centre of column c is at |y| = |959.5 - c| / 850)
+   A rear_deployed   left : col 830 (|y| 0.15235): rows 456..499 = 44 px ; col 831 (|y| 0.15118): rows 456..499 = 44 px ; col 832 (|y| 0.15000): rows 456..499 = 44 px ; col 833 (|y| 0.14882): rows 456..499 = 44 px ; col 834 (|y| 0.14765): rows 456..499 = 44 px ; col 835 (|y| 0.14647): rows 456..499,513..536 = 68 px ; col 836 (|y| 0.14529): rows 456..536 = 81 px ; col 837 (|y| 0.14412): rows 456..467 = 12 px ; col 838 (|y| 0.14294): rows 456..490 = 35 px
+   A rear_deployed   right: col 1081 (|y| 0.14294): rows 456..490 = 35 px ; col 1082 (|y| 0.14412): rows 456..467 = 12 px ; col 1083 (|y| 0.14529): rows 456..536 = 81 px ; col 1084 (|y| 0.14647): rows 456..499,513..536 = 68 px ; col 1085 (|y| 0.14765): rows 456..499 = 44 px ; col 1086 (|y| 0.14882): rows 456..499 = 44 px ; col 1087 (|y| 0.15000): rows 456..499 = 44 px ; col 1088 (|y| 0.15118): rows 456..499 = 44 px ; col 1089 (|y| 0.15235): rows 456..499 = 44 px
+   B rear_deployed   left : col 830 (|y| 0.15235): rows 456..499 = 44 px ; col 831 (|y| 0.15118): rows 456..499 = 44 px ; col 832 (|y| 0.15000): rows 456..499 = 44 px ; col 833 (|y| 0.14882): rows 456..499 = 44 px ; col 834 (|y| 0.14765): rows 456..499 = 44 px ; col 835 (|y| 0.14647): rows 456..499 = 44 px ; col 836 (|y| 0.14529): rows 456..536 = 81 px ; col 837 (|y| 0.14412): rows 456..467 = 12 px ; col 838 (|y| 0.14294): rows 456..490 = 35 px
+   B rear_deployed   right: col 1081 (|y| 0.14294): rows 456..490 = 35 px ; col 1082 (|y| 0.14412): rows 456..467 = 12 px ; col 1083 (|y| 0.14529): rows 456..536 = 81 px ; col 1084 (|y| 0.14647): rows 456..499 = 44 px ; col 1085 (|y| 0.14765): rows 456..499 = 44 px ; col 1086 (|y| 0.14882): rows 456..499 = 44 px ; col 1087 (|y| 0.15000): rows 456..499 = 44 px ; col 1088 (|y| 0.15118): rows 456..499 = 44 px ; col 1089 (|y| 0.15235): rows 456..499 = 44 px
+   A rear_pods_only  left : col 830 (|y| 0.15235): rows 468..499 = 32 px ; col 831 (|y| 0.15118): rows 468..499 = 32 px ; col 832 (|y| 0.15000): rows 468..499 = 32 px ; col 833 (|y| 0.14882): rows 468..499 = 32 px ; col 834 (|y| 0.14765): rows 468..499 = 32 px ; col 835 (|y| 0.14647): rows 468..499,513..536 = 56 px ; col 836 (|y| 0.14529): rows 468..536 = 69 px ; col 838 (|y| 0.14294): rows 468..490 = 23 px
+   A rear_pods_only  right: col 1081 (|y| 0.14294): rows 468..490 = 23 px ; col 1083 (|y| 0.14529): rows 468..536 = 69 px ; col 1084 (|y| 0.14647): rows 468..499,513..536 = 56 px ; col 1085 (|y| 0.14765): rows 468..499 = 32 px ; col 1086 (|y| 0.14882): rows 468..499 = 32 px ; col 1087 (|y| 0.15000): rows 468..499 = 32 px ; col 1088 (|y| 0.15118): rows 468..499 = 32 px ; col 1089 (|y| 0.15235): rows 468..499 = 32 px
+   B rear_pods_only  left : col 830 (|y| 0.15235): rows 468..499 = 32 px ; col 831 (|y| 0.15118): rows 468..499 = 32 px ; col 832 (|y| 0.15000): rows 468..499 = 32 px ; col 833 (|y| 0.14882): rows 468..499 = 32 px ; col 834 (|y| 0.14765): rows 468..499 = 32 px ; col 835 (|y| 0.14647): rows 468..499 = 32 px ; col 836 (|y| 0.14529): rows 468..536 = 69 px ; col 838 (|y| 0.14294): rows 468..490 = 23 px
+   B rear_pods_only  right: col 1081 (|y| 0.14294): rows 468..490 = 23 px ; col 1083 (|y| 0.14529): rows 468..536 = 69 px ; col 1084 (|y| 0.14647): rows 468..499 = 32 px ; col 1085 (|y| 0.14765): rows 468..499 = 32 px ; col 1086 (|y| 0.14882): rows 468..499 = 32 px ; col 1087 (|y| 0.15000): rows 468..499 = 32 px ; col 1088 (|y| 0.15118): rows 468..499 = 32 px ; col 1089 (|y| 0.15235): rows 468..499 = 32 px
+
+== 4. rear view: every enclosed background region of the picture (not connected to the border): pixels, rows, columns
+   A rear_deployed   total 1623 px in 12 regions: [(210, 615, 621, 1155, 1184), (203, 615, 621, 735, 763), (198, 563, 595, 1179, 1184), (198, 563, 595, 735, 740), (180, 602, 607, 1155, 1184), (174, 602, 607, 735, 763), (133, 446, 452, 1029, 1047), (133, 446, 452, 872, 890), (56, 446, 452, 1011, 1018), (56, 446, 452, 901, 908), (41, 446, 462, 1056, 1058), (41, 446, 462, 861, 863)]
+   B rear_deployed   total 1623 px in 12 regions: [(210, 615, 621, 1155, 1184), (203, 615, 621, 735, 763), (198, 563, 595, 1179, 1184), (198, 563, 595, 735, 740), (180, 602, 607, 1155, 1184), (174, 602, 607, 735, 763), (133, 446, 452, 1029, 1047), (133, 446, 452, 872, 890), (56, 446, 452, 1011, 1018), (56, 446, 452, 901, 908), (41, 446, 462, 1056, 1058), (41, 446, 462, 861, 863)]
+   A rear_pods_only  total 9287 px in 6 regions: [(3679, 468, 536, 1083, 1186), (3679, 468, 536, 733, 836), (954, 563, 621, 1155, 1184), (929, 563, 621, 735, 763), (23, 468, 490, 1081, 1081), (23, 468, 490, 838, 838)]
+   B rear_pods_only  total 9239 px in 6 regions: [(3655, 468, 536, 1083, 1186), (3655, 468, 536, 733, 836), (954, 563, 621, 1155, 1184), (929, 563, 621, 735, 763), (23, 468, 490, 1081, 1081), (23, 468, 490, 838, 838)]
+
+== 5. rear view, all deployed: the tail slot (the third grey on the centre column 960), the shell rear face top, the gap in rows; the old 17 px must stay
+   A slot rows (468, 545) = 78 px high, 40 px wide ; shell rear-face top row 563 ; gap = 17 px   (runs of the third grey on column 960: [(468, 545), (563, 601)])
+   B slot rows (468, 545) = 78 px high, 40 px wide ; shell rear-face top row 563 ; gap = 17 px   (runs of the third grey on column 960: [(468, 545), (563, 601)])
+
+== 6. side view, stowed and deployed: B against A (silhouette and colour); the flap, the outer outline and everything else are expected to be identical
+   side_stowed    colour-different 0 px ; silhouette-different 0 px ; silhouette area A 312342 B 312342
+   side_deployed  colour-different 0 px ; silhouette-different 0 px ; silhouette area A 339824 B 339824
+
+== 7. chase view, only the pods open: B against A (same state), then against the all-stowed picture of A (the all-stowed chase picture was not rendered for B: this reference is the delivered A picture)
+   A only-pods  against all-stowed(A): colour-different 5024 (left 2512, right 2512) ; silhouette-different 1244 (left 622, right 622)
+   B only-pods  against all-stowed(A): colour-different 5024 (left 2512, right 2512) ; silhouette-different 1244 (left 622, right 622)
+   B only-pods against A only-pods: colour-different 0 (left 0, right 0) ; silhouette-different 0

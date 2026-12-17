@@ -1,0 +1,8 @@
+A (b19334f)   Z3A_L: vertices 272 triangles 532 ; edges not shared by exactly 2 triangles: 0 ; signed volume -1.131243e-03 m3 ; bbox x 0.9000..1.6995  |y| 0.1460..0.2580  z 0.0305..0.1450
+A (b19334f)   Z3A_R: vertices 272 triangles 532 ; edges not shared by exactly 2 triangles: 0 ; signed volume -1.131243e-03 m3 ; bbox x 0.9000..1.6995  |y| 0.1460..0.2580  z 0.0305..0.1450
+A (b19334f)   whole car stowed   length 2.1150 width 0.7500 height 0.2900
+A (b19334f)   whole car deployed length 2.1150 width 0.7500 height 0.3555
+F3 (9795149)  Z3A_L: vertices 272 triangles 532 ; edges not shared by exactly 2 triangles: 0 ; signed volume -1.132539e-03 m3 ; bbox x 0.9000..1.6995  |y| 0.1455..0.2580  z 0.0305..0.1450
+F3 (9795149)  Z3A_R: vertices 272 triangles 532 ; edges not shared by exactly 2 triangles: 0 ; signed volume -1.132539e-03 m3 ; bbox x 0.9000..1.6995  |y| 0.1455..0.2580  z 0.0305..0.1450
+F3 (9795149)  whole car stowed   length 2.1150 width 0.7500 height 0.2900
+F3 (9795149)  whole car deployed length 2.1150 width 0.7500 height 0.3555

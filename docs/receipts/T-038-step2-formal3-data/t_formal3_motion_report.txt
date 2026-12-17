@@ -1,0 +1,18 @@
+== A  (C_b19334f)
+A    Z3A_L M1: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_L 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_L 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RL 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+A    Z3A_L M2: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_L 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_L 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RL 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+A    Z3A_R M1: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_R 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_R 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RR 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+A    Z3A_R M2: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_R 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_R 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RR 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+== F3  (C_9795149)
+F3   Z3A_L M1: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_L 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_L 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RL 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+F3   Z3A_L M2: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_L 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_L 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RL 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+F3   Z3A_R M1: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_R 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_R 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RR 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
+F3   Z3A_R M2: intersections 0 ; nearest (21 steps): Z5_FIXED 0.500 mm at s=0.00 | FRAME 0.500 mm at s=0.00 | Z4_FIXED 1.000 mm at s=0.80 | Z3_FIXED_R 1.736 mm at s=0.00 | Z4A 4.000 mm at s=0.80 (moving) | Z3B_R 10.972 mm at s=0.00 (moving) | Z1_FIXED 20.025 mm at s=0.00 | WHEEL_RR 53.000 mm at s=0.00
+      fixed-part minimum: Z5_FIXED 0.500 mm at s=0.00  -> OK >= 0.5
