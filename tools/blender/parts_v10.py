@@ -315,7 +315,7 @@ CORE_Z = (0.030, 0.135)
 INTAKE_W, INTAKE_H = 0.060, 0.070
 INTAKE_CY, INTAKE_CZ = 0.181, 0.5 * (CORE_Z[0] + CORE_Z[1])  # as v9 (accepted)
 HOLE_X = (0.912, 1.081)
-BULK = dict(x=(1.620, 1.628), y0=0.147, above=0.006)          # the rear bulkhead of the shell: its face looking backwards is x 1.628 (third grey)
+BULK = dict(x=(1.620, 1.628), y0=0.1455, above=0.006)         # the rear bulkhead of the shell: its face looking backwards is x 1.628 (third grey). T-038 step 2 formal change 3: inner edge |y| 0.147 -> 0.1455 (1.5 mm towards the car centre, 0.5 mm static gap to the skeleton side |y| 0.145; was 2.0 mm, a see-through slit)
 
 
 def side_plate(x_poly, y0, y1):
@@ -430,7 +430,7 @@ def build_z3():
         fx = [Z3_FLANGE_X[0], 1.050, 1.150, 1.629, Z3_FLANGE_X[1]]
         zb = Z3_BOTTOM_STOWED
         flange = ST.loft3d([[(x, sd * (skin(x) - Z3_FLANGE_W), zb), (x, sd * (skin(x) - Z3_WALL + 0.002), zb), (x, sd * (skin(x) - Z3_WALL + 0.002), zb + Z3_FLANGE_T), (x, sd * (skin(x) - Z3_FLANGE_W), zb + Z3_FLANGE_T)] for x in fx])
-        # the rear bulkhead x 1.620..1.628: |y| from 0.147 to the shell inner face (3 mm overlap into the wall and the shoulder), z from the lower edge + 0.006 to the top plate
+        # the rear bulkhead x 1.620..1.628: |y| from BULK['y0'] (0.1455 since formal change 3; 0.147 in the corrective-1 baseline) to the shell inner face (3 mm overlap into the wall and the shoulder), z from the lower edge + 0.006 to the top plate
         xb0, xb1 = BULK['x']
         s = skin(0.5 * (xb0 + xb1))
         zt = Z3_TOP_STOWED
